@@ -7,9 +7,12 @@
         : (isset($selectedAlbum) && $selectedAlbum
             ? 'Explore photos from ' . $selectedAlbum->title . ' celebrating student innovation and community outreach.'
             : 'Explore moments of impact, student innovation, spelling bees, and community outreach from Dzuels Educational Foundation in Ijero-Ekiti, Nigeria.');
-    $pageCanonical = isset($selectedAlbum) && $selectedAlbum
+    $baseCanonical = isset($selectedAlbum) && $selectedAlbum
         ? route('gallery.album', $selectedAlbum->slug)
         : url('/gallery');
+    $pageCanonical = isset($photosPaginator) && $photosPaginator->currentPage() > 1
+        ? $baseCanonical . '?page=' . $photosPaginator->currentPage()
+        : $baseCanonical;
     $pageBreadcrumbs = [
         ['name' => 'Home', 'url' => url('/')],
         ['name' => 'Gallery', 'url' => url('/gallery')],

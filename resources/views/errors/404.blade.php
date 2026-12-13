@@ -1,6 +1,7 @@
 <x-layout
     title="Page Not Found (404) | Dzuels Educational Foundation"
     description="The page you requested could not be found. Return to Dzuels Educational Foundation home page or explore our educational initiatives."
+    :canonical="false"
     meta-robots="noindex, follow">
 
     <section class="min-h-[70vh] flex items-center justify-center py-16 sm:py-24 bg-[var(--surface)] transition-colors">

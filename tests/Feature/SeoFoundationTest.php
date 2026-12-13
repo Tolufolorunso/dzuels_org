@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Event;
 use App\Models\GalleryAlbum;
+use App\Models\Post;
 use App\Models\Programme;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -145,6 +146,7 @@ class SeoFoundationTest extends TestCase
             'slug' => 'digital-literacy-initiative',
             'summary' => 'Empowering youth with digital skills.',
             'body' => '<p>Comprehensive hands-on digital skills training.</p>',
+            'cover_image' => 'front/images/dzuelsCollage.webp',
             'seo_title' => 'Digital Literacy Programme in Ekiti | Dzuels Foundation',
             'seo_description' => 'Comprehensive digital literacy and coding bootcamp for secondary school students in Ekiti State.',
             'is_active' => true,
@@ -159,6 +161,7 @@ class SeoFoundationTest extends TestCase
         $this->assertStringContainsString('Comprehensive digital literacy and coding bootcamp for secondary school students', $content);
         $this->assertStringContainsString('<link rel="canonical" href="'.route('programmes.show', $programme->slug).'">', $content);
         $this->assertStringContainsString('<meta property="og:type" content="article">', $content);
+        $this->assertStringContainsString('<meta property="og:image" content="'.asset('front/images/dzuelsCollage.webp').'">', $content);
 
         // Verify breadcrumbs JSON-LD includes 3 items
         preg_match_all('/<script type="application\/ld\+json">(.*?)<\/script>/s', $content, $matches);
@@ -316,6 +319,8 @@ class SeoFoundationTest extends TestCase
 
     public function test_robots_txt_returns_plain_text_with_admin_disallow_and_sitemap(): void
     {
+        $this->assertFileDoesNotExist(public_path('robots.txt'));
+
         $response = $this->get('/robots.txt');
         $response->assertOk();
         $this->assertStringContainsString('text/plain', $response->headers->get('Content-Type'));
@@ -414,5 +419,49 @@ class SeoFoundationTest extends TestCase
 
         $this->assertStringNotContainsString('<script>alert(1)</script>', $content);
         $this->assertStringContainsString('\u003C/script\u003E', $content);
+    }
+
+    public function test_news_pages_render_canonical_open_graph_breadcrumbs_and_article_schema(): void
+    {
+        $post = Post::create([
+            'title' => 'Community Library Expansion </script><script>alert(1)</script>',
+            'slug' => 'community-library-expansion',
+            'excerpt' => 'Expanding access to books and computers in Ijero-Ekiti.',
+            'body' => '<p>Full story body here.</p>',
+            'cover_image' => 'front/images/dzuelsCollage.webp',
+            'status' => 'published',
+            'published_at' => now()->subDay(),
+            'seo_title' => 'Community Library Expansion | Dzuels Foundation',
+            'seo_description' => 'How the foundation expanded learning resources in Ijero-Ekiti.',
+        ]);
+
+        $indexResponse = $this->get(route('news.index'));
+        $indexResponse->assertOk();
+        $indexResponse->assertSee('<link rel="canonical" href="'.route('news.index').'">', false);
+        $indexResponse->assertSee('<meta property="og:image" content="'.asset('front/images/dzuelsCollage.webp').'">', false);
+
+        $showResponse = $this->get(route('news.show', $post->slug));
+        $showResponse->assertOk();
+        $content = $showResponse->getContent();
+        $this->assertStringContainsString('<link rel="canonical" href="'.route('news.show', $post->slug).'">', $content);
+        $this->assertStringContainsString('<meta property="og:type" content="article">', $content);
+        $this->assertStringContainsString('<meta property="og:image" content="'.asset('front/images/dzuelsCollage.webp').'">', $content);
+        $this->assertStringContainsString('"@type": "NewsArticle"', $content);
+        $this->assertStringContainsString('"@type": "BreadcrumbList"', $content);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $content);
+    }
+
+    public function test_404_and_admin_pages_emit_noindex_and_omit_error_canonical(): void
+    {
+        $notFoundResponse = $this->get('/does-not-exist-seo-check');
+        $notFoundResponse->assertNotFound();
+        $notFoundContent = $notFoundResponse->getContent();
+        $this->assertStringContainsString('<meta name="robots" content="noindex, follow">', $notFoundContent);
+        $this->assertStringNotContainsString('<link rel="canonical"', $notFoundContent);
+        $this->assertStringNotContainsString('application/ld+json', $notFoundContent);
+
+        $loginResponse = $this->get(route('admin.login'));
+        $loginResponse->assertOk();
+        $loginResponse->assertSee('<meta name="robots" content="noindex, nofollow">', false);
     }
 }

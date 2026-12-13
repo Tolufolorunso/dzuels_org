@@ -1,6 +1,44 @@
-<x-layout>
+<x-layout
+    :canonical="route('news.show', $post->slug)"
+    :og-image="$post->cover_image_url"
+    og-type="article"
+    :breadcrumbs="[
+        ['name' => 'Home', 'url' => url('/')],
+        ['name' => 'News', 'url' => route('news.index')],
+        ['name' => $post->title, 'url' => route('news.show', $post->slug)]
+    ]">
     <x-slot:title>{{ $post->seo_title ?: $post->title . ' | Dzuels Educational Foundation' }}</x-slot:title>
     <x-slot:description>{{ $post->seo_description ?: ($post->excerpt ?: Str::limit(strip_tags($post->body), 155)) }}</x-slot:description>
+
+    <x-slot:schema>
+        @php
+            $newsSchema = [
+                '@context' => 'https://schema.org',
+                '@type' => 'NewsArticle',
+                'headline' => $post->seo_title ?: $post->title,
+                'description' => $post->seo_description ?: ($post->excerpt ?: Str::limit(strip_tags($post->body), 155)),
+                'image' => [$post->cover_image_url],
+                'datePublished' => ($post->published_at ?? $post->created_at)?->toIso8601String(),
+                'dateModified' => $post->updated_at?->toIso8601String(),
+                'mainEntityOfPage' => [
+                    '@type' => 'WebPage',
+                    '@id' => route('news.show', $post->slug),
+                ],
+                'publisher' => [
+                    '@type' => 'EducationalOrganization',
+                    'name' => 'Dzuels Educational Foundation',
+                    'url' => url('/'),
+                    'logo' => [
+                        '@type' => 'ImageObject',
+                        'url' => \App\Models\Setting::getLogoUrl(),
+                    ],
+                ],
+            ];
+        @endphp
+        <script type="application/ld+json">
+        {!! json_encode($newsSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+        </script>
+    </x-slot:schema>
 
     {{-- 1. Article Header & Breadcrumbs --}}
     <article class="py-12 sm:py-16 bg-[var(--bg)] transition-colors">

@@ -5,6 +5,8 @@
     'ogTitle' => null,
     'ogDescription' => null,
     'ogImage' => null,
+    'ogImageWidth' => null,
+    'ogImageHeight' => null,
     'ogType' => 'website',
     'twitterCard' => 'summary_large_image',
     'metaRobots' => 'index, follow',
@@ -14,12 +16,14 @@
 @php
     $pageTitle = !empty($title) ? trim((string)$title) : 'Dzuels Educational Foundation | Quality Education & Skills Acquisition';
     $pageDescription = !empty($description) ? trim((string)$description) : 'Dzuels Educational Foundation is a Nigerian non-profit organisation addressing poverty through quality education, youth literacy interventions, and digital skills acquisition in Ekiti State and beyond.';
-    $pageKeywords = !empty($keywords) ? trim((string)$keywords) : 'Dzuels Educational Foundation, Nigerian charity, education support, youth literacy, digital skills, Ijero-Ekiti, Ekiti State, Ijero Tech Day, ITD 2026, tech empowerment, children library, spelling bee, reading competition';
-    $canonicalUrl = $canonical ?: url()->current();
+    $pageKeywords = !empty($keywords) ? trim((string)$keywords) : 'Dzuels Educational Foundation, Nigerian charity, education support, youth literacy, digital skills, Ijero-Ekiti, Ekiti State, Ijero Tech Day, tech empowerment, children library, spelling bee, reading competition';
+    $canonicalUrl = $canonical === false ? null : ($canonical ?: url()->current());
     $socialTitle = $ogTitle ?: $pageTitle;
     $socialDescription = $ogDescription ?: $pageDescription;
     $socialImage = $ogImage ?: asset('front/images/cause.png');
     $socialType = $ogType ?: 'website';
+    $robotsDirective = $metaRobots ?: 'index, follow';
+    $isIndexable = !str_starts_with(strtolower($robotsDirective), 'noindex');
     $robotsDirective = $metaRobots ?: 'index, follow';
     $googleVerification = \App\Models\Setting::get('google_site_verification') ?: config('services.site_verification.google');
     $bingVerification = \App\Models\Setting::get('bing_site_verification') ?: config('services.site_verification.bing');
@@ -36,7 +40,9 @@
     <meta name="keywords" content="{{ $pageKeywords }}">
     <meta name="author" content="Dzuels Educational Foundation">
     <meta name="robots" content="{{ $robotsDirective }}">
+    @if($canonicalUrl)
     <link rel="canonical" href="{{ $canonicalUrl }}">
+    @endif
     @if($googleVerification)
     <meta name="google-site-verification" content="{{ $googleVerification }}">
     @endif
@@ -55,12 +61,16 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:site_name" content="Dzuels Educational Foundation">
     <meta property="og:type" content="{{ $socialType }}">
+    @if($canonicalUrl)
     <meta property="og:url" content="{{ $canonicalUrl }}">
+    @endif
     <meta property="og:title" content="{{ $socialTitle }}">
     <meta property="og:description" content="{{ $socialDescription }}">
     <meta property="og:image" content="{{ $socialImage }}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
+    @if($ogImageWidth && $ogImageHeight)
+    <meta property="og:image:width" content="{{ $ogImageWidth }}">
+    <meta property="og:image:height" content="{{ $ogImageHeight }}">
+    @endif
     <meta property="og:image:alt" content="{{ $socialTitle }}">
     <meta property="og:locale" content="en_NG">
 
@@ -74,11 +84,13 @@
     <meta name="twitter:image:alt" content="{{ $socialTitle }}">
 
     <!-- Structured Data (JSON-LD) -->
+    @if($isIndexable)
     <x-schema-organization />
     @if(!empty($breadcrumbs))
         <x-schema-breadcrumbs :items="$breadcrumbs" />
     @endif
     {{ $schema ?? '' }}
+    @endif
 
     <!-- Preconnect to Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

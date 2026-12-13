@@ -2,7 +2,7 @@
     :title="$event->seo_title ?? ($event->title . ' | Dzuels Educational Foundation')"
     :description="$event->seo_description ?? $event->summary"
     :canonical="route('events.show', $event->slug)"
-    :og-image="$event->featured_image_url ?? $event->banner_image_url ?? asset('front/images/dzuelsCollage.webp')"
+    :og-image="$event->banner_image_url"
     og-type="article"
     :breadcrumbs="[
         ['name' => 'Home', 'url' => url('/')],

@@ -1,4 +1,10 @@
-<x-layout>
+<x-layout
+    :canonical="route('news.index')"
+    :og-image="asset('front/images/dzuelsCollage.webp')"
+    :breadcrumbs="[
+        ['name' => 'Home', 'url' => url('/')],
+        ['name' => 'News', 'url' => route('news.index')]
+    ]">
     <x-slot:title>News & Stories | Dzuels Educational Foundation</x-slot:title>
     <x-slot:description>Stay updated with the latest news, literacy milestones, technology trainings, and community stories from Dzuels Educational Foundation across Nigeria.</x-slot:description>
 

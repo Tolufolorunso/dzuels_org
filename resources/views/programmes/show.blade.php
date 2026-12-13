@@ -1,6 +1,6 @@
 <x-layout
     :canonical="route('programmes.show', $programme->slug)"
-    :og-image="$programme->featured_image_url ?? asset('front/images/cause.png')"
+    :og-image="$programme->cover_image_url"
     og-type="article"
     :breadcrumbs="[
         ['name' => 'Home', 'url' => url('/')],
