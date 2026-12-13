@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class GalleryAlbum extends Model
 {
@@ -86,6 +87,18 @@ class GalleryAlbum extends Model
     }
 
     /**
+     * Get the first public photo for cover fallback without hydrating full album photo lists.
+     */
+    public function firstPublicPhoto(): HasOne
+    {
+        return $this->hasOne(GalleryPhoto::class, 'gallery_album_id')
+            ->ofMany(
+                ['sort_order' => 'min', 'id' => 'min'],
+                fn (Builder $query) => $query->where('is_public', true)
+            );
+    }
+
+    /**
      * Get the resolved public URL for the cover image.
      */
     public function getCoverImageUrlAttribute(): string
@@ -102,7 +115,12 @@ class GalleryAlbum extends Model
             return asset('uploads/gallery/'.$this->cover_image);
         }
 
-        $firstPhoto = $this->photos()->first();
+        $firstPhoto = $this->relationLoaded('firstPublicPhoto')
+            ? $this->firstPublicPhoto
+            : ($this->relationLoaded('photos')
+                ? $this->photos->where('is_public', true)->first()
+                : $this->firstPublicPhoto()->first());
+
         if ($firstPhoto) {
             return $firstPhoto->image_url;
         }

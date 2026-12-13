@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\GalleryAlbum;
+use App\Models\MediaItem;
 use Database\Seeders\GallerySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -162,5 +163,41 @@ class GalleryPublicTest extends TestCase
 
         $detailResponse = $this->get('/gallery/internal-staff-retrospective');
         $detailResponse->assertNotFound();
+    }
+
+    public function test_gallery_collection_query_escapes_and_rejects_xss_payloads(): void
+    {
+        $payload = "all', alert(1), '";
+        $response = $this->get('/gallery?collection='.urlencode($payload));
+
+        $response->assertOk();
+        $response->assertDontSee("', alert(1), '", false);
+        $response->assertDontSee("galleryApp([], 'all', alert(1)", false);
+    }
+
+    public function test_gallery_feature_card_does_not_leak_media_from_inactive_or_private_album(): void
+    {
+        $privateAlbum = GalleryAlbum::create([
+            'title' => 'Private Highlight Album',
+            'slug' => 'private-highlight-album',
+            'is_active' => false,
+            'is_public' => false,
+        ]);
+
+        MediaItem::create([
+            'filename' => 'private_feature_leak.webp',
+            'file_path' => 'uploads/media/private_feature_leak.webp',
+            'file_size' => 1000,
+            'mime_type' => 'image/webp',
+            'source_type' => 'gallery',
+            'year' => 2025,
+            'gallery_album_id' => $privateAlbum->id,
+            'is_public' => true,
+        ]);
+
+        $response = $this->get('/gallery');
+
+        $response->assertOk();
+        $response->assertDontSee('private_feature_leak.webp');
     }
 }

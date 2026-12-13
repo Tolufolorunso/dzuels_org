@@ -25,8 +25,10 @@ class NewContactMessageMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $subjectSuffix = preg_replace('/[\r\n]+/', ' ', trim((string) $this->contactMessage->subject)) ?? '';
+
         return new Envelope(
-            subject: 'New Contact Message: '.$this->contactMessage->subject,
+            subject: 'New Contact Message: '.$subjectSuffix,
         );
     }
 

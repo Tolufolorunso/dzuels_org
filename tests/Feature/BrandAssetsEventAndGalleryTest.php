@@ -106,7 +106,7 @@ class BrandAssetsEventAndGalleryTest extends TestCase
         $response = $this->get('/gallery');
 
         $response->assertOk();
-        $response->assertSee('window.galleryApp = galleryApp', false);
+        $response->assertSee('x-data="galleryApp(', false);
         $response->assertSee('gallery-photo-item', false);
         $response->assertSeeText('Hands-on AI Lab Session');
         $response->assertSeeText('ITD 2025');

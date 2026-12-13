@@ -9,10 +9,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Tests\Concerns\CleansUpUploadedFiles;
 use Tests\TestCase;
 
 class CentralMediaHubBulkAndDateManagementTest extends TestCase
 {
+    use CleansUpUploadedFiles;
     use RefreshDatabase;
 
     protected User $admin;
@@ -20,11 +22,18 @@ class CentralMediaHubBulkAndDateManagementTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->snapshotUploadsDirectory();
 
         $this->admin = User::factory()->create([
             'role' => 'super_admin',
             'is_active' => true,
         ]);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->cleanupNewUploadFiles();
+        parent::tearDown();
     }
 
     protected function createMediaItem(array $attributes = []): MediaItem
@@ -252,5 +261,43 @@ class CentralMediaHubBulkAndDateManagementTest extends TestCase
         if (File::exists(public_path($photo->image_path))) {
             @unlink(public_path($photo->image_path));
         }
+    }
+
+    public function test_bulk_action_validates_empty_ids_nonexistent_ids_invalid_action_and_year(): void
+    {
+        $item = $this->createMediaItem();
+
+        $this->actingAs($this->admin)
+            ->postJson(route('admin.media.bulk-action'), [
+                'action' => 'set_visibility',
+                'media_ids' => [],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['media_ids']);
+
+        $this->actingAs($this->admin)
+            ->postJson(route('admin.media.bulk-action'), [
+                'action' => 'set_visibility',
+                'media_ids' => [999999],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['media_ids.0']);
+
+        $this->actingAs($this->admin)
+            ->postJson(route('admin.media.bulk-action'), [
+                'action' => 'invalid_action',
+                'media_ids' => [$item->id],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['action']);
+
+        $this->actingAs($this->admin)
+            ->postJson(route('admin.media.bulk-action'), [
+                'action' => 'update_date',
+                'media_ids' => [$item->id],
+                'year' => 1800,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['year']);
     }
 }

@@ -25,8 +25,10 @@ class NewPartnerEnquiryMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $organization = preg_replace('/[\r\n]+/', ' ', trim((string) $this->enquiry->organization_name)) ?? '';
+
         return new Envelope(
-            subject: 'New Partner Enquiry: '.$this->enquiry->organization_name,
+            subject: 'New Partner Enquiry: '.$organization,
         );
     }
 

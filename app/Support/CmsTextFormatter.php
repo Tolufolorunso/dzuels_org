@@ -41,7 +41,7 @@ class CmsTextFormatter
         // 2. Parse inline styling tags
         foreach (self::$tagReplacements as $tag => $replacement) {
             $pattern = '/\['.preg_quote($tag, '/').'\](.*?)\[\/'.preg_quote($tag, '/').'\]/is';
-            $sanitized = preg_replace($pattern, $replacement, $sanitized);
+            $sanitized = preg_replace($pattern, $replacement, $sanitized) ?? $sanitized;
         }
 
         // 3. Preserve line breaks if requested

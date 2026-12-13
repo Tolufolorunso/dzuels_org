@@ -14,6 +14,12 @@ class GalleryAntiFlashAndTechDayEventUiTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo(Carbon::create(2026, 10, 10, 12, 0, 0));
+    }
+
     public function test_gallery_page_has_anti_flash_protection_and_fixed_aspect_containers(): void
     {
         $album = GalleryAlbum::create([

@@ -66,7 +66,7 @@
             }
         @endphp
         <script type="application/ld+json">
-        {!! json_encode($eventSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+        {!! json_encode($eventSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
         </script>
     </x-slot:schema>
 
@@ -80,8 +80,7 @@
                  fetchpriority="high"
                  decoding="async"
                  class="w-full h-full object-cover object-center opacity-30" />
-            <div class="absolute inset-0 pointer-events-none" 
-                 style="background: linear-gradient(135deg, rgba(43, 2, 3, 0.94) 0%, rgba(106, 4, 6, 0.85) 55%, rgba(36, 47, 64, 0.72) 100%);"></div>
+            <div class="absolute inset-0 pointer-events-none hero-overlay-event"></div>
         </div>
 
         {{-- Ambient decorative glows --}}
@@ -221,7 +220,7 @@
                 {{-- Dynamic Countdown Timer (Only For Future Events) --}}
                 @if ($event->is_future && $event->event_date)
                     <div x-data="{
-                        target: new Date('{{ $event->event_date->toIso8601String() }}').getTime(),
+                        target: new Date({{ Js::from($event->event_date->toIso8601String()) }}).getTime(),
                         days: 0, hours: 0, minutes: 0, seconds: 0,
                         update() {
                             const now = new Date().getTime();
@@ -571,6 +570,10 @@
 
                 <form method="POST" action="{{ route('events.register', $event->slug) }}" class="space-y-5">
                     @csrf
+                    <div class="hidden" aria-hidden="true">
+                        <label for="event_hp_company">Company</label>
+                        <input type="text" id="event_hp_company" name="_hp_company" value="" tabindex="-1" autocomplete="off">
+                    </div>
 
                     {{-- Full Name --}}
                     <div>
@@ -684,7 +687,7 @@
 
         $photosData = [];
         if ($hasEditionPhotos) {
-            foreach ($editionPhotos as $p) {
+            foreach ($editionPhotos->take(9) as $p) {
                 $pPath = $p instanceof \App\Models\GalleryPhoto ? $p->image_path : ($p->file_path ?? $p->image_path);
                 $pCaption = $p->caption ?? $p->title ?? $event->title;
                 $pAlt = $p->alt_text ?? $pCaption;
@@ -697,31 +700,7 @@
         }
     @endphp
     <section id="photo-gallery" 
-             x-data="{
-                 lightboxOpen: false,
-                 activePhotoIndex: 0,
-                 photos: {{ json_encode($photosData) }},
-                 openLightbox(index) {
-                     this.activePhotoIndex = index;
-                     this.lightboxOpen = true;
-                 },
-                 closeLightbox() {
-                     this.lightboxOpen = false;
-                 },
-                 nextPhoto() {
-                     if (this.photos.length > 0) {
-                         this.activePhotoIndex = (this.activePhotoIndex + 1) % this.photos.length;
-                     }
-                 },
-                 prevPhoto() {
-                     if (this.photos.length > 0) {
-                         this.activePhotoIndex = (this.activePhotoIndex - 1 + this.photos.length) % this.photos.length;
-                     }
-                 },
-                 get currentPhoto() {
-                     return this.photos[this.activePhotoIndex] || null;
-                 }
-             }"
+             x-data="publicLightbox({{ Js::from($photosData) }})"
              class="py-16 sm:py-24 bg-[var(--bg)] transition-colors relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[var(--border)] gap-2">
@@ -761,8 +740,13 @@
                             $photoTitle = $photoItem->title ?? ($photoItem->caption ?: "Event Photo");
                             $photoAlt = $photoItem->alt_text ?: $photoTitle;
                         @endphp
-                        <div @click="openLightbox({{ $index }})" 
-                             class="rounded-2xl overflow-hidden aspect-4/3 bg-stone-100 dark:bg-stone-800 border border-[var(--border)] group relative shadow-xs hover:shadow-md transition-all cursor-pointer">
+                        <div role="button"
+                             tabindex="0"
+                             aria-label="Open photo: {{ $photoAlt }}"
+                             @click="openLightbox({{ $index }})" 
+                             @keydown.enter.prevent="openLightbox({{ $index }})"
+                             @keydown.space.prevent="openLightbox({{ $index }})"
+                             class="rounded-2xl overflow-hidden aspect-4/3 bg-stone-100 dark:bg-stone-800 border border-[var(--border)] group relative shadow-xs hover:shadow-md transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-maroon">
                             <img src="{{ asset($photoPath) }}" 
                                  alt="{{ $photoAlt }}" 
                                  class="w-full h-full object-cover group-hover:scale-105 transition-opacity duration-300 block opacity-0"
@@ -807,78 +791,7 @@
         </div>
 
         {{-- Interactive Lightbox Modal --}}
-        <div x-show="lightboxOpen" 
-             x-cloak
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0"
-             x-transition:enter-end="opacity-100"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0"
-             @keydown.escape.window="closeLightbox()"
-             @keydown.arrow-left.window="prevPhoto()"
-             @keydown.arrow-right.window="nextPhoto()"
-             class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 select-none"
-             aria-modal="true"
-             role="dialog">
-
-            {{-- Top Controls Bar --}}
-            <div class="flex items-center justify-between text-white z-10">
-                <div class="flex items-center gap-2">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/10 backdrop-blur-xs text-[var(--accent-cream)] border border-white/10">
-                        {{ $event->title }}
-                    </span>
-                    <span class="text-xs text-stone-400 ml-2">
-                        Photo <strong class="text-white" x-text="activePhotoIndex + 1"></strong> of <strong class="text-white" x-text="photos.length"></strong>
-                    </span>
-                </div>
-
-                <button type="button" 
-                        @click="closeLightbox()" 
-                        class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-                        title="Close (Esc)">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-
-            {{-- Center Photo Container with Navigation Arrows --}}
-            <div class="relative flex-1 flex items-center justify-center my-4 overflow-hidden" 
-                 @click.self="closeLightbox()">
-                
-                <button type="button" 
-                        @click="prevPhoto()" 
-                        class="absolute left-2 sm:left-6 z-20 p-3 rounded-full bg-black/50 hover:bg-black/80 text-white transition-all hover:scale-110 cursor-pointer border border-white/10"
-                        title="Previous Photo (Left Arrow)">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                    </svg>
-                </button>
-
-                <template x-if="currentPhoto">
-                    <img :src="currentPhoto.url" 
-                         :alt="currentPhoto.alt || currentPhoto.caption" 
-                         class="max-h-[75vh] max-w-full object-contain rounded-lg shadow-2xl transition-all duration-300">
-                </template>
-
-                <button type="button" 
-                        @click="nextPhoto()" 
-                        class="absolute right-2 sm:right-6 z-20 p-3 rounded-full bg-black/50 hover:bg-black/80 text-white transition-all hover:scale-110 cursor-pointer border border-white/10"
-                        title="Next Photo (Right Arrow)">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                </button>
-            </div>
-
-            {{-- Bottom Caption Bar --}}
-            <div class="text-center text-white z-10 max-w-2xl mx-auto px-4">
-                <p class="text-sm font-medium text-stone-200 line-clamp-2" 
-                   x-text="currentPhoto ? currentPhoto.caption : ''">
-                </p>
-            </div>
-        </div>
+        <x-lightbox :badge-text="$event->title" />
     </section>
 
     {{-- 8. Social Share & Community Supporters --}}
@@ -891,7 +804,7 @@
                 </span>
                 <div class="flex items-center flex-wrap justify-center gap-2">
                     <button type="button" 
-                            @click="navigator.clipboard.writeText('{{ url()->current() }}'); copied = true; setTimeout(() => copied = false, 2500)"
+                            @click="navigator.clipboard.writeText({{ Js::from(url()->current()) }}); copied = true; setTimeout(() => copied = false, 2500)"
                             class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[var(--surface-alt)] hover:bg-stone-200 dark:hover:bg-stone-800 text-[var(--text-strong)] border border-[var(--border)] transition-colors cursor-pointer">
                         <span x-show="!copied">🔗 Copy Link</span>
                         <span x-show="copied" x-cloak class="text-emerald-600 dark:text-mint font-bold">✓ Link Copied!</span>

@@ -33,7 +33,34 @@ class ExportDatabaseSql extends Command
         $this->newLine();
 
         $customPath = $this->option('output');
-        $targetPath = $customPath ? base_path($customPath) : database_path('dumps/dzuels_database.sql');
+        if ($customPath) {
+            $normalized = ltrim(str_replace('\\', '/', (string) $customPath), './');
+            if (str_contains((string) $customPath, '..') || str_starts_with((string) $customPath, '/') || str_starts_with((string) $customPath, '\\') || preg_match('/^[A-Za-z]:/', (string) $customPath)) {
+                $this->error('Invalid output path: path must be relative to the project root and cannot contain parent traversal.');
+
+                return Command::FAILURE;
+            }
+            if ($normalized === 'public' || str_starts_with($normalized, 'public/')) {
+                $this->error('Invalid output path: SQL exports cannot be written inside the public webroot.');
+
+                return Command::FAILURE;
+            }
+
+            $targetPath = base_path($normalized);
+            $baseReal = realpath(base_path());
+            $checkDir = dirname($targetPath);
+            while (! File::exists($checkDir) && dirname($checkDir) !== $checkDir) {
+                $checkDir = dirname($checkDir);
+            }
+            $ancestorReal = File::exists($checkDir) ? realpath($checkDir) : null;
+            if ($baseReal && (! $ancestorReal || ! str_starts_with($ancestorReal.DIRECTORY_SEPARATOR, $baseReal.DIRECTORY_SEPARATOR) && $ancestorReal !== $baseReal)) {
+                $this->error('Invalid output path: resolved path is outside the project root.');
+
+                return Command::FAILURE;
+            }
+        } else {
+            $targetPath = database_path('dumps/dzuels_database.sql');
+        }
 
         $this->line("Target Output: <fg=cyan>{$targetPath}</>");
         $this->newLine();
@@ -59,13 +86,6 @@ class ExportDatabaseSql extends Command
 
             $formattedSize = $this->formatBytes($result['bytes']);
             $tableCount = count($result['tables']);
-
-            // When exporting to default path, also copy directly to project root for convenient 1-click phpMyAdmin import
-            if (! $customPath) {
-                $rootDump = base_path('dzuels_database.sql');
-                File::copy($result['path'], $rootDump);
-                $this->line("  <fg=bright-cyan>✔ Synced to root:</> {$rootDump}");
-            }
 
             $this->newLine();
             $this->info("✔ Successfully exported {$tableCount} tables ({$totalRows} total rows) to:");

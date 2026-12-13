@@ -150,7 +150,7 @@ class SettingSeeder extends Seeder
             // Social & Registration Details
             [
                 'key' => 'registration_number',
-                'value' => 'CAC/IT/NO 123456',
+                'value' => '',
                 'type' => 'string',
                 'group' => 'social',
             ],
@@ -195,6 +195,10 @@ class SettingSeeder extends Seeder
         ];
 
         foreach ($defaults as $setting) {
+            if ($setting['key'] === 'gemini_api_key' && Setting::where('key', 'gemini_api_key')->exists()) {
+                continue;
+            }
+
             Setting::set(
                 $setting['key'],
                 $setting['value'],

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateInquiryStatusRequest;
 use App\Models\PartnerEnquiry;
 use App\Models\VolunteerApplication;
 use Illuminate\Http\RedirectResponse;
@@ -51,11 +52,20 @@ class InquiryController extends Controller
         }
         $partners = $partnersQuery->paginate(15, ['*'], 'partners_page')->withQueryString();
 
-        // Pending counts for quick badge counters
-        $pendingVolunteersCount = VolunteerApplication::pending()->count();
-        $pendingPartnersCount = PartnerEnquiry::pending()->count();
-        $totalVolunteersCount = VolunteerApplication::count();
-        $totalPartnersCount = PartnerEnquiry::count();
+        // Pending & total counts aggregated into single query per inquiry type
+        $volunteerCounts = VolunteerApplication::selectRaw(
+            'COUNT(*) as total_count, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as pending_count',
+            ['pending']
+        )->first();
+        $partnerCounts = PartnerEnquiry::selectRaw(
+            'COUNT(*) as total_count, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as pending_count',
+            ['pending']
+        )->first();
+
+        $pendingVolunteersCount = (int) ($volunteerCounts->pending_count ?? 0);
+        $pendingPartnersCount = (int) ($partnerCounts->pending_count ?? 0);
+        $totalVolunteersCount = (int) ($volunteerCounts->total_count ?? 0);
+        $totalPartnersCount = (int) ($partnerCounts->total_count ?? 0);
 
         return view('admin.inquiries.index', compact(
             'volunteers',
@@ -73,11 +83,9 @@ class InquiryController extends Controller
     /**
      * Update the status of a volunteer application.
      */
-    public function updateVolunteerStatus(Request $request, VolunteerApplication $volunteer): RedirectResponse
+    public function updateVolunteerStatus(UpdateInquiryStatusRequest $request, VolunteerApplication $volunteer): RedirectResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'string', 'in:pending,reviewed,contacted'],
-        ]);
+        $validated = $request->validated();
 
         $volunteer->update(['status' => $validated['status']]);
 
@@ -98,11 +106,9 @@ class InquiryController extends Controller
     /**
      * Update the status of a partner enquiry.
      */
-    public function updatePartnerStatus(Request $request, PartnerEnquiry $partner): RedirectResponse
+    public function updatePartnerStatus(UpdateInquiryStatusRequest $request, PartnerEnquiry $partner): RedirectResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'string', 'in:pending,reviewed,contacted'],
-        ]);
+        $validated = $request->validated();
 
         $partner->update(['status' => $validated['status']]);
 

@@ -14,7 +14,7 @@
                     <span class="mx-2">&bull;</span>
                     <span>📍 {{ $event->venue ?? 'Venue TBA' }}</span>
                     <span class="mx-2">&bull;</span>
-                    <span class="font-semibold text-stone-700">{{ $registrations->count() }} total registered</span>
+                    <span class="font-semibold text-stone-700">{{ $registrations->total() }} total registered</span>
                 </p>
             </div>
             <div class="flex items-center gap-2">
@@ -24,6 +24,7 @@
                 </a>
                 <a href="{{ url('/events/' . $event->slug) }}" 
                    target="_blank" 
+                   rel="noopener noreferrer"
                    class="px-4 py-2 rounded-xl text-xs font-bold bg-maroon text-white hover:bg-crimson transition-colors">
                     View Public Page &rarr;
                 </a>
@@ -59,7 +60,7 @@
                                 <tr class="hover:bg-stone-50/75 transition-colors">
                                     {{-- Index --}}
                                     <td class="px-6 py-4 text-xs font-mono text-center text-stone-400">
-                                        {{ $index + 1 }}
+                                        {{ ($registrations->firstItem() ?? 1) + $index }}
                                     </td>
 
                                     {{-- Attendee Name --}}
@@ -110,7 +111,8 @@
                                     <td class="px-6 py-4 text-right">
                                         <form method="POST" 
                                               action="{{ route('admin.events.registrations.destroy', [$event, $registration]) }}" 
-                                              onsubmit="return confirm('Remove registration for {{ addslashes($registration->full_name) }}?');" 
+                                              data-confirm="Remove registration for {{ $registration->full_name }}?"
+                                              onsubmit="return confirm(this.dataset.confirm);" 
                                               class="inline">
                                             @csrf
                                             @method('DELETE')
@@ -128,6 +130,11 @@
                         </tbody>
                     </table>
                 </div>
+                @if ($registrations->hasPages())
+                    <div class="px-6 py-4 border-t border-stone-200 bg-stone-50/50">
+                        {{ $registrations->links() }}
+                    </div>
+                @endif
             @endif
         </div>
     </div>

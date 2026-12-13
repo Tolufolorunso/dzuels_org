@@ -24,10 +24,8 @@ class HomeController extends Controller
             $partners = collect();
         }
 
-        $latestPosts = collect();
-
         try {
-            $flagshipEvent = Event::where('slug', 'ijero-tech-day-2026')->first();
+            $flagshipEvent = Event::active()->where('slug', 'ijero-tech-day-2026')->first();
         } catch (\Throwable) {
             $flagshipEvent = null;
         }
@@ -36,7 +34,6 @@ class HomeController extends Controller
             'stats' => $stats,
             'sections' => $sections,
             'partners' => $partners,
-            'latestPosts' => $latestPosts,
             'flagshipEvent' => $flagshipEvent,
         ]);
     }

@@ -67,6 +67,7 @@ class MediaItem extends Model
             'year' => 'integer',
             'is_public' => 'boolean',
             'gallery_album_id' => 'integer',
+            'gallery_photo_id' => 'integer',
         ];
     }
 
@@ -262,7 +263,7 @@ class MediaItem extends Model
 
         return $query->where(function (Builder $q) use ($source) {
             $q->where('source_type', $source)
-                ->orWhere('gallery_album_id', $source)
+                ->when(ctype_digit((string) $source), fn (Builder $sub) => $sub->orWhere('gallery_album_id', (int) $source))
                 ->orWhereHas('galleryAlbum', function (Builder $albumQuery) use ($source) {
                     $albumQuery->where('slug', $source);
                 });
@@ -287,6 +288,17 @@ class MediaItem extends Model
     public function scopePublic(Builder $query): Builder
     {
         return $query->where('is_public', true);
+    }
+
+    /**
+     * Scope to items not attached to an inactive or non-public gallery album.
+     */
+    public function scopeWithPublicAlbum(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->whereNull('gallery_album_id')
+                ->orWhereHas('galleryAlbum', fn (Builder $albumQuery) => $albumQuery->active()->public());
+        });
     }
 
     /**

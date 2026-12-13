@@ -9,8 +9,10 @@
     RewriteRule ^\.(?!well-known).* - [F,L,NC]
 
     # 2. Block direct HTTP access to core Laravel code, storage, tests, and configuration
-    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor|blueprint)(\/.*)?$ - [F,L,NC]
-    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js|tailwind\.config\.js)$ - [F,L,NC]
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor|blueprint|docs|scratch|gallery|final)(\/.*)?$ - [F,L,NC]
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js|tailwind\.config\.js|boost\.json|cpanel_changed_files\.txt)$ - [F,L,NC]
+    RewriteRule \.(sql|sqlite|sqlite3|bak|log|env|md)$ - [F,L,NC]
+    RewriteRule ^(?!robots\.txt$).+\.txt$ - [F,L,NC]
 
     # 3. Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AttachGalleryMediaRequest;
+use App\Http\Requests\Admin\BulkDestroyGalleryPhotosRequest;
+use App\Http\Requests\Admin\ReorderGalleryAlbumsRequest;
 use App\Http\Requests\Admin\StoreGalleryAlbumRequest;
 use App\Http\Requests\Admin\StoreGalleryPhotoRequest;
 use App\Http\Requests\Admin\UpdateGalleryAlbumRequest;
@@ -11,12 +14,12 @@ use App\Models\GalleryAlbum;
 use App\Models\GalleryPhoto;
 use App\Models\MediaItem;
 use App\Services\ImageOptimizerService;
-use App\Services\MediaMetadataExtractor;
+use App\Services\MediaCatalogService;
+use App\Support\SafeMediaPath;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -31,7 +34,8 @@ class GalleryAlbumController extends Controller
      */
     public function index(): View
     {
-        $albums = GalleryAlbum::withCount('photos')
+        $albums = GalleryAlbum::with('firstPublicPhoto')
+            ->withCount('photos')
             ->orderBy('sort_order', 'asc')
             ->orderBy('id', 'asc')
             ->get();
@@ -66,23 +70,43 @@ class GalleryAlbumController extends Controller
         }
         $validated['slug'] = $slug;
 
-        if ($request->hasFile('cover_image')) {
-            $validated['cover_image'] = $this->optimizer->optimize(
-                $request->file('cover_image'),
-                'uploads/gallery/covers',
-                1200,
-                800
-            );
-        } elseif ($request->filled('cover_image')) {
-            $validated['cover_image'] = $request->input('cover_image');
-        } else {
-            $validated['cover_image'] = null;
-        }
-
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $catalog = app(MediaCatalogService::class);
+        $validated['is_active'] = $request->boolean('is_active');
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
-        $album = GalleryAlbum::create($validated);
+        $album = DB::transaction(function () use ($request, &$validated, $catalog): GalleryAlbum {
+            $coverMediaItem = null;
+
+            if ($request->hasFile('cover_image')) {
+                $registered = $catalog->optimizeAndRegister(
+                    $request->file('cover_image'),
+                    'uploads/gallery/covers',
+                    [
+                        'source_type' => 'gallery',
+                        'title' => $validated['title'],
+                        'is_public' => false,
+                    ],
+                    1200,
+                    800
+                );
+                $validated['cover_image'] = $registered['path'];
+                $coverMediaItem = $registered['media_item'];
+            } elseif ($request->filled('cover_image')) {
+                $validated['cover_image'] = $request->input('cover_image');
+            } else {
+                $validated['cover_image'] = null;
+            }
+
+            $album = GalleryAlbum::create($validated);
+
+            if ($coverMediaItem) {
+                $coverMediaItem->update(['gallery_album_id' => $album->id]);
+            }
+
+            return $album;
+        });
+
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.gallery.index')
             ->with('success', "Album '{$album->title}' created successfully.");
@@ -104,68 +128,100 @@ class GalleryAlbumController extends Controller
         $validated = $request->validated();
 
         if (empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['title']);
+            $baseSlug = Str::slug($validated['title']);
+            $slug = $baseSlug;
+            $counter = 1;
+            while (GalleryAlbum::where('slug', $slug)->where('id', '!=', $album->id)->exists()) {
+                $slug = $baseSlug.'-'.$counter++;
+            }
+            $validated['slug'] = $slug;
         }
 
+        $catalog = app(MediaCatalogService::class);
         $oldCoverToDelete = null;
 
-        if ($request->hasFile('cover_image')) {
-            $newCover = $this->optimizer->optimize(
-                $request->file('cover_image'),
-                'uploads/gallery/covers',
-                1200,
-                800
-            );
-
-            if ($album->cover_image && str_starts_with($album->cover_image, 'uploads/') && file_exists(public_path($album->cover_image))) {
-                $oldCoverToDelete = public_path($album->cover_image);
-            }
-
-            $validated['cover_image'] = $newCover;
-        } elseif ($request->filled('cover_image')) {
-            $newCover = $request->input('cover_image');
-            if ($album->cover_image && $album->cover_image !== $newCover && str_starts_with($album->cover_image, 'uploads/gallery/covers/') && file_exists(public_path($album->cover_image))) {
-                $oldCoverToDelete = public_path($album->cover_image);
-            }
-            $validated['cover_image'] = $newCover;
-        } elseif ($request->boolean('remove_cover_image') || ($request->has('cover_image') && $request->input('cover_image') === null)) {
-            if ($album->cover_image && str_starts_with($album->cover_image, 'uploads/') && file_exists(public_path($album->cover_image))) {
-                $oldCoverToDelete = public_path($album->cover_image);
-            }
-            $validated['cover_image'] = null;
-        } else {
-            unset($validated['cover_image']);
-        }
-
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $validated['is_active'] = $request->boolean('is_active');
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
-        $album->update($validated);
+        DB::transaction(function () use ($request, $album, &$validated, $catalog, &$oldCoverToDelete): void {
+            if ($request->hasFile('cover_image')) {
+                $registered = $catalog->optimizeAndRegister(
+                    $request->file('cover_image'),
+                    'uploads/gallery/covers',
+                    [
+                        'source_type' => 'gallery',
+                        'title' => $validated['title'],
+                        'gallery_album_id' => $album->id,
+                        'is_public' => false,
+                    ],
+                    1200,
+                    800
+                );
 
-        if ($oldCoverToDelete && file_exists($oldCoverToDelete)) {
-            @unlink($oldCoverToDelete);
+                if ($album->cover_image && SafeMediaPath::resolvePublicFile($album->cover_image, ['uploads'])) {
+                    $oldCoverToDelete = $album->cover_image;
+                }
+
+                $validated['cover_image'] = $registered['path'];
+            } elseif ($request->filled('cover_image')) {
+                $newCover = $request->input('cover_image');
+                if ($album->cover_image && $album->cover_image !== $newCover && str_starts_with($album->cover_image, 'uploads/gallery/covers/') && SafeMediaPath::resolvePublicFile($album->cover_image, ['uploads'])) {
+                    $oldCoverToDelete = $album->cover_image;
+                }
+                $validated['cover_image'] = $newCover;
+            } elseif ($request->boolean('remove_cover_image') || ($request->has('cover_image') && $request->input('cover_image') === null)) {
+                if ($album->cover_image && SafeMediaPath::resolvePublicFile($album->cover_image, ['uploads'])) {
+                    $oldCoverToDelete = $album->cover_image;
+                }
+                $validated['cover_image'] = null;
+            } else {
+                unset($validated['cover_image']);
+            }
+
+            $album->update($validated);
+        });
+
+        if ($oldCoverToDelete) {
+            $catalog->deleteFileIfUnreferenced($oldCoverToDelete);
         }
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.gallery.index')
             ->with('success', "Album '{$album->title}' updated successfully.");
     }
 
     /**
-     * Remove the specified gallery album from storage.
+     * Remove the specified gallery album from storage without deleting shared Media Hub assets.
      */
     public function destroy(GalleryAlbum $album): RedirectResponse
     {
-        if ($album->cover_image && str_starts_with($album->cover_image, 'uploads/') && file_exists(public_path($album->cover_image))) {
-            @unlink(public_path($album->cover_image));
-        }
+        $catalog = app(MediaCatalogService::class);
+        $coverPath = $album->cover_image;
+        $photoPaths = $album->photos()->pluck('image_path')->filter()->unique()->values()->all();
+        $photoIds = $album->photos()->pluck('id')->all();
 
-        foreach ($album->photos as $photo) {
-            if ($photo->image_path && str_starts_with($photo->image_path, 'uploads/') && file_exists(public_path($photo->image_path))) {
-                @unlink(public_path($photo->image_path));
+        DB::transaction(function () use ($album, $photoIds): void {
+            if (! empty($photoIds)) {
+                MediaItem::whereIn('gallery_photo_id', $photoIds)->update([
+                    'gallery_photo_id' => null,
+                    'gallery_album_id' => null,
+                    'source_type' => 'general',
+                ]);
             }
-        }
 
-        $album->delete();
+            MediaItem::where('gallery_album_id', $album->id)->update([
+                'gallery_album_id' => null,
+                'source_type' => 'general',
+            ]);
+
+            $album->delete();
+        });
+
+        $catalog->deleteFileIfUnreferenced($coverPath);
+        foreach ($photoPaths as $photoPath) {
+            $catalog->deleteFileIfUnreferenced($photoPath);
+        }
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.gallery.index')
             ->with('success', 'Album and associated photos deleted successfully.');
@@ -189,12 +245,9 @@ class GalleryAlbumController extends Controller
     /**
      * Reorder albums sort_order.
      */
-    public function reorderAlbums(Request $request): JsonResponse|RedirectResponse
+    public function reorderAlbums(ReorderGalleryAlbumsRequest $request): JsonResponse|RedirectResponse
     {
-        $validated = $request->validate([
-            'album_ids' => ['required', 'array', 'min:1'],
-            'album_ids.*' => ['integer', 'exists:gallery_albums,id'],
-        ]);
+        $validated = $request->validated();
 
         foreach ($validated['album_ids'] as $index => $albumId) {
             GalleryAlbum::where('id', $albumId)->update(['sort_order' => $index + 1]);
@@ -216,7 +269,7 @@ class GalleryAlbumController extends Controller
         $photos = $album->photos()
             ->orderBy('sort_order', 'asc')
             ->orderBy('id', 'asc')
-            ->get();
+            ->paginate(60);
 
         return view('admin.gallery.photos', compact('album', 'photos'));
     }
@@ -224,39 +277,39 @@ class GalleryAlbumController extends Controller
     /**
      * Attach existing media items from the Central Media Hub to this album.
      */
-    public function attachMedia(Request $request, GalleryAlbum $album): RedirectResponse
+    public function attachMedia(AttachGalleryMediaRequest $request, GalleryAlbum $album): RedirectResponse
     {
-        $validated = $request->validate([
-            'media_item_ids' => ['required', 'array', 'min:1'],
-            'media_item_ids.*' => ['integer', 'exists:media_items,id'],
-        ]);
+        $validated = $request->validated();
 
-        $maxSortOrder = (int) $album->photos()->max('sort_order');
-        $attachedCount = 0;
+        $attachedCount = DB::transaction(function () use ($validated, $album): int {
+            $maxSortOrder = (int) $album->photos()->max('sort_order');
+            $count = 0;
+            $mediaItems = MediaItem::whereIn('id', $validated['media_item_ids'])->get();
 
-        $mediaItems = MediaItem::whereIn('id', $validated['media_item_ids'])->get();
+            foreach ($mediaItems as $item) {
+                $maxSortOrder++;
 
-        foreach ($mediaItems as $item) {
-            $maxSortOrder++;
+                $photo = GalleryPhoto::create([
+                    'gallery_album_id' => $album->id,
+                    'image_path' => $item->file_path,
+                    'caption' => $item->caption ?: $item->title,
+                    'alt_text' => $item->alt_text ?: $album->title,
+                    'year' => $item->year ?: ($item->taken_at?->year ?? null),
+                    'sort_order' => $maxSortOrder,
+                    'is_public' => true,
+                ]);
 
-            $photo = GalleryPhoto::create([
-                'gallery_album_id' => $album->id,
-                'image_path' => $item->file_path,
-                'caption' => $item->caption ?: $item->title,
-                'alt_text' => $item->alt_text ?: $album->title,
-                'year' => $item->year ?: ($item->taken_at?->year ?? null),
-                'sort_order' => $maxSortOrder,
-                'is_public' => true,
-            ]);
+                $item->update([
+                    'gallery_album_id' => $album->id,
+                    'gallery_photo_id' => $photo->id,
+                    'is_public' => true,
+                ]);
 
-            $item->update([
-                'gallery_album_id' => $album->id,
-                'gallery_photo_id' => $photo->id,
-                'is_public' => true,
-            ]);
+                $count++;
+            }
 
-            $attachedCount++;
-        }
+            return $count;
+        });
 
         return redirect()->route('admin.gallery.photos', $album)
             ->with('success', "{$attachedCount} ".Str::plural('photo', $attachedCount).' attached from Media Library successfully.');
@@ -265,11 +318,12 @@ class GalleryAlbumController extends Controller
     /**
      * Upload photos to a gallery album.
      */
-    public function uploadPhotos(StoreGalleryPhotoRequest $request, GalleryAlbum $album, MediaMetadataExtractor $extractor): RedirectResponse
+    public function uploadPhotos(StoreGalleryPhotoRequest $request, GalleryAlbum $album): RedirectResponse
     {
         $uploadedCount = 0;
         $failedCount = 0;
         $maxSortOrder = (int) $album->photos()->max('sort_order');
+        $catalog = app(MediaCatalogService::class);
 
         $files = [];
         if ($request->hasFile('photos')) {
@@ -290,55 +344,42 @@ class GalleryAlbumController extends Controller
             }
 
             try {
-                // Extract raw EXIF metadata before GD optimization
-                $rawPath = $file->getRealPath();
-                $originalMeta = $rawPath ? $extractor->extract($rawPath) : [];
+                DB::transaction(function () use ($file, $album, $caption, $altText, $inputYear, $catalog, &$maxSortOrder): void {
+                    $registered = $catalog->optimizeAndRegister(
+                        $file,
+                        'uploads/gallery/photos',
+                        [
+                            'source_type' => 'gallery',
+                            'caption' => $caption,
+                            'alt_text' => $altText,
+                            'year' => $inputYear ? (int) $inputYear : null,
+                            'gallery_album_id' => $album->id,
+                            'is_public' => true,
+                        ],
+                        1920,
+                        1920,
+                        82
+                    );
 
-                $optimizedPath = $this->optimizer->optimize(
-                    $file,
-                    'uploads/gallery/photos',
-                    1920,
-                    1920,
-                    82
-                );
+                    $mediaItem = $registered['media_item'];
+                    $maxSortOrder++;
+                    $photoYear = $inputYear ?: ($mediaItem->year ?: $mediaItem->taken_at?->year);
 
-                $maxSortOrder++;
-                $photoYear = $inputYear ?: ($originalMeta['taken_at']?->year ?? null);
+                    $photo = $album->photos()->create([
+                        'image_path' => $registered['path'],
+                        'caption' => $caption,
+                        'alt_text' => $altText,
+                        'year' => $photoYear,
+                        'sort_order' => $maxSortOrder,
+                        'is_public' => true,
+                    ]);
 
-                $photo = $album->photos()->create([
-                    'image_path' => $optimizedPath,
-                    'caption' => $caption,
-                    'alt_text' => $altText,
-                    'year' => $photoYear,
-                    'sort_order' => $maxSortOrder,
-                    'is_public' => true,
-                ]);
-
-                // Register directly into Central Media Library (media_items)
-                $fullPath = public_path($optimizedPath);
-                $fileSize = File::exists($fullPath) ? File::size($fullPath) : 0;
-                $dimensions = @getimagesize($fullPath);
-                $origName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-                $humanTitle = Str::title(str_replace(['-', '_'], ' ', $origName));
-
-                MediaItem::create([
-                    'filename' => basename($optimizedPath),
-                    'file_path' => $optimizedPath,
-                    'file_size' => $fileSize ?: ($originalMeta['file_size'] ?? 0),
-                    'mime_type' => 'image/webp',
-                    'width' => $dimensions[0] ?? ($originalMeta['width'] ?? null),
-                    'height' => $dimensions[1] ?? ($originalMeta['height'] ?? null),
-                    'taken_at' => $originalMeta['taken_at'] ?? null,
-                    'color_space' => $originalMeta['color_space'] ?? 'sRGB',
-                    'title' => $caption ?: $humanTitle,
-                    'caption' => $caption,
-                    'alt_text' => $altText,
-                    'source_type' => 'gallery',
-                    'year' => $photoYear,
-                    'gallery_album_id' => $album->id,
-                    'gallery_photo_id' => $photo->id,
-                    'is_public' => true,
-                ]);
+                    $mediaItem->update([
+                        'gallery_photo_id' => $photo->id,
+                        'gallery_album_id' => $album->id,
+                        'source_type' => 'gallery',
+                    ]);
+                });
 
                 $uploadedCount++;
             } catch (\Throwable $e) {
@@ -386,7 +427,7 @@ class GalleryAlbumController extends Controller
     }
 
     /**
-     * Delete an individual photo from a gallery album.
+     * Detach and remove an individual photo from a gallery album without destroying shared Media Hub assets.
      */
     public function destroyPhoto(GalleryAlbum $album, GalleryPhoto $photo): RedirectResponse
     {
@@ -394,37 +435,54 @@ class GalleryAlbumController extends Controller
             abort(404);
         }
 
-        if ($photo->image_path && str_starts_with($photo->image_path, 'uploads/') && file_exists(public_path($photo->image_path))) {
-            @unlink(public_path($photo->image_path));
-        }
+        $catalog = app(MediaCatalogService::class);
+        $path = $photo->image_path;
 
-        MediaItem::where('gallery_photo_id', $photo->id)->delete();
-        $photo->delete();
+        DB::transaction(function () use ($photo): void {
+            MediaItem::where('gallery_photo_id', $photo->id)->update([
+                'gallery_photo_id' => null,
+                'gallery_album_id' => null,
+                'source_type' => 'general',
+            ]);
+
+            $photo->delete();
+        });
+
+        $catalog->deleteFileIfUnreferenced($path);
 
         return redirect()->route('admin.gallery.photos', $album)
             ->with('success', 'Photo removed successfully.');
     }
 
     /**
-     * Delete multiple photos in bulk from a gallery album.
+     * Detach and remove multiple photos in bulk from a gallery album without destroying shared Media Hub assets.
      */
-    public function bulkDestroyPhotos(Request $request, GalleryAlbum $album): RedirectResponse
+    public function bulkDestroyPhotos(BulkDestroyGalleryPhotosRequest $request, GalleryAlbum $album): RedirectResponse
     {
-        $validated = $request->validate([
-            'photo_ids' => ['required', 'array', 'min:1'],
-            'photo_ids.*' => ['integer'],
-        ]);
+        $validated = $request->validated();
 
-        $photos = $album->photos()->whereIn('id', $validated['photo_ids'])->get();
+        $catalog = app(MediaCatalogService::class);
         $deletedCount = 0;
+        $paths = [];
 
-        foreach ($photos as $photo) {
-            if ($photo->image_path && str_starts_with($photo->image_path, 'uploads/') && file_exists(public_path($photo->image_path))) {
-                @unlink(public_path($photo->image_path));
+        DB::transaction(function () use ($album, $validated, &$deletedCount, &$paths): void {
+            $photos = $album->photos()->whereIn('id', $validated['photo_ids'])->get();
+            $photoIds = $photos->pluck('id')->all();
+            $paths = $photos->pluck('image_path')->filter()->unique()->values()->all();
+
+            if (! empty($photoIds)) {
+                MediaItem::whereIn('gallery_photo_id', $photoIds)->update([
+                    'gallery_photo_id' => null,
+                    'gallery_album_id' => null,
+                    'source_type' => 'general',
+                ]);
+
+                $deletedCount = GalleryPhoto::whereIn('id', $photoIds)->delete();
             }
-            MediaItem::where('gallery_photo_id', $photo->id)->delete();
-            $photo->delete();
-            $deletedCount++;
+        });
+
+        foreach ($paths as $path) {
+            $catalog->deleteFileIfUnreferenced($path);
         }
 
         return redirect()->route('admin.gallery.photos', $album)

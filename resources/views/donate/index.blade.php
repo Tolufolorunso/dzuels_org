@@ -1,6 +1,6 @@
 <x-layout 
     title="Donate & Support Quality Education | Dzuels Educational Foundation"
-    description="Support digital literacy, student computer labs, and educational opportunities in Ekiti State, Nigeria. Donate via GTBank direct transfer or Givebutter U.S. giving."
+    description="Support digital literacy, our computer lab and library, and educational opportunities in Ekiti State, Nigeria. Donate via GTBank direct transfer or Givebutter U.S. giving."
     :canonical="url('/donate')"
     :og-image="asset('front/images/cause.png')"
     :breadcrumbs="[
@@ -37,7 +37,7 @@
             ];
         @endphp
         <script type="application/ld+json">
-        {!! json_encode($donateSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+        {!! json_encode($donateSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
         </script>
     </x-slot:schema>
 
@@ -65,14 +65,14 @@
                 </h1>
 
                 <p class="mt-6 text-lg sm:text-xl text-[var(--text-muted)] max-w-2xl mx-auto leading-relaxed">
-                    {!! format_cms_text($heroSec?->body_text ?: "Help us bridge Nigeria's digital divide. 100% of public contributions directly sustain our community computer lab and library, sponsor youth literacy tournaments, and provide educational materials at Dzuels Foundation in Ijero-Ekiti.") !!}
+                    {!! format_cms_text($heroSec?->body_text ?: "Help us bridge Nigeria's digital divide. Public contributions directly sustain our community computer lab and library, sponsor youth literacy tournaments, and provide educational materials at Dzuels Foundation in Ijero-Ekiti.") !!}
                 </p>
 
                 {{-- Trust Badges Strip --}}
                 <div class="mt-10 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-[var(--text-strong)] font-semibold">
                     <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg)] border border-[var(--border)] shadow-2xs">
                         <span class="text-base">🏛️</span>
-                        <span>Registered Non-Profit ({{ $settings['registration_number'] }})</span>
+                        <span>{{ $settings['registration_number'] ? 'Registered Non-Profit (' . $settings['registration_number'] . ')' : 'Registered Non-Profit (CAC Nigeria)' }}</span>
                     </div>
                     <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg)] border border-[var(--border)] shadow-2xs">
                         <span class="text-base">🛡️</span>
@@ -128,7 +128,7 @@
                                     <div class="flex items-center justify-between gap-2 mt-0.5">
                                         <span class="text-sm font-bold text-[var(--heading)]">{{ $settings['bank_name'] }}</span>
                                         <button type="button" 
-                                                @click="copyText('{{ $settings['bank_name'] }}', 'bank_name')" 
+                                                @click="copyText({{ Js::from($settings['bank_name']) }}, 'bank_name')" 
                                                 class="text-[11px] font-semibold text-maroon hover:underline cursor-pointer">
                                             <span x-show="copiedField !== 'bank_name'">Copy</span>
                                             <span x-show="copiedField === 'bank_name'" x-cloak class="text-emerald-600 dark:text-mint font-bold">✓ Copied</span>
@@ -141,7 +141,7 @@
                                     <div class="flex items-center justify-between gap-2 mt-0.5">
                                         <span class="text-sm font-bold text-[var(--heading)]">{{ $settings['bank_account_name'] }}</span>
                                         <button type="button" 
-                                                @click="copyText('{{ $settings['bank_account_name'] }}', 'account_name')" 
+                                                @click="copyText({{ Js::from($settings['bank_account_name']) }}, 'account_name')" 
                                                 class="text-[11px] font-semibold text-maroon hover:underline cursor-pointer">
                                             <span x-show="copiedField !== 'account_name'">Copy</span>
                                             <span x-show="copiedField === 'account_name'" x-cloak class="text-emerald-600 dark:text-mint font-bold">✓ Copied</span>
@@ -156,7 +156,7 @@
                                             {{ $settings['bank_account_number'] }}
                                         </span>
                                         <button type="button" 
-                                                @click="copyText('{{ $settings['bank_account_number'] }}', 'naira_account')" 
+                                                @click="copyText({{ Js::from($settings['bank_account_number']) }}, 'naira_account')" 
                                                 class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
                                                 :class="copiedField === 'naira_account' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-maroon text-white hover:bg-crimson shadow-xs'">
                                             <template x-if="copiedField === 'naira_account'">
@@ -266,7 +266,7 @@
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <span class="text-base">☀️</span>
-                                    <span><strong>$100+:</strong> Community school solar power funding</span>
+                                    <span><strong>$100+:</strong> Learning center power continuity &amp; STEM kits</span>
                                 </div>
                             </div>
                         </div>
@@ -295,7 +295,7 @@
                     <div class="rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-xs p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group">
                         <div class="absolute top-4 right-4">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-mint border border-emerald-200 dark:border-emerald-800">
-                                🛡️ 100% Direct Impact
+                                🛡️ Transparent Stewardship
                             </span>
                         </div>
 
@@ -406,7 +406,7 @@
                         {!! format_cms_text($giftSec?->headline ?: 'Where Your Contribution Goes') !!}
                     </h2>
                     <p class="text-sm sm:text-base text-[var(--text-muted)] mt-2">
-                        {!! format_cms_text($giftSec?->body_text ?: 'We maintain zero-waste budgeting. Here is how donations are allocated across our community programmes and educational initiatives.') !!}
+                        {!! format_cms_text($giftSec?->body_text ?: 'We maintain disciplined, transparent stewardship. Here is how donations are allocated across our community programmes and educational initiatives.') !!}
                     </p>
                 </div>
 

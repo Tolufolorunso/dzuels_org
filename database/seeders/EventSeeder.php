@@ -119,7 +119,7 @@ class EventSeeder extends Seeder
             [
                 'title' => 'Ijero Tech Day 2025 (2nd Annual Edition)',
                 'summary' => 'The second annual flagship gathering celebrating student digital innovation, robotics demos, and creative problem solving across Ijero-Ekiti.',
-                'description' => "Ijero Tech Day 2025 brought together over 220 students, teachers, and technology mentors from across Ekiti State for an intensive full-day celebration of innovation and practical STEM skills. Following the success of the 2024 inaugural gathering, the 2025 edition featured expanded coding hackathons, beginner robotics exhibitions, visual design clinics, and keynote addresses by tech professionals.\n\nStudents demonstrated innovative community problem-solving projects, and participating schools received refurbished desktop computers, books, and scholarship recognition for outstanding student innovators.",
+                'description' => "Ijero Tech Day 2025 brought together over 220 students, teachers, and technology mentors from across Ekiti State for an intensive full-day celebration of innovation and practical STEM skills. Following the success of the 2024 inaugural gathering, the 2025 edition featured expanded coding hackathons, beginner robotics exhibitions, visual design clinics, and keynote addresses by tech professionals.\n\nStudents demonstrated innovative community problem-solving projects, and outstanding participants received student learning kits, books, and merit scholarship recognition.",
                 'event_date' => Carbon::create(2025, 10, 25, 9, 0, 0),
                 'end_date' => Carbon::create(2025, 10, 25, 16, 30, 0),
                 'venue' => 'AAoJ Memorial Learning Center & Ijero Civic Hall, Ijero-Ekiti',
@@ -149,7 +149,7 @@ class EventSeeder extends Seeder
                     ],
                     [
                         'time' => '04:00 PM - 04:30 PM',
-                        'title' => 'Awards, School Equipment Presentation & Closing',
+                        'title' => 'Awards, Student Learning Kit Presentation & Closing',
                         'speaker' => 'Dignitaries',
                     ],
                 ],
@@ -167,7 +167,7 @@ class EventSeeder extends Seeder
             [
                 'title' => 'Ijero Tech Day 2024 (Inaugural Edition)',
                 'summary' => 'The inaugural gathering that connected over 150 local students to digital literacy tools, robotics kits, and mentorship.',
-                'description' => "The 2024 edition of Ijero Tech Day set a new benchmark for grassroots technology engagement in Ekiti State. Facilitated in collaboration with Information Technology Seed Development Initiative (SeedDev), the gathering welcomed 150+ students from 15 secondary schools across Ijero-Ekiti for practical digital workshops and competitions.\n\nHighlights included interactive coding basics, typing mastery awards, and the official handover of modern computing equipment to participating schools.",
+                'description' => "The 2024 edition of Ijero Tech Day set a new benchmark for grassroots technology engagement in Ekiti State. Facilitated in collaboration with Information Technology Seed Development Initiative (SeedDev), the gathering welcomed 150+ students from 15 secondary schools across Ijero-Ekiti for practical digital workshops and competitions.\n\nHighlights included interactive coding basics, typing mastery awards, and hands-on computing workshops led by volunteer mentors.",
                 'event_date' => Carbon::create(2024, 11, 15, 9, 0, 0),
                 'end_date' => Carbon::create(2024, 11, 15, 15, 0, 0),
                 'venue' => 'Ijero-Ekiti Civic Centre, Ekiti State',

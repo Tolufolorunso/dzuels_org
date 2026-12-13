@@ -11,6 +11,7 @@
             <div>
                 <a href="{{ route('contact') }}" 
                    target="_blank" 
+                   rel="noopener noreferrer"
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 transition-colors shadow-2xs">
                     <span>View Public Contact Page</span>
                     <svg class="w-3.5 h-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -157,7 +158,8 @@
 
                                         <form method="POST" 
                                               action="{{ route('admin.messages.destroy', $msg) }}" 
-                                              onsubmit="return confirm('Permanently delete message from {{ addslashes($msg->full_name) }}?');" 
+                                              data-confirm="Permanently delete message from {{ $msg->full_name }}?"
+                                              onsubmit="return confirm(this.dataset.confirm);" 
                                               class="inline">
                                             @csrf
                                             @method('DELETE')

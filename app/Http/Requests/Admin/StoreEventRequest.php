@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\SafeMediaPath;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,7 +13,7 @@ class StoreEventRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->canManageContent() ?? false;
     }
 
     /**
@@ -33,11 +34,11 @@ class StoreEventRequest extends FormRequest
             'theme' => ['nullable', 'string', 'max:255'],
             'banner_image' => $this->hasFile('banner_image')
                 ? ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240']
-                : ['nullable', 'string', 'max:255'],
-            'banner_image_path' => ['nullable', 'string', 'max:255'],
+                : ['nullable', 'string', 'max:255', SafeMediaPath::validationRule()],
+            'banner_image_path' => ['nullable', 'string', 'max:255', SafeMediaPath::validationRule()],
             'schedule' => ['nullable'],
             'gallery_album_id' => ['nullable', 'integer', 'exists:gallery_albums,id'],
-            'gallery_photos' => ['nullable'],
+            'gallery_photos' => ['nullable', SafeMediaPath::galleryPhotosValidationRule()],
             'new_gallery_photos' => ['nullable', 'array'],
             'new_gallery_photos.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
             'is_registration_open' => ['nullable', 'boolean'],

@@ -42,7 +42,7 @@ class ImageOptimizerServiceTest extends TestCase
     public function test_optimizer_converts_image_to_webp_strictly_under_180kb_and_cleans_source(): void
     {
         // Generate a simulated 2000x1500 high-res image
-        $tempSource = tempnam(sys_get_temp_dir(), 'test_img_').'.jpg';
+        $tempSource = sys_get_temp_dir().DIRECTORY_SEPARATOR.'test_img_'.bin2hex(random_bytes(8)).'.jpg';
         $canvas = imagecreatetruecolor(2000, 1500);
 
         // Fill with randomized gradient/noise to test compression resistance
@@ -115,37 +115,40 @@ class ImageOptimizerServiceTest extends TestCase
         }
     }
 
-    public function test_optimizer_fallback_safely_stores_svg_with_svg_extension(): void
+    public function test_optimizer_rejects_svg_fallback_to_prevent_stored_xss(): void
     {
-        $svgPath = tempnam(sys_get_temp_dir(), 'test_svg_').'.svg';
+        $svgPath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'test_svg_'.bin2hex(random_bytes(8)).'.svg';
         file_put_contents($svgPath, '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="blue"/></svg>');
 
-        $savedRelativePath = $this->optimizer->optimize(
-            $svgPath,
-            'uploads/test_unit'
-        );
+        try {
+            $this->expectException(\InvalidArgumentException::class);
+            $this->expectExceptionMessage('Unsupported image format for fallback storage: .svg');
 
-        $savedFullPath = public_path($savedRelativePath);
-        $this->assertFileExists($savedFullPath);
-        $this->assertStringEndsWith('.svg', $savedRelativePath);
-
-        if (file_exists($savedFullPath)) {
-            @unlink($savedFullPath);
+            $this->optimizer->optimize(
+                $svgPath,
+                'uploads/test_unit'
+            );
+        } finally {
+            @unlink($svgPath);
         }
     }
 
     public function test_optimizer_rejects_unsupported_extension_on_fallback(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported image format for fallback storage');
-
-        $txtPath = tempnam(sys_get_temp_dir(), 'test_script_').'.sh';
+        $txtPath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'test_script_'.bin2hex(random_bytes(8)).'.sh';
         file_put_contents($txtPath, '#!/bin/bash\necho "hello"');
 
-        $this->optimizer->optimize(
-            $txtPath,
-            'uploads/test_unit'
-        );
+        try {
+            $this->expectException(\InvalidArgumentException::class);
+            $this->expectExceptionMessage('Unsupported image format for fallback storage');
+
+            $this->optimizer->optimize(
+                $txtPath,
+                'uploads/test_unit'
+            );
+        } finally {
+            @unlink($txtPath);
+        }
     }
 
     public function test_optimizer_get_environment_status_returns_structured_diagnostics(): void

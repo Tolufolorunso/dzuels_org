@@ -113,6 +113,7 @@
                                             {{-- View Live --}}
                                             <a href="{{ url('/programmes/' . $programme->slug) }}" 
                                                target="_blank" 
+                                               rel="noopener noreferrer"
                                                class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition-colors"
                                                title="View live public page">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -131,7 +132,8 @@
 
                                             {{-- Delete --}}
                                             <form method="POST" action="{{ route('admin.programmes.destroy', $programme) }}" 
-                                                  onsubmit="return confirm('Are you sure you want to delete programme \'{{ addslashes($programme->title) }}\'?');" 
+                                                  data-confirm="Are you sure you want to delete programme '{{ $programme->title }}'?"
+                                                  onsubmit="return confirm(this.dataset.confirm);" 
                                                   class="inline">
                                                 @csrf
                                                 @method('DELETE')

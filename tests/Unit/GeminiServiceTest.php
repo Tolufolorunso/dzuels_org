@@ -67,7 +67,8 @@ class GeminiServiceTest extends TestCase
         Http::assertSent(function ($request) {
             $data = $request->data();
 
-            return str_contains($request->url(), 'key=test-key')
+            return ! str_contains($request->url(), 'key=')
+                && $request->hasHeader('x-goog-api-key', 'test-key')
                 && str_contains($request->url(), 'gemini-1.5-flash')
                 && isset($data['system_instruction']['parts'][0]['text'])
                 && str_contains($data['system_instruction']['parts'][0]['text'], 'British / Commonwealth English')
@@ -77,10 +78,13 @@ class GeminiServiceTest extends TestCase
 
     public function test_generate_text_includes_multimodal_image_when_provided(): void
     {
-        // Create a temporary test image
+        // Create a valid temporary test image
         $tempPath = public_path('uploads/test-sample.webp');
         File::ensureDirectoryExists(dirname($tempPath));
-        File::put($tempPath, 'fake-image-binary-data');
+        $img = imagecreatetruecolor(2, 2);
+        imagewebp($img, $tempPath);
+        imagedestroy($img);
+        $imageBytes = File::get($tempPath);
 
         Http::fake([
             'https://generativelanguage.googleapis.com/*' => Http::response([
@@ -96,28 +100,71 @@ class GeminiServiceTest extends TestCase
             ], 200),
         ]);
 
-        $service = new GeminiService('test-key', 'gemini-1.5-flash');
-        $result = $service->generateText('Generate caption for this photo', null, 'uploads/test-sample.webp');
+        try {
+            $service = new GeminiService('test-key', 'gemini-1.5-flash');
+            $result = $service->generateText('Generate caption for this photo', null, 'uploads/test-sample.webp');
 
-        $this->assertEquals('Students participating in spelling bee competition.', $result);
+            $this->assertEquals('Students participating in spelling bee competition.', $result);
 
-        Http::assertSent(function ($request) {
-            $parts = $request->data()['contents'][0]['parts'];
+            Http::assertSent(function ($request) use ($imageBytes) {
+                $parts = $request->data()['contents'][0]['parts'];
 
-            $hasInlineData = false;
-            foreach ($parts as $part) {
-                if (isset($part['inline_data'])) {
-                    $hasInlineData = true;
-                    $this->assertEquals('image/webp', $part['inline_data']['mime_type']);
-                    $this->assertEquals(base64_encode('fake-image-binary-data'), $part['inline_data']['data']);
+                $hasInlineData = false;
+                foreach ($parts as $part) {
+                    if (isset($part['inline_data'])) {
+                        $hasInlineData = true;
+                        $this->assertEquals('image/webp', $part['inline_data']['mime_type']);
+                        $this->assertEquals(base64_encode($imageBytes), $part['inline_data']['data']);
+                    }
                 }
+
+                return $hasInlineData;
+            });
+        } finally {
+            File::delete($tempPath);
+        }
+    }
+
+    public function test_generate_text_ignores_traversal_or_non_image_paths(): void
+    {
+        $fakeWebp = public_path('uploads/not-actually-an-image.webp');
+        File::ensureDirectoryExists(dirname($fakeWebp));
+        File::put($fakeWebp, 'plain text payload');
+
+        Http::fake([
+            'https://generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                ['text' => 'Text only response.'],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        try {
+            $service = new GeminiService('test-key', 'gemini-1.5-flash');
+
+            foreach (['../.env', '.env', 'database/database.sqlite', 'uploads/not-actually-an-image.webp'] as $path) {
+                $result = $service->generateText('Generate caption', null, $path);
+                $this->assertEquals('Text only response.', $result);
             }
 
-            return $hasInlineData;
-        });
+            Http::assertSentCount(4);
+            Http::assertNotSent(function ($request) {
+                foreach ($request->data()['contents'][0]['parts'] as $part) {
+                    if (isset($part['inline_data'])) {
+                        return true;
+                    }
+                }
 
-        if (File::exists($tempPath)) {
-            File::delete($tempPath);
+                return false;
+            });
+        } finally {
+            File::delete($fakeWebp);
         }
     }
 

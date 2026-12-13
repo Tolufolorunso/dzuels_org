@@ -8,7 +8,7 @@
     ]">
 
     <div x-data="{ 
-            activeTab: (new URLSearchParams(window.location.search).get('tab') === 'partner' || '{{ old('_tab') }}' === 'partner') ? 'partner' : 'volunteer',
+            activeTab: (new URLSearchParams(window.location.search).get('tab') === 'partner' || {{ Js::from(old('_tab')) }} === 'partner') ? 'partner' : 'volunteer',
             setTab(tab) {
                 this.activeTab = tab;
                 const formEl = document.getElementById('application-form-card');
@@ -83,6 +83,11 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {{-- Pathway 1: Volunteer Mentorship --}}
                     <div @click="setTab('volunteer')" 
+                         @keydown.enter.prevent="setTab('volunteer')"
+                         @keydown.space.prevent="setTab('volunteer')"
+                         role="button"
+                         tabindex="0"
+                         :aria-pressed="activeTab === 'volunteer' ? 'true' : 'false'"
                          class="p-6 sm:p-8 rounded-3xl bg-[var(--surface)] border-2 transition-all duration-300 cursor-pointer group flex flex-col justify-between"
                          :class="activeTab === 'volunteer' ? 'border-maroon shadow-lg ring-2 ring-maroon/20 -translate-y-1' : 'border-[var(--border)] hover:border-maroon/40 shadow-xs hover:shadow-md'">
                         <div>
@@ -103,6 +108,11 @@
 
                     {{-- Pathway 2: Institutional & Corporate Partners --}}
                     <div @click="setTab('partner')" 
+                         @keydown.enter.prevent="setTab('partner')"
+                         @keydown.space.prevent="setTab('partner')"
+                         role="button"
+                         tabindex="0"
+                         :aria-pressed="activeTab === 'partner' ? 'true' : 'false'"
                          class="p-6 sm:p-8 rounded-3xl bg-[var(--surface)] border-2 transition-all duration-300 cursor-pointer group flex flex-col justify-between"
                          :class="activeTab === 'partner' ? 'border-maroon shadow-lg ring-2 ring-maroon/20 -translate-y-1' : 'border-[var(--border)] hover:border-maroon/40 shadow-xs hover:shadow-md'">
                         <div>
@@ -230,7 +240,7 @@
                                 <input type="hidden" name="_tab" value="volunteer">
 
                                 {{-- Anti-Spam Honeypot Field --}}
-                                <div style="display:none !important;" aria-hidden="true">
+                                <div class="hidden" aria-hidden="true">
                                     <label for="_hp_company_vol">Company Name (Leave blank)</label>
                                     <input type="text" id="_hp_company_vol" name="_hp_company" value="" tabindex="-1" autocomplete="off">
                                 </div>
@@ -386,7 +396,7 @@
                                 <input type="hidden" name="_tab" value="partner">
 
                                 {{-- Anti-Spam Honeypot Field --}}
-                                <div style="display:none !important;" aria-hidden="true">
+                                <div class="hidden" aria-hidden="true">
                                     <label for="_hp_company_part">Company Name (Leave blank)</label>
                                     <input type="text" id="_hp_company_part" name="_hp_company" value="" tabindex="-1" autocomplete="off">
                                 </div>

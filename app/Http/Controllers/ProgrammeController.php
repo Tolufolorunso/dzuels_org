@@ -58,6 +58,7 @@ class ProgrammeController extends Controller
             ->get();
 
         $galleryAlbum = GalleryAlbum::active()
+            ->public()
             ->where(function ($query) use ($programme) {
                 if ($programme->slug === 'famoyinka-memorial-library') {
                     $query->where('slug', 'famoyinka-library');
@@ -66,7 +67,9 @@ class ProgrammeController extends Controller
                 }
             })
             ->with(['photos' => function ($q) {
-                $q->orderBy('sort_order', 'asc')->take(4);
+                $q->where('is_public', true)
+                    ->orderBy('sort_order', 'asc')
+                    ->take(4);
             }])
             ->first();
 

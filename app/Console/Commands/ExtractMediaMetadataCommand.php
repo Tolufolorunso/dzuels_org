@@ -39,12 +39,11 @@ class ExtractMediaMetadataCommand extends Command
             });
         }
 
-        if ($limit = $this->option('limit')) {
-            $query->limit((int) $limit);
+        $limit = $this->option('limit') ? (int) $this->option('limit') : null;
+        $total = (clone $query)->count();
+        if ($limit !== null) {
+            $total = min($total, $limit);
         }
-
-        $items = $query->get();
-        $total = $items->count();
 
         if ($total === 0) {
             $this->info('All media items already have metadata extracted.');
@@ -59,32 +58,40 @@ class ExtractMediaMetadataCommand extends Command
         $updatedCount = 0;
         $exifFoundCount = 0;
 
-        foreach ($items as $item) {
-            $meta = $extractor->extract($item->file_path);
+        $query->chunkById(200, function ($items) use ($extractor, &$updatedCount, &$exifFoundCount, $limit, $bar) {
+            foreach ($items as $item) {
+                if ($limit !== null && $updatedCount >= $limit) {
+                    return false;
+                }
 
-            $updates = [
-                'color_space' => $meta['color_space'],
-            ];
+                $meta = $extractor->extract($item->file_path);
 
-            if ($meta['taken_at']) {
-                $updates['taken_at'] = $meta['taken_at'];
-                $exifFoundCount++;
+                $updates = [
+                    'color_space' => $meta['color_space'],
+                ];
+
+                if ($meta['taken_at']) {
+                    $updates['taken_at'] = $meta['taken_at'];
+                    $exifFoundCount++;
+                }
+
+                if (! $item->width && $meta['width']) {
+                    $updates['width'] = $meta['width'];
+                }
+                if (! $item->height && $meta['height']) {
+                    $updates['height'] = $meta['height'];
+                }
+                if (! $item->file_size && $meta['file_size']) {
+                    $updates['file_size'] = $meta['file_size'];
+                }
+
+                $item->update($updates);
+                $updatedCount++;
+                $bar->advance();
             }
 
-            if (! $item->width && $meta['width']) {
-                $updates['width'] = $meta['width'];
-            }
-            if (! $item->height && $meta['height']) {
-                $updates['height'] = $meta['height'];
-            }
-            if (! $item->file_size && $meta['file_size']) {
-                $updates['file_size'] = $meta['file_size'];
-            }
-
-            $item->update($updates);
-            $updatedCount++;
-            $bar->advance();
-        }
+            return true;
+        });
 
         $bar->finish();
         $this->newLine(2);

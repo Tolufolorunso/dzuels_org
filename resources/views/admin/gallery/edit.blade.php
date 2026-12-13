@@ -147,6 +147,7 @@
 
                 {{-- Is Active --}}
                 <div class="flex items-center pt-6">
+                    <input type="hidden" name="is_active" value="0">
                     <label class="relative flex items-center gap-3 cursor-pointer select-none">
                         <input type="checkbox" 
                                name="is_active" 

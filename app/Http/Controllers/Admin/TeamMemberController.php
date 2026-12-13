@@ -7,8 +7,11 @@ use App\Http\Requests\Admin\StoreTeamMemberRequest;
 use App\Http\Requests\Admin\UpdateTeamMemberRequest;
 use App\Models\TeamMember;
 use App\Services\ImageOptimizerService;
+use App\Services\MediaCatalogService;
+use App\Support\SafeMediaPath;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class TeamMemberController extends Controller
@@ -30,9 +33,18 @@ class TeamMemberController extends Controller
         }
         $members = $query->get();
 
+        $rawCounts = TeamMember::selectRaw('`group`, COUNT(*) as total')->groupBy('group')->pluck('total', 'group');
+        $groupCounts = [
+            'all' => (int) $rawCounts->sum(),
+            'trustee' => (int) ($rawCounts->get('trustee') ?? 0),
+            'management' => (int) ($rawCounts->get('management') ?? 0),
+            'advisor' => (int) ($rawCounts->get('advisor') ?? 0),
+        ];
+
         return view('admin.team.index', [
             'members' => $members,
             'currentGroup' => $group,
+            'groupCounts' => $groupCounts,
         ]);
     }
 
@@ -50,23 +62,35 @@ class TeamMemberController extends Controller
     public function store(StoreTeamMemberRequest $request): RedirectResponse
     {
         $validated = $request->validated();
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $validated['is_active'] = $request->boolean('is_active');
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
-        if ($request->hasFile('photo')) {
-            $validated['photo'] = $this->optimizer->optimize(
-                $request->file('photo'),
-                'uploads/team',
-                800,
-                800
-            );
-        } elseif ($request->filled('photo')) {
-            $validated['photo'] = $request->input('photo');
-        } else {
-            $validated['photo'] = null;
-        }
+        $catalog = app(MediaCatalogService::class);
 
-        TeamMember::create($validated);
+        DB::transaction(function () use ($request, &$validated, $catalog): void {
+            if ($request->hasFile('photo')) {
+                $registered = $catalog->optimizeAndRegister(
+                    $request->file('photo'),
+                    'uploads/team',
+                    [
+                        'source_type' => 'team',
+                        'title' => $validated['name'],
+                        'is_public' => false,
+                    ],
+                    800,
+                    800
+                );
+                $validated['photo'] = $registered['path'];
+            } elseif ($request->filled('photo')) {
+                $validated['photo'] = $request->input('photo');
+            } else {
+                $validated['photo'] = null;
+            }
+
+            TeamMember::create($validated);
+        });
+
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.team.index')->with('success', 'Team member added successfully.');
     }
@@ -90,41 +114,50 @@ class TeamMemberController extends Controller
         $validated['is_active'] = $request->boolean('is_active');
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
+        $catalog = app(MediaCatalogService::class);
         $oldPhotoToDelete = null;
 
-        if ($request->hasFile('photo')) {
-            $newPhoto = $this->optimizer->optimize(
-                $request->file('photo'),
-                'uploads/team',
-                800,
-                800
-            );
+        DB::transaction(function () use ($request, $team, &$validated, $catalog, &$oldPhotoToDelete): void {
+            if ($request->hasFile('photo')) {
+                $registered = $catalog->optimizeAndRegister(
+                    $request->file('photo'),
+                    'uploads/team',
+                    [
+                        'source_type' => 'team',
+                        'title' => $validated['name'],
+                        'is_public' => false,
+                    ],
+                    800,
+                    800
+                );
 
-            if ($team->photo && str_starts_with($team->photo, 'uploads/team/') && file_exists(public_path($team->photo))) {
-                $oldPhotoToDelete = public_path($team->photo);
+                if ($team->photo && SafeMediaPath::resolvePublicFile($team->photo, ['uploads/team'])) {
+                    $oldPhotoToDelete = $team->photo;
+                }
+
+                $validated['photo'] = $registered['path'];
+            } elseif ($request->filled('photo')) {
+                $newPhoto = $request->input('photo');
+                if ($team->photo && $team->photo !== $newPhoto && SafeMediaPath::resolvePublicFile($team->photo, ['uploads/team'])) {
+                    $oldPhotoToDelete = $team->photo;
+                }
+                $validated['photo'] = $newPhoto;
+            } elseif ($request->boolean('remove_photo') || ($request->has('photo') && $request->input('photo') === null)) {
+                if ($team->photo && SafeMediaPath::resolvePublicFile($team->photo, ['uploads/team'])) {
+                    $oldPhotoToDelete = $team->photo;
+                }
+                $validated['photo'] = null;
+            } else {
+                unset($validated['photo']);
             }
 
-            $validated['photo'] = $newPhoto;
-        } elseif ($request->filled('photo')) {
-            $newPhoto = $request->input('photo');
-            if ($team->photo && $team->photo !== $newPhoto && str_starts_with($team->photo, 'uploads/team/') && file_exists(public_path($team->photo))) {
-                $oldPhotoToDelete = public_path($team->photo);
-            }
-            $validated['photo'] = $newPhoto;
-        } elseif ($request->boolean('remove_photo') || ($request->has('photo') && $request->input('photo') === null)) {
-            if ($team->photo && str_starts_with($team->photo, 'uploads/team/') && file_exists(public_path($team->photo))) {
-                $oldPhotoToDelete = public_path($team->photo);
-            }
-            $validated['photo'] = null;
-        } else {
-            unset($validated['photo']);
+            $team->update($validated);
+        });
+
+        if ($oldPhotoToDelete) {
+            $catalog->deleteFileIfUnreferenced($oldPhotoToDelete, 'uploads/team/');
         }
-
-        $team->update($validated);
-
-        if ($oldPhotoToDelete && file_exists($oldPhotoToDelete)) {
-            @unlink($oldPhotoToDelete);
-        }
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.team.index')->with('success', 'Team member updated successfully.');
     }
@@ -134,11 +167,15 @@ class TeamMemberController extends Controller
      */
     public function destroy(TeamMember $team): RedirectResponse
     {
-        if ($team->photo && str_starts_with($team->photo, 'uploads/team/') && file_exists(public_path($team->photo))) {
-            @unlink(public_path($team->photo));
-        }
+        $catalog = app(MediaCatalogService::class);
+        $photo = $team->photo;
 
-        $team->delete();
+        DB::transaction(function () use ($team): void {
+            $team->delete();
+        });
+
+        $catalog->deleteFileIfUnreferenced($photo, 'uploads/team/');
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.team.index')->with('success', 'Team member deleted successfully.');
     }

@@ -35,4 +35,19 @@ return [
         ],
     ],
 
+    'admin' => [
+        'default_email' => env('ADMIN_DEFAULT_EMAIL', 'admin@dzuelsfoundation.org'),
+        'default_password' => env('ADMIN_DEFAULT_PASSWORD'),
+    ],
+
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-1.5-flash'),
+    ],
+
+    'site_verification' => [
+        'google' => env('GOOGLE_SITE_VERIFICATION'),
+        'bing' => env('BING_SITE_VERIFICATION'),
+    ],
+
 ];

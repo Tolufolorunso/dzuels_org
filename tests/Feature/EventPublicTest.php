@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Event;
+use App\Models\GalleryAlbum;
+use App\Models\MediaItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -222,5 +224,72 @@ class EventPublicTest extends TestCase
         ]);
 
         $blocked->assertStatus(429);
+    }
+
+    public function test_event_registration_rejects_honeypot_and_normalizes_email(): void
+    {
+        $event = Event::create([
+            'title' => 'Honeypot Event',
+            'slug' => 'honeypot-event',
+            'summary' => 'Summary',
+            'description' => 'Description',
+            'is_active' => true,
+            'is_registration_open' => true,
+        ]);
+
+        $botResponse = $this->post('/events/honeypot-event/register', [
+            'full_name' => 'Bot User',
+            'email' => 'bot@example.com',
+            'phone' => '08011223344',
+            '_hp_company' => 'Spam Co',
+        ]);
+        $botResponse->assertSessionHasErrors('_hp_company');
+
+        $okResponse = $this->post('/events/honeypot-event/register', [
+            'full_name' => 'Real User',
+            'email' => '  USER@Example.COM ',
+            'phone' => '08011223345',
+            'attendee_type' => 'guest',
+        ]);
+        $okResponse->assertRedirect('/events/honeypot-event');
+        $this->assertDatabaseHas('event_registrations', [
+            'event_id' => $event->id,
+            'email' => 'user@example.com',
+        ]);
+    }
+
+    public function test_tech_day_event_does_not_leak_photos_from_inactive_or_private_album(): void
+    {
+        $event = Event::create([
+            'title' => 'Ijero Tech Day 2025',
+            'slug' => 'ijero-tech-day-2025',
+            'summary' => 'Summary',
+            'description' => 'Description',
+            'event_date' => '2025-10-03 09:00:00',
+            'is_active' => true,
+        ]);
+
+        $hiddenAlbum = GalleryAlbum::create([
+            'title' => 'ITD 2025 Hidden',
+            'slug' => 'itd-2025',
+            'is_active' => false,
+            'is_public' => false,
+        ]);
+
+        MediaItem::create([
+            'filename' => 'secret_itd_2025_leak.webp',
+            'file_path' => 'uploads/media/secret_itd_2025_leak.webp',
+            'file_size' => 1000,
+            'mime_type' => 'image/webp',
+            'source_type' => 'gallery',
+            'year' => 2025,
+            'gallery_album_id' => $hiddenAlbum->id,
+            'is_public' => true,
+        ]);
+
+        $response = $this->get('/events/ijero-tech-day-2025');
+
+        $response->assertOk();
+        $response->assertDontSee('secret_itd_2025_leak.webp');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\SafeMediaPath;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -9,7 +10,7 @@ class UpdateTeamMemberRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->canManageContent() ?? false;
     }
 
     /**
@@ -25,9 +26,9 @@ class UpdateTeamMemberRequest extends FormRequest
             'bio' => ['nullable', 'string'],
             'photo' => $this->hasFile('photo')
                 ? ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096']
-                : ['nullable', 'string', 'max:255'],
+                : ['nullable', 'string', 'max:255', SafeMediaPath::validationRule()],
             'remove_photo' => ['nullable', 'boolean'],
-            'linkedin_url' => ['nullable', 'url', 'max:255'],
+            'linkedin_url' => ['nullable', 'url:http,https', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ];

@@ -80,11 +80,21 @@ class GalleryPhoto extends Model
     }
 
     /**
-     * Get the formatted display label including year.
+     * Get the formatted display label including year without triggering extra lazy album loads.
      */
     public function getDisplayLabelAttribute(): string
     {
-        $label = $this->caption ?: ($this->album?->title ?? 'Gallery Photo');
+        $albumTitle = $this->relationLoaded('album') ? $this->album?->title : null;
+
+        return $this->displayLabelFor($albumTitle ?? 'Gallery Photo');
+    }
+
+    /**
+     * Format the display label using an already-known fallback album title.
+     */
+    public function displayLabelFor(string $fallbackTitle): string
+    {
+        $label = $this->caption ?: $fallbackTitle;
         if ($this->year && ! str_contains($label, (string) $this->year)) {
             return $label.' '.$this->year;
         }

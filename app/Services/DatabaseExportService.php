@@ -366,36 +366,47 @@ class DatabaseExportService
         $sql .= "LOCK TABLES `{$table}` WRITE;\n";
         $sql .= "/*!40000 ALTER TABLE `{$table}` DISABLE KEYS */;\n";
 
-        // Query all rows
-        $rows = DB::table($table)->get();
-        if ($rows->isEmpty()) {
+        // Stream rows via database cursor and flush in 50-row INSERT batches
+        $cursor = DB::table($table)->cursor();
+        $columns = null;
+        $quotedColumns = '';
+        $batch = [];
+        $hasRows = false;
+
+        foreach ($cursor as $row) {
+            $hasRows = true;
+            $rowArray = (array) $row;
+
+            if ($columns === null) {
+                $columns = array_keys($rowArray);
+                $quotedColumns = implode(', ', array_map(fn ($c) => "`{$c}`", $columns));
+            }
+
+            if ($table === 'settings' && isset($rowArray['key']) && in_array($rowArray['key'], $this->redactedSettingKeys, true)) {
+                $rowArray['value'] = null;
+            }
+
+            $values = [];
+            foreach ($rowArray as $val) {
+                $values[] = $this->formatSqlValue($val);
+            }
+            $batch[] = '('.implode(', ', $values).')';
+
+            if (count($batch) >= 50) {
+                $sql .= "INSERT INTO `{$table}` ({$quotedColumns}) VALUES\n".implode(",\n", $batch).";\n";
+                $batch = [];
+            }
+        }
+
+        if ($batch !== []) {
+            $sql .= "INSERT INTO `{$table}` ({$quotedColumns}) VALUES\n".implode(",\n", $batch).";\n";
+        }
+
+        if (! $hasRows) {
             $sql .= "/*!40000 ALTER TABLE `{$table}` ENABLE KEYS */;\n";
             $sql .= 'UNLOCK TABLES;';
 
             return $sql;
-        }
-
-        $firstRow = (array) $rows->first();
-        $columns = array_keys($firstRow);
-        $quotedColumns = implode(', ', array_map(fn ($c) => "`{$c}`", $columns));
-
-        // Group rows in batches of 50
-        $chunks = $rows->chunk(50);
-        foreach ($chunks as $chunk) {
-            $valueRows = [];
-            foreach ($chunk as $row) {
-                $rowArray = (array) $row;
-                if ($table === 'settings' && isset($rowArray['key']) && in_array($rowArray['key'], $this->redactedSettingKeys, true)) {
-                    $rowArray['value'] = null;
-                }
-                $values = [];
-                foreach ($rowArray as $val) {
-                    $values[] = $this->formatSqlValue($val);
-                }
-                $valueRows[] = '('.implode(', ', $values).')';
-            }
-
-            $sql .= "INSERT INTO `{$table}` ({$quotedColumns}) VALUES\n".implode(",\n", $valueRows).";\n";
         }
 
         $sql .= "/*!40000 ALTER TABLE `{$table}` ENABLE KEYS */;\n";

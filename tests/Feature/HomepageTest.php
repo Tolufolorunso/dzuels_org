@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Setting;
+use Carbon\Carbon;
 use Database\Seeders\PartnerSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -14,6 +15,7 @@ class HomepageTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo(Carbon::create(2026, 10, 25, 12, 0, 0));
 
         $this->seed(PartnerSeeder::class);
     }

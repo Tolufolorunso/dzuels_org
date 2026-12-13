@@ -119,8 +119,11 @@
     </main>
 
     <!-- Minimal Footer -->
+    @php
+        $regNumber = trim((string) \App\Models\Setting::get('registration_number', ''));
+    @endphp
     <footer class="bg-[var(--surface-raised)] border-t border-[var(--border)] py-6 text-center text-xs text-[var(--text-muted)]">
-        <p>&copy; {{ date('Y') }} Dzuels Educational Foundation &bull; Registered Incorporated Trustee CAC/IT/NO 123456</p>
+        <p>&copy; {{ date('Y') }} Dzuels Educational Foundation &bull; Registered Incorporated Trustee{{ $regNumber !== '' ? ' ' . $regNumber : ' (CAC Nigeria)' }}</p>
     </footer>
 
 </body>

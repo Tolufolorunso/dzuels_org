@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\SafeMediaPath;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -9,7 +10,7 @@ class UpdatePartnerRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->canManageContent() ?? false;
     }
 
     /**
@@ -20,9 +21,9 @@ class UpdatePartnerRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'logo' => $this->hasFile('logo')
-                ? ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:10240']
-                : ['nullable', 'string', 'max:255'],
-            'website_url' => ['nullable', 'url', 'max:255'],
+                ? ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240']
+                : ['nullable', 'string', 'max:255', SafeMediaPath::validationRule()],
+            'website_url' => ['nullable', 'url:http,https', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ];

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\SafeMediaPath;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,7 +13,7 @@ class UpdateGalleryAlbumRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->canManageContent() ?? false;
     }
 
     /**
@@ -31,7 +32,7 @@ class UpdateGalleryAlbumRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'cover_image' => $this->hasFile('cover_image')
                 ? ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:8192']
-                : ['nullable', 'string', 'max:255'],
+                : ['nullable', 'string', 'max:255', SafeMediaPath::validationRule()],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ];

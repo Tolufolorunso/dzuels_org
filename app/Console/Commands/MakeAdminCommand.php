@@ -30,31 +30,61 @@ class MakeAdminCommand extends Command
      */
     public function handle(): int
     {
-        $email = $this->option('email') ?: text(
-            label: 'Administrator email address',
-            placeholder: 'admin@dzuelsfoundation.org',
-            required: true,
-            validate: fn ($val) => filter_var($val, FILTER_VALIDATE_EMAIL) ? null : 'Please enter a valid email address.'
-        );
+        $emailOption = $this->option('email');
+        if ($emailOption !== null) {
+            if (! is_string($emailOption) || filter_var(trim($emailOption), FILTER_VALIDATE_EMAIL) === false) {
+                $this->error('Invalid --email option provided.');
 
-        $name = $this->option('name') ?: text(
-            label: 'Administrator full name',
-            placeholder: 'Foundation Admin',
-            required: true
-        );
+                return self::FAILURE;
+            }
+            $email = trim($emailOption);
+        } else {
+            $email = text(
+                label: 'Administrator email address',
+                placeholder: 'admin@dzuelsfoundation.org',
+                required: true,
+                validate: fn ($val) => filter_var($val, FILTER_VALIDATE_EMAIL) ? null : 'Please enter a valid email address.'
+            );
+        }
 
-        $plainPassword = $this->option('password') ?: password(
-            label: 'Administrator password',
-            required: true,
-            validate: fn ($val) => strlen($val) >= 8 ? null : 'Password must be at least 8 characters.'
-        );
+        $nameOption = $this->option('name');
+        if ($nameOption !== null) {
+            if (! is_string($nameOption) || trim($nameOption) === '') {
+                $this->error('The --name option cannot be empty.');
+
+                return self::FAILURE;
+            }
+            $name = trim($nameOption);
+        } else {
+            $name = text(
+                label: 'Administrator full name',
+                placeholder: 'Foundation Admin',
+                required: true
+            );
+        }
+
+        $passwordOption = $this->option('password');
+        if ($passwordOption !== null) {
+            if (! is_string($passwordOption) || strlen($passwordOption) < 8) {
+                $this->error('The --password option must be at least 8 characters.');
+
+                return self::FAILURE;
+            }
+            $plainPassword = $passwordOption;
+        } else {
+            $plainPassword = password(
+                label: 'Administrator password',
+                required: true,
+                validate: fn ($val) => strlen($val) >= 8 ? null : 'Password must be at least 8 characters.'
+            );
+        }
 
         $user = User::updateOrCreate(
             ['email' => $email],
             [
                 'name' => $name,
                 'password' => Hash::make($plainPassword),
-                'role' => 'admin',
+                'role' => 'super_admin',
                 'is_active' => true,
             ]
         );

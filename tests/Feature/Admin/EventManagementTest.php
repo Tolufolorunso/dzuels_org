@@ -291,4 +291,18 @@ class EventManagementTest extends TestCase
 
         $response->assertSessionHasErrors(['banner_image']);
     }
+
+    public function test_event_rejects_unsafe_gallery_photo_paths(): void
+    {
+        $response = $this->actingAs($this->admin)->post('/admin/events', [
+            'title' => 'Unsafe Gallery Event',
+            'summary' => 'Summary',
+            'description' => 'Description',
+            'gallery_photos' => json_encode([
+                ['path' => '//evil.example/payload.webp', 'caption' => 'Bad'],
+            ]),
+        ]);
+
+        $response->assertSessionHasErrors(['gallery_photos']);
+    }
 }

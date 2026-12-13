@@ -7,10 +7,12 @@ use App\Models\GalleryPhoto;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Tests\Concerns\CleansUpUploadedFiles;
 use Tests\TestCase;
 
 class GalleryBulkUploadTest extends TestCase
 {
+    use CleansUpUploadedFiles;
     use RefreshDatabase;
 
     protected User $admin;
@@ -20,6 +22,7 @@ class GalleryBulkUploadTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->snapshotUploadsDirectory();
 
         $this->admin = User::factory()->create([
             'role' => 'super_admin',
@@ -34,6 +37,12 @@ class GalleryBulkUploadTest extends TestCase
             'sort_order' => 1,
             'is_active' => true,
         ]);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->cleanupNewUploadFiles();
+        parent::tearDown();
     }
 
     public function test_super_admin_can_bulk_upload_multiple_photos(): void

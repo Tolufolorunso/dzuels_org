@@ -54,20 +54,6 @@ class GallerySeeder extends Seeder
                 'year' => '2026',
             ],
             [
-                'title' => 'Ijero Tech Day (ITD)',
-                'slug' => 'itd',
-                'kicker' => 'Flagship Yearly Festival',
-                'description' => 'Flagship yearly celebration uniting innovators, students, tech enthusiasts, educators, and community leaders for digital empowerment in Ijero-Ekiti.',
-                'cover_image' => 'front/images/gallery/optimized/itd-01.webp',
-                'sort_order' => 4,
-                'is_active' => true,
-                'is_public' => true,
-                'prefix' => 'itd',
-                'caption_label' => 'ITD Festival Highlight',
-                'count' => 16,
-                'year' => '2025',
-            ],
-            [
                 'title' => 'Reading & Children’s Library',
                 'slug' => 'reading-competition',
                 'kicker' => 'Early Childhood Literacy',
@@ -209,11 +195,6 @@ class GallerySeeder extends Seeder
                     );
                 }
             } else {
-                // Prune old excess photos above target count
-                GalleryPhoto::where('gallery_album_id', $album->id)
-                    ->where('sort_order', '>', $count)
-                    ->delete();
-
                 for ($i = 1; $i <= $count; $i++) {
                     $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
                     $filename = "{$prefix}-{$num}.webp";

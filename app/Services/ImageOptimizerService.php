@@ -222,7 +222,8 @@ class ImageOptimizerService
                     $maxWidth,
                     $maxHeight,
                     $quality,
-                    $maxBytes
+                    $maxBytes,
+                    $deleteSource
                 );
             }
 
@@ -248,7 +249,8 @@ class ImageOptimizerService
                     $maxWidth,
                     $maxHeight,
                     $quality,
-                    $maxBytes
+                    $maxBytes,
+                    $deleteSource
                 );
             }
 
@@ -597,7 +599,11 @@ class ImageOptimizerService
         }
 
         // Create a 200x200 sample test JPEG in a temp file
-        $tempSource = tempnam(sys_get_temp_dir(), 'test_diag_').'.jpg';
+        $tempBase = tempnam(sys_get_temp_dir(), 'test_diag_');
+        $tempSource = $tempBase.'.jpg';
+        if ($tempBase && file_exists($tempBase)) {
+            @unlink($tempBase);
+        }
 
         try {
             if ($this->isGdAvailable()) {
@@ -705,7 +711,7 @@ class ImageOptimizerService
         bool $deleteSource = true
     ): string {
         $ext = strtolower($extension);
-        if (! in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'])) {
+        if (! in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'])) {
             throw new InvalidArgumentException("Unsupported image format for fallback storage: .{$extension}");
         }
 

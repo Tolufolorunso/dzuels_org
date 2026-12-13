@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 
 class Setting extends Model
 {
@@ -21,6 +22,11 @@ class Setting extends Model
      * Cache key for settings storage.
      */
     public const CACHE_KEY = 'dzuels_site_settings';
+
+    /**
+     * Application-scoped container key for per-request settings memoization.
+     */
+    protected const MEMORY_KEY = 'dzuels.site_settings_memory';
 
     /**
      * Retrieve a setting value by key with optional default.
@@ -88,15 +94,29 @@ class Setting extends Model
     }
 
     /**
+     * Sensitive setting keys stored encrypted and excluded from general cached config.
+     *
+     * @var list<string>
+     */
+    protected const SECRET_KEYS = [
+        'gemini_api_key',
+    ];
+
+    /**
      * Set or update a setting value.
      */
     public static function set(string $key, mixed $value, string $type = 'string', string $group = 'general'): self
     {
-        $serializedValue = match ($type) {
-            'json' => is_array($value) ? json_encode($value) : $value,
-            'boolean' => $value ? '1' : '0',
-            default => (string) $value,
-        };
+        if (in_array($key, self::SECRET_KEYS, true)) {
+            $trimmed = is_string($value) ? trim($value) : '';
+            $serializedValue = $trimmed !== '' ? Crypt::encryptString($trimmed) : null;
+        } else {
+            $serializedValue = match ($type) {
+                'json' => is_array($value) ? json_encode($value) : $value,
+                'boolean' => $value ? '1' : '0',
+                default => $value === null ? null : (string) $value,
+            };
+        }
 
         $setting = static::updateOrCreate(
             ['key' => $key],
@@ -110,6 +130,49 @@ class Setting extends Model
         static::clearCache();
 
         return $setting;
+    }
+
+    /**
+     * Batch upsert multiple non-secret settings with a single cache invalidation.
+     *
+     * @param  array<int, array{key: string, value: mixed, type: string, group: string}>  $entries
+     */
+    public static function setMany(array $entries): void
+    {
+        $now = now();
+        $rows = [];
+
+        foreach ($entries as $entry) {
+            $key = $entry['key'];
+            $value = $entry['value'];
+            $type = $entry['type'] ?? 'string';
+            $group = $entry['group'] ?? 'general';
+
+            if (in_array($key, self::SECRET_KEYS, true)) {
+                $trimmed = is_string($value) ? trim($value) : '';
+                $serialized = $trimmed !== '' ? Crypt::encryptString($trimmed) : null;
+            } else {
+                $serialized = match ($type) {
+                    'json' => is_array($value) ? json_encode($value) : $value,
+                    'boolean' => $value ? '1' : '0',
+                    default => $value === null ? null : (string) $value,
+                };
+            }
+
+            $rows[] = [
+                'key' => $key,
+                'value' => $serialized,
+                'type' => $type,
+                'group' => $group,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        if ($rows !== []) {
+            static::upsert($rows, ['key'], ['value', 'type', 'group', 'updated_at']);
+            static::clearCache();
+        }
     }
 
     /**
@@ -127,14 +190,46 @@ class Setting extends Model
      */
     public static function allCached(): array
     {
+        if (app()->bound(static::MEMORY_KEY)) {
+            return app(static::MEMORY_KEY);
+        }
+
         try {
-            return Cache::rememberForever(self::CACHE_KEY, function () {
-                return static::all()->mapWithKeys(function ($setting) {
-                    return [$setting->key => static::castValue($setting->value, $setting->type)];
-                })->toArray();
+            $settings = Cache::rememberForever(self::CACHE_KEY, function () {
+                return static::all()
+                    ->reject(fn ($setting) => in_array($setting->key, self::SECRET_KEYS, true))
+                    ->mapWithKeys(function ($setting) {
+                        return [$setting->key => static::castValue($setting->value, $setting->type)];
+                    })->toArray();
             });
+
+            app()->instance(static::MEMORY_KEY, $settings);
+
+            return $settings;
         } catch (\Throwable) {
             return [];
+        }
+    }
+
+    /**
+     * Retrieve and decrypt a sensitive setting value.
+     */
+    public static function getSecret(string $key, mixed $default = null): ?string
+    {
+        try {
+            $raw = static::where('key', $key)->value('value');
+        } catch (\Throwable) {
+            return is_string($default) ? $default : null;
+        }
+
+        if (! is_string($raw) || trim($raw) === '') {
+            return is_string($default) ? $default : null;
+        }
+
+        try {
+            return Crypt::decryptString($raw);
+        } catch (\Throwable) {
+            return $raw;
         }
     }
 
@@ -156,13 +251,21 @@ class Setting extends Model
     }
 
     /**
-     * Retrieve the configured Google Gemini API key with fallback to .env.
+     * Retrieve the configured Google Gemini API key with fallback to config.
      */
     public static function getGeminiApiKey(): ?string
     {
-        $dbKey = trim((string) static::get('gemini_api_key', ''));
+        $dbKey = trim((string) static::getSecret('gemini_api_key', ''));
 
-        return $dbKey !== '' ? $dbKey : env('GEMINI_API_KEY');
+        return $dbKey !== '' ? $dbKey : config('services.gemini.api_key');
+    }
+
+    /**
+     * Determine whether a Gemini API key is configured in database or environment config.
+     */
+    public static function hasGeminiApiKey(): bool
+    {
+        return trim((string) static::getGeminiApiKey()) !== '';
     }
 
     /**
@@ -172,7 +275,7 @@ class Setting extends Model
     {
         $model = trim((string) static::get('gemini_model', ''));
 
-        return $model !== '' ? $model : env('GEMINI_MODEL', 'gemini-1.5-flash');
+        return $model !== '' ? $model : (string) config('services.gemini.model', 'gemini-1.5-flash');
     }
 
     /**
@@ -180,6 +283,8 @@ class Setting extends Model
      */
     public static function clearCache(): void
     {
+        app()->forgetInstance(static::MEMORY_KEY);
         Cache::forget(self::CACHE_KEY);
+        Cache::forget('impact_stats_api');
     }
 }

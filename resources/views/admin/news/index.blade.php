@@ -68,7 +68,7 @@
 
                                     {{-- Slug --}}
                                     <td class="px-6 py-4 text-xs font-mono text-stone-600">
-                                        <a href="{{ url('/news/'.$post->slug) }}" target="_blank" class="hover:text-maroon hover:underline">
+                                        <a href="{{ url('/news/'.$post->slug) }}" target="_blank" rel="noopener noreferrer" class="hover:text-maroon hover:underline">
                                             /news/{{ $post->slug }}
                                         </a>
                                     </td>

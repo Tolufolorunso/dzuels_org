@@ -292,6 +292,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                     <div class="flex items-center gap-3">
+                        <input type="hidden" name="is_registration_open" value="0">
                         <input type="checkbox" 
                                id="is_registration_open" 
                                name="is_registration_open" 
@@ -304,6 +305,7 @@
                     </div>
 
                     <div class="flex items-center gap-3">
+                        <input type="hidden" name="is_active" value="0">
                         <input type="checkbox" 
                                id="is_active" 
                                name="is_active" 

@@ -8,10 +8,12 @@ use Database\Seeders\PageSectionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Tests\Concerns\CleansUpUploadedFiles;
 use Tests\TestCase;
 
 class PageContentManagementTest extends TestCase
 {
+    use CleansUpUploadedFiles;
     use RefreshDatabase;
 
     protected User $admin;
@@ -19,12 +21,19 @@ class PageContentManagementTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->snapshotUploadsDirectory();
         $this->seed(PageSectionSeeder::class);
 
         $this->admin = User::factory()->create([
             'role' => 'admin',
             'is_active' => true,
         ]);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->cleanupNewUploadFiles();
+        parent::tearDown();
     }
 
     public function test_guest_is_redirected_from_admin_pages(): void
@@ -167,5 +176,23 @@ class PageContentManagementTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->get('/admin/pages/non_existent_page');
         $response->assertStatus(404);
+    }
+
+    public function test_page_section_rejects_javascript_or_unsafe_button_url_schemes(): void
+    {
+        foreach (['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'vbscript:msgbox(1)', '//evil.example/phish'] as $unsafeUrl) {
+            $response = $this->actingAs($this->admin)->put('/admin/pages/home/sections/hero', [
+                'headline' => 'Hero Headline',
+                'button_url' => $unsafeUrl,
+            ]);
+
+            $response->assertSessionHasErrors('button_url');
+        }
+
+        $safeRelative = $this->actingAs($this->admin)->put('/admin/pages/home/sections/hero', [
+            'headline' => 'Hero Headline',
+            'button_url' => '/programmes',
+        ]);
+        $safeRelative->assertSessionDoesntHaveErrors('button_url');
     }
 }

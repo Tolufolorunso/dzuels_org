@@ -60,13 +60,18 @@ class PasswordRecoveryTest extends TestCase
         Notification::assertSentTo($this->user, ResetPassword::class);
     }
 
-    public function test_submitting_unknown_email_returns_error(): void
+    public function test_submitting_unknown_email_returns_uniform_status_without_enumerating_account(): void
     {
+        Notification::fake();
+
         $response = $this->post('/admin/forgot-password', [
             'email' => 'nonexistent@example.com',
         ]);
 
-        $response->assertSessionHasErrors('email');
+        $response->assertRedirect();
+        $response->assertSessionHas('status');
+        $response->assertSessionDoesntHaveErrors('email');
+        Notification::assertNothingSent();
     }
 
     public function test_guest_can_view_reset_password_form_with_token(): void
@@ -145,5 +150,51 @@ class PasswordRecoveryTest extends TestCase
 
         $response->assertSessionHasErrors('current_password');
         $this->assertFalse(Hash::check('brandNewSecurePass456', $this->user->fresh()->password));
+    }
+
+    public function test_forgot_password_route_is_rate_limited(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/admin/forgot-password', ['email' => 'nobody@example.com'])->assertRedirect();
+        }
+
+        $this->post('/admin/forgot-password', ['email' => 'nobody@example.com'])->assertStatus(429);
+    }
+
+    public function test_deactivated_user_cannot_reset_password(): void
+    {
+        Notification::fake();
+
+        $this->user->update(['is_active' => false]);
+        $token = Password::createToken($this->user);
+
+        // Forgot password should not dispatch reset email to deactivated accounts
+        $this->post('/admin/forgot-password', ['email' => 'staff@dzuelsfoundation.org'])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+        Notification::assertNothingSent();
+
+        // Reset password error message must match invalid-token and unknown-email responses (no enumeration)
+        $deactivatedResp = $this->post('/admin/reset-password', [
+            'token' => $token,
+            'email' => 'staff@dzuelsfoundation.org',
+            'password' => 'newBrandSecret999',
+            'password_confirmation' => 'newBrandSecret999',
+        ]);
+        $deactivatedResp->assertSessionHasErrors('email');
+
+        $unknownResp = $this->post('/admin/reset-password', [
+            'token' => $token,
+            'email' => 'missing-admin@dzuelsfoundation.org',
+            'password' => 'newBrandSecret999',
+            'password_confirmation' => 'newBrandSecret999',
+        ]);
+        $unknownResp->assertSessionHasErrors('email');
+
+        $this->assertSame(
+            session('errors')->get('email'),
+            $deactivatedResp->getSession()->get('errors')->get('email')
+        );
+        $this->assertFalse(Hash::check('newBrandSecret999', $this->user->fresh()->password));
     }
 }

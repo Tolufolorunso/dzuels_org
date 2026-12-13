@@ -25,10 +25,8 @@
                 <img src="{{ $heroBgImage }}" alt="" class="w-full h-full object-cover object-center transform scale-105" aria-hidden="true">
             </div>
             {{-- Rich Brand Color Gradient Overlay --}}
-            <div class="absolute inset-0 z-0 pointer-events-none" 
-                 style="background: linear-gradient(135deg, rgba(43, 2, 3, 0.88) 0%, rgba(106, 4, 6, 0.78) 50%, rgba(43, 2, 3, 0.85) 100%);"></div>
-            <div class="absolute inset-0 z-0 pointer-events-none" 
-                 style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.40) 0%, transparent 45%, rgba(43, 2, 3, 0.85) 100%);"></div>
+            <div class="absolute inset-0 z-0 pointer-events-none hero-overlay-contact"></div>
+            <div class="absolute inset-0 z-0 pointer-events-none hero-overlay-contact-vignette"></div>
             <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
                 <div class="absolute inset-0 bg-[radial-gradient(#F9DEC9_1px,transparent_1px)] [background-size:24px_24px]"></div>
             </div>
@@ -55,7 +53,7 @@
                 </h1>
 
                 <p class="mt-6 text-lg sm:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed">
-                    {!! format_cms_text($heroSec?->body_text ?: 'Have a question regarding our youth literacy initiatives, school computer labs, or community partnerships? Send us a message or visit our headquarters in Ijero-Ekiti.') !!}
+                    {!! format_cms_text($heroSec?->body_text ?: 'Have a question regarding our youth literacy initiatives, our computer lab and library, or community partnerships? Send us a message or visit our headquarters in Ijero-Ekiti.') !!}
                 </p>
             </div>
         </section>
@@ -210,7 +208,7 @@
                             @csrf
 
                             {{-- Honeypot Anti-Spam Hidden Input --}}
-                            <div style="display:none !important;" aria-hidden="true">
+                            <div class="hidden" aria-hidden="true">
                                 <label for="_hp_company">Company Name (Leave blank)</label>
                                 <input type="text" id="_hp_company" name="_hp_company" value="" tabindex="-1" autocomplete="off">
                             </div>

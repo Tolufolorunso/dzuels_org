@@ -406,6 +406,7 @@
 
                         <a href="{{ url('/') }}" 
                            target="_blank" 
+                           rel="noopener noreferrer"
                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 border border-stone-200 transition-colors shadow-2xs" 
                            title="Preview live public website in new tab">
                             <svg class="w-3.5 h-3.5 text-stone-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">

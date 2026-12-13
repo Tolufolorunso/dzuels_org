@@ -7,7 +7,9 @@ use App\Http\Requests\Admin\StorePartnerRequest;
 use App\Http\Requests\Admin\UpdatePartnerRequest;
 use App\Models\Partner;
 use App\Services\ImageOptimizerService;
+use App\Services\MediaCatalogService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PartnerController extends Controller
@@ -42,22 +44,34 @@ class PartnerController extends Controller
     public function store(StorePartnerRequest $request): RedirectResponse
     {
         $validated = $request->validated();
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $validated['is_active'] = $request->boolean('is_active');
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
-        if ($request->hasFile('logo')) {
-            $validated['logo'] = $this->optimizer->optimize(
-                $request->file('logo'),
-                'uploads/partners',
-                600,
-                300,
-                85
-            );
-        } elseif ($request->filled('logo')) {
-            $validated['logo'] = $request->input('logo');
-        }
+        $catalog = app(MediaCatalogService::class);
 
-        Partner::create($validated);
+        DB::transaction(function () use ($request, &$validated, $catalog): void {
+            if ($request->hasFile('logo')) {
+                $registered = $catalog->optimizeAndRegister(
+                    $request->file('logo'),
+                    'uploads/partners',
+                    [
+                        'source_type' => 'partner',
+                        'title' => $validated['name'],
+                        'is_public' => false,
+                    ],
+                    600,
+                    300,
+                    85
+                );
+                $validated['logo'] = $registered['path'];
+            } elseif ($request->filled('logo')) {
+                $validated['logo'] = $request->input('logo');
+            }
+
+            Partner::create($validated);
+        });
+
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.partners.index')->with('success', 'Partner organization added successfully.');
     }
@@ -81,21 +95,40 @@ class PartnerController extends Controller
         $validated['is_active'] = $request->boolean('is_active');
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
-        if ($request->hasFile('logo')) {
-            $validated['logo'] = $this->optimizer->optimize(
-                $request->file('logo'),
-                'uploads/partners',
-                600,
-                300,
-                85
-            );
-        } elseif ($request->filled('logo')) {
-            $validated['logo'] = $request->input('logo');
-        } else {
-            unset($validated['logo']);
-        }
+        $catalog = app(MediaCatalogService::class);
+        $oldLogo = null;
 
-        $partner->update($validated);
+        DB::transaction(function () use ($request, $partner, &$validated, $catalog, &$oldLogo): void {
+            if ($request->hasFile('logo')) {
+                $registered = $catalog->optimizeAndRegister(
+                    $request->file('logo'),
+                    'uploads/partners',
+                    [
+                        'source_type' => 'partner',
+                        'title' => $validated['name'],
+                        'is_public' => false,
+                    ],
+                    600,
+                    300,
+                    85
+                );
+                if ($partner->logo && str_starts_with($partner->logo, 'uploads/partners/')) {
+                    $oldLogo = $partner->logo;
+                }
+                $validated['logo'] = $registered['path'];
+            } elseif ($request->filled('logo')) {
+                $validated['logo'] = $request->input('logo');
+            } else {
+                unset($validated['logo']);
+            }
+
+            $partner->update($validated);
+        });
+
+        if ($oldLogo) {
+            $catalog->deleteFileIfUnreferenced($oldLogo, 'uploads/partners/');
+        }
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.partners.index')->with('success', 'Partner organization updated successfully.');
     }
@@ -105,7 +138,17 @@ class PartnerController extends Controller
      */
     public function destroy(Partner $partner): RedirectResponse
     {
-        $partner->delete();
+        $catalog = app(MediaCatalogService::class);
+        $logo = $partner->logo;
+
+        DB::transaction(function () use ($partner): void {
+            $partner->delete();
+        });
+
+        if ($logo && str_starts_with($logo, 'uploads/partners/')) {
+            $catalog->deleteFileIfUnreferenced($logo, 'uploads/partners/');
+        }
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.partners.index')->with('success', 'Partner organization deleted successfully.');
     }

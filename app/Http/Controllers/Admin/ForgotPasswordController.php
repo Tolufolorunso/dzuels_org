@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ForgotPasswordRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 
@@ -21,20 +22,15 @@ class ForgotPasswordController extends Controller
     /**
      * Send a reset link to the given user.
      */
-    public function sendResetLinkEmail(Request $request): RedirectResponse
+    public function sendResetLinkEmail(ForgotPasswordRequest $request): RedirectResponse
     {
-        $request->validate([
-            'email' => ['required', 'email'],
-        ]);
+        $email = $request->validated()['email'];
+        $user = User::where('email', $email)->first();
 
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
-
-        if ($status === Password::RESET_LINK_SENT) {
-            return back()->with('status', __($status));
+        if ($user && $user->canAccessAdmin()) {
+            Password::sendResetLink(['email' => $email]);
         }
 
-        return back()->withErrors(['email' => __($status)])->onlyInput('email');
+        return back()->with('status', __('If an active administrator account exists for that email address, a password reset link has been sent.'));
     }
 }

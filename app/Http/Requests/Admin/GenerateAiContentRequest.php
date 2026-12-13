@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\SafeMediaPath;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,7 +13,7 @@ class GenerateAiContentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->canAccessAdmin() ?? false;
+        return $this->user()?->canManageContent() ?? false;
     }
 
     /**
@@ -29,7 +30,7 @@ class GenerateAiContentRequest extends FormRequest
             'section_context' => ['nullable', 'string', 'max:255'],
             'sibling_data' => ['nullable', 'array'],
             'prompt_tweak' => ['nullable', 'string', 'max:500'],
-            'image_path' => ['nullable', 'string', 'max:500'],
+            'image_path' => ['nullable', 'string', 'max:500', SafeMediaPath::validationRule(false)],
         ];
     }
 }

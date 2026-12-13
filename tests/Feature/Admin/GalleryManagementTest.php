@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\GalleryAlbum;
+use App\Models\MediaItem;
 use App\Models\User;
 use App\Services\ImageOptimizerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -415,5 +416,62 @@ class GalleryManagementTest extends TestCase
 
         $response->assertRedirect(route('admin.gallery.index'));
         $this->assertNull($album->fresh()->cover_image);
+    }
+
+    public function test_detaching_gallery_photo_preserves_shared_media_hub_file_until_media_item_deleted(): void
+    {
+        $relativePath = 'uploads/media/shared_lifecycle_test.webp';
+        $fullPath = public_path($relativePath);
+        @mkdir(dirname($fullPath), 0755, true);
+        file_put_contents($fullPath, 'shared-webp-bytes');
+
+        try {
+            $mediaItem = MediaItem::create([
+                'filename' => 'shared_lifecycle_test.webp',
+                'file_path' => $relativePath,
+                'file_size' => 17,
+                'mime_type' => 'image/webp',
+                'title' => 'Shared Asset',
+                'source_type' => 'general',
+                'is_public' => true,
+            ]);
+
+            $album = GalleryAlbum::create([
+                'title' => 'Shared Album',
+                'slug' => 'shared-album',
+                'is_active' => true,
+            ]);
+
+            $this->actingAs($this->admin)->post(route('admin.gallery.photos.attach-media', $album), [
+                'media_item_ids' => [$mediaItem->id],
+            ])->assertRedirect();
+
+            $photo = $album->photos()->firstOrFail();
+
+            // Detaching from album must keep MediaItem and physical file intact
+            $this->actingAs($this->admin)
+                ->delete(route('admin.gallery.photos.destroy', [$album, $photo]))
+                ->assertRedirect();
+
+            $this->assertDatabaseMissing('gallery_photos', ['id' => $photo->id]);
+            $this->assertDatabaseHas('media_items', ['id' => $mediaItem->id, 'gallery_photo_id' => null]);
+            $this->assertFileExists($fullPath);
+
+            // Re-attach then delete directly from Media Hub: both MediaItem, GalleryPhoto, and disk file are cleaned up
+            $this->actingAs($this->admin)->post(route('admin.gallery.photos.attach-media', $album), [
+                'media_item_ids' => [$mediaItem->id],
+            ])->assertRedirect();
+            $reattachedPhoto = $album->photos()->firstOrFail();
+
+            $this->actingAs($this->admin)
+                ->deleteJson(route('admin.media.destroy', $mediaItem))
+                ->assertOk();
+
+            $this->assertDatabaseMissing('media_items', ['id' => $mediaItem->id]);
+            $this->assertDatabaseMissing('gallery_photos', ['id' => $reattachedPhoto->id]);
+            $this->assertFileDoesNotExist($fullPath);
+        } finally {
+            @unlink($fullPath);
+        }
     }
 }

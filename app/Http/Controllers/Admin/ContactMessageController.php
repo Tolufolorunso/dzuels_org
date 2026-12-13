@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateContactMessageStatusRequest;
 use App\Models\ContactMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,11 +52,9 @@ class ContactMessageController extends Controller
     /**
      * Update the review status of a contact message.
      */
-    public function updateStatus(Request $request, ContactMessage $message): RedirectResponse
+    public function updateStatus(UpdateContactMessageStatusRequest $request, ContactMessage $message): RedirectResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'string', 'in:unread,read,replied'],
-        ]);
+        $validated = $request->validated();
 
         $message->update(['status' => $validated['status']]);
 

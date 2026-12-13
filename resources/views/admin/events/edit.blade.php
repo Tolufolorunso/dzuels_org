@@ -25,6 +25,7 @@
                 </a>
                 <a href="{{ url('/events/' . $event->slug) }}" 
                    target="_blank" 
+                   rel="noopener noreferrer"
                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">
                     Live Page &rarr;
                 </a>
@@ -303,6 +304,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                     <div class="flex items-center gap-3">
+                        <input type="hidden" name="is_registration_open" value="0">
                         <input type="checkbox" 
                                id="is_registration_open" 
                                name="is_registration_open" 
@@ -315,6 +317,7 @@
                     </div>
 
                     <div class="flex items-center gap-3">
+                        <input type="hidden" name="is_active" value="0">
                         <input type="checkbox" 
                                id="is_active" 
                                name="is_active" 

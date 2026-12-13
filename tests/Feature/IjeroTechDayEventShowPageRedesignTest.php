@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Event;
 use App\Models\Setting;
+use Carbon\Carbon;
 use Database\Seeders\EventSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -15,6 +16,7 @@ class IjeroTechDayEventShowPageRedesignTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo(Carbon::create(2026, 10, 10, 12, 0, 0));
         Setting::clearCache();
     }
 
@@ -28,7 +30,7 @@ class IjeroTechDayEventShowPageRedesignTest extends TestCase
 
         // 1. Full-bleed rich hero with dark burgundy/navy gradient
         $response->assertSee('relative bg-maroon text-white', false);
-        $response->assertSee('linear-gradient(135deg, rgba(43, 2, 3, 0.94) 0%, rgba(106, 4, 6, 0.85) 55%, rgba(36, 47, 64, 0.72) 100%)', false);
+        $response->assertSee('hero-overlay-event', false);
         $response->assertSeeText('Ijero Tech Day 2026');
 
         // Dynamic status badge (October 2026 concluded)

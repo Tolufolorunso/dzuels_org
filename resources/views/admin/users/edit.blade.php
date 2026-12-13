@@ -106,6 +106,7 @@
 
                 <!-- Active Status -->
                 <div class="pt-2 border-t border-stone-100">
+                    <input type="hidden" name="is_active" value="0">
                     <label class="flex items-center gap-3 cursor-pointer">
                         <input type="checkbox" 
                                name="is_active" 

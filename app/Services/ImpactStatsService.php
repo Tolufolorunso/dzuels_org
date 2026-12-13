@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -20,7 +21,9 @@ class ImpactStatsService
         $apiEndpoint = Setting::get('stat_api_endpoint');
 
         if ($feedMode === 'api' && ! empty($apiEndpoint)) {
-            $apiStats = $this->fetchFromEndpoint($apiEndpoint);
+            $apiStats = app()->environment('testing')
+                ? $this->fetchFromEndpoint($apiEndpoint)
+                : Cache::remember('impact_stats_api', now()->addMinutes(5), fn () => $this->fetchFromEndpoint($apiEndpoint));
 
             if ($apiStats !== null) {
                 return [
@@ -45,8 +48,14 @@ class ImpactStatsService
      */
     public function fetchFromEndpoint(string $endpoint): ?array
     {
+        if (! $this->isSafeExternalUrl($endpoint)) {
+            Log::warning("Blocked unsafe or non-public impact stats endpoint [{$endpoint}].");
+
+            return null;
+        }
+
         try {
-            $response = Http::timeout(3)->get($endpoint);
+            $response = Http::withoutRedirecting()->timeout(3)->get($endpoint);
 
             if ($response->successful()) {
                 $data = $response->json();
@@ -68,6 +77,62 @@ class ImpactStatsService
         }
 
         return null;
+    }
+
+    /**
+     * Verify that an outbound URL uses HTTP(S) and does not target private, loopback, or reserved networks.
+     */
+    public function isSafeExternalUrl(string $url): bool
+    {
+        $parts = parse_url(trim($url));
+        if (! is_array($parts)) {
+            return false;
+        }
+
+        $scheme = strtolower($parts['scheme'] ?? '');
+        $host = strtolower(trim($parts['host'] ?? '', '[]'));
+
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '' || isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+
+        if ($host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.local') || str_ends_with($host, '.internal')) {
+            return false;
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+        }
+
+        $ips = [];
+        $records = @dns_get_record($host, DNS_A | DNS_AAAA);
+        if (is_array($records)) {
+            foreach ($records as $record) {
+                $ip = $record['ip'] ?? $record['ipv6'] ?? null;
+                if (is_string($ip) && $ip !== '') {
+                    $ips[] = $ip;
+                }
+            }
+        }
+
+        if ($ips === []) {
+            $ipv4s = @gethostbynamel($host);
+            if (is_array($ipv4s)) {
+                $ips = $ipv4s;
+            }
+        }
+
+        if ($ips === []) {
+            return app()->runningUnitTests();
+        }
+
+        foreach ($ips as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

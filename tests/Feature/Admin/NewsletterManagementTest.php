@@ -140,4 +140,22 @@ class NewsletterManagementTest extends TestCase
             'id' => $subscriber->id,
         ]);
     }
+
+    public function test_csv_export_neutralizes_spreadsheet_formula_injection(): void
+    {
+        NewsletterSubscriber::create([
+            'email' => '=CMD("calc")@example.com',
+            'subscribed_at' => now(),
+            'unsubscribe_token' => 'formula-token-1',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get('/admin/subscribers/export');
+        $response->assertOk();
+
+        ob_start();
+        $response->sendContent();
+        $content = ob_get_clean();
+
+        $this->assertStringContainsString("\"'=CMD", $content);
+    }
 }

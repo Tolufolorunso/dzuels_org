@@ -279,4 +279,37 @@ class SafeImageReplacementTest extends TestCase
             @unlink($fullNewPath);
         }
     }
+
+    public function test_path_traversal_image_strings_are_rejected_without_unlinking(): void
+    {
+        $programme = Programme::create([
+            'title' => 'Traversal Guard Programme',
+            'slug' => 'traversal-guard-programme',
+            'summary' => 'Summary',
+            'body' => 'Body',
+            'cover_image' => '../.env',
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($this->admin)->put("/admin/programmes/{$programme->id}", [
+            'title' => 'Traversal Guard Programme Updated',
+            'summary' => 'Summary',
+            'body' => 'Body',
+            'cover_image' => '../.env',
+        ]);
+
+        $response->assertSessionHasErrors('cover_image');
+
+        $teamResponse = $this->actingAs($this->admin)->post('/admin/team', [
+            'name' => 'Traversal Guard',
+            'role' => 'Advisor',
+            'group' => 'trustee',
+            'photo' => '../../database/database.sqlite',
+        ]);
+
+        $teamResponse->assertSessionHasErrors('photo');
+
+        $this->actingAs($this->admin)->delete("/admin/programmes/{$programme->id}")->assertRedirect();
+        $this->assertFileExists(base_path('.env'));
+    }
 }

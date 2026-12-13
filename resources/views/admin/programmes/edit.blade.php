@@ -165,6 +165,7 @@
                 {{-- Flags (Featured & Active) --}}
                 <div class="pt-4 border-t border-stone-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <label class="flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 bg-stone-50/50 hover:bg-stone-50 cursor-pointer">
+                        <input type="hidden" name="is_featured" value="0">
                         <input type="checkbox" 
                                name="is_featured" 
                                value="1" 
@@ -177,6 +178,7 @@
                     </label>
 
                     <label class="flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 bg-stone-50/50 hover:bg-stone-50 cursor-pointer">
+                        <input type="hidden" name="is_active" value="0">
                         <input type="checkbox" 
                                name="is_active" 
                                value="1" 

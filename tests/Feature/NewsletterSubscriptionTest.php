@@ -167,4 +167,21 @@ class NewsletterSubscriptionTest extends TestCase
 
         $response->assertNotFound();
     }
+
+    public function test_newsletter_subscribe_rate_limiter_restricts_excessive_attempts(): void
+    {
+        for ($i = 0; $i < 6; $i++) {
+            $response = $this->withServerVariables(['REMOTE_ADDR' => '10.99.99.51'])
+                ->postJson('/newsletter/subscribe', [
+                    'email' => "rate_limit_user_{$i}@example.com",
+                ]);
+            $response->assertOk();
+        }
+
+        $throttled = $this->withServerVariables(['REMOTE_ADDR' => '10.99.99.51'])
+            ->postJson('/newsletter/subscribe', [
+                'email' => 'rate_limit_user_7@example.com',
+            ]);
+        $throttled->assertStatus(429);
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Setting;
+use App\Support\SafeMediaPath;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -61,10 +62,19 @@ class GeminiService
             ];
         }
 
-        $endpoint = "{$this->baseUrl}/{$model}:generateContent?key={$key}";
+        if (! preg_match('/^[a-zA-Z0-9._-]+$/', $model)) {
+            return [
+                'success' => false,
+                'message' => 'Invalid Gemini model identifier.',
+            ];
+        }
+
+        $endpoint = "{$this->baseUrl}/{$model}:generateContent";
 
         try {
-            $response = Http::timeout(10)->post($endpoint, [
+            $response = Http::withHeaders([
+                'x-goog-api-key' => $key,
+            ])->timeout(10)->post($endpoint, [
                 'contents' => [
                     [
                         'parts' => [
@@ -117,7 +127,11 @@ class GeminiService
             throw new \RuntimeException('Google Gemini API Key is not configured. Please add your key in Site Settings.');
         }
 
-        $endpoint = "{$this->baseUrl}/{$this->model}:generateContent?key={$this->apiKey}";
+        if (! preg_match('/^[a-zA-Z0-9._-]+$/', $this->model)) {
+            throw new \RuntimeException('Invalid Google Gemini model configured.');
+        }
+
+        $endpoint = "{$this->baseUrl}/{$this->model}:generateContent";
         $systemPrompt = $systemInstruction ?: $this->buildDefaultSystemPrompt();
 
         $parts = [];
@@ -156,7 +170,9 @@ class GeminiService
         ];
 
         try {
-            $response = Http::timeout(30)->post($endpoint, $payload);
+            $response = Http::withHeaders([
+                'x-goog-api-key' => $this->apiKey,
+            ])->timeout(30)->post($endpoint, $payload);
 
             if (! $response->successful()) {
                 $errorData = $response->json('error');
@@ -208,7 +224,7 @@ Foundation Profile & Context:
 - Mission: Providing free educational support, literacy acquisition, and digital skills training for indigent Nigerian children and youth, creating awareness of social vices, and offering social welfare and community relief.
 - Primary Community: Ijero-Ekiti and Ekiti State, Southwest Nigeria.
 - Flagship Initiatives: Ijero Tech Day (ITD), Famoyinka Memorial Children's Library, Reading Competitions, Spelling Bees, Essay Contests, Girls in Tech Day, and WDADA Community Outreach.
-- Core Values: Dedication, Respect, Novelty, Integrity, Collaboration, Excellence, and Resilience (DRNICER).
+- Core Values: Discipline, Responsibility, No-Excuse, Integrity, Compassion, Excellence, and Respect (DRNICER).
 
 Style & Language Instructions:
 1. Always use British / Commonwealth English spelling (e.g., programme, organise, colour, centre, modelled, honour, skilful).
@@ -225,30 +241,22 @@ PROMPT;
      */
     public function encodeImage(string $path): ?array
     {
-        $normalizedPath = ltrim($path, '/\\');
-        $fullPath = null;
-
-        // Try absolute path, public_path, or base_path
-        if (File::exists($path) && is_file($path)) {
-            $fullPath = $path;
-        } elseif (File::exists(public_path($normalizedPath)) && is_file(public_path($normalizedPath))) {
-            $fullPath = public_path($normalizedPath);
-        } elseif (File::exists(base_path($normalizedPath)) && is_file(base_path($normalizedPath))) {
-            $fullPath = base_path($normalizedPath);
-        }
+        $fullPath = SafeMediaPath::resolvePublicFile($path, ['uploads', 'front']);
 
         if (! $fullPath) {
             return null;
         }
 
-        $extension = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
-        $mimeType = match ($extension) {
-            'webp' => 'image/webp',
-            'png' => 'image/png',
-            'gif' => 'image/gif',
-            'svg' => 'image/svg+xml',
-            default => 'image/jpeg',
-        };
+        $imageInfo = @getimagesize($fullPath);
+        if (! is_array($imageInfo) || empty($imageInfo['mime'])) {
+            return null;
+        }
+
+        $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+        $mimeType = strtolower((string) $imageInfo['mime']);
+        if (! in_array($mimeType, $allowedMimes, true)) {
+            return null;
+        }
 
         try {
             $bytes = File::get($fullPath);

@@ -97,7 +97,7 @@
 
         toggleAll() {
             if (this.selectAll) {
-                this.selectedPhotos = {{ json_encode($photos->pluck('id')->values()) }};
+                this.selectedPhotos = {{ json_encode($photos->pluck('id')->map(fn ($id) => (string) $id)->values()) }};
             } else {
                 this.selectedPhotos = [];
             }
@@ -123,7 +123,7 @@
                 <div class="flex items-center gap-3">
                     <h1 class="text-2xl font-bold tracking-tight text-stone-900">{{ $album->title }}</h1>
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                        {{ $photos->count() }} {{ Str::plural('photo', $photos->count()) }}
+                        {{ $photos->total() }} {{ Str::plural('photo', $photos->total()) }}
                     </span>
                 </div>
                 <p class="text-sm text-stone-500 mt-1">
@@ -133,6 +133,7 @@
             <div class="flex items-center gap-3">
                 <a href="{{ route('gallery.album', $album->slug) }}" 
                    target="_blank" 
+                   rel="noopener noreferrer"
                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors border border-stone-200">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -430,7 +431,7 @@
                                x-model="selectAll" 
                                @change="toggleAll()" 
                                class="rounded text-maroon focus:ring-maroon/20 border-stone-300 w-4 h-4">
-                        <span>Select All in Album (<span x-text="{{ $photos->count() }}"></span>)</span>
+                        <span>Select All on Page (<span>{{ $photos->count() }}</span>)</span>
                     </label>
                     <span class="text-xs text-stone-400">•</span>
                     <span class="text-xs text-stone-500">
@@ -470,13 +471,14 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                     @foreach ($photos as $photo)
                         <div class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-xs hover:shadow transition-shadow group flex flex-col justify-between relative"
-                             :class="{ 'ring-2 ring-maroon border-maroon': selectedPhotos.includes({{ $photo->id }}) }">
+                             :class="{ 'ring-2 ring-maroon border-maroon': selectedPhotos.includes('{{ $photo->id }}') }">
                             
                             {{-- Checkbox overlay --}}
                             <div class="absolute top-2 left-2 z-10 bg-white/90 backdrop-blur-xs rounded-md p-1 shadow-xs">
                                 <input type="checkbox" 
                                        value="{{ $photo->id }}" 
                                        x-model="selectedPhotos" 
+                                       aria-label="Select photo {{ $photo->id }}"
                                        class="rounded text-maroon focus:ring-maroon/20 border-stone-300 w-4 h-4 cursor-pointer">
                             </div>
 
@@ -547,6 +549,12 @@
                         </div>
                     @endforeach
                 </div>
+
+                @if ($photos->hasPages())
+                    <div class="pt-4">
+                        {{ $photos->links() }}
+                    </div>
+                @endif
             @endif
         </div>
 
@@ -558,7 +566,7 @@
                  class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 border border-stone-200">
                 <div class="flex items-center justify-between pb-3 border-b border-stone-100">
                     <h3 class="text-base font-bold text-stone-900">Edit Photo Details</h3>
-                    <button type="button" @click="closeEdit()" class="text-stone-400 hover:text-stone-700 cursor-pointer">
+                    <button type="button" @click="closeEdit()" aria-label="Close edit modal" class="text-stone-400 hover:text-stone-700 cursor-pointer">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -571,7 +579,7 @@
                         @method('PUT')
 
                         <div class="aspect-16/9 bg-stone-100 rounded-xl overflow-hidden relative border border-stone-200">
-                            <img :src="editingPhoto.image_url" id="gallery_edit_photo_img" class="w-full h-full object-contain">
+                            <img :src="editingPhoto.image_url" :alt="editingPhoto.alt_text || editingPhoto.caption || 'Selected gallery photo'" id="gallery_edit_photo_img" class="w-full h-full object-contain">
                         </div>
 
                         <div>

@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdatePageSectionRequest;
 use App\Models\PageSection;
 use App\Services\ImageOptimizerService;
+use App\Services\MediaCatalogService;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -43,7 +46,7 @@ class PageController extends Controller
         ],
         'donate' => [
             'title' => 'Donate & Support',
-            'description' => 'Giving channels, Flutterwave link, bank accounts, and transparency FAQs.',
+            'description' => 'Giving channels, Givebutter link, bank accounts, and transparency FAQs.',
             'public_url' => '/donate',
         ],
         'get_involved' => [
@@ -59,19 +62,24 @@ class PageController extends Controller
     public function index(): View
     {
         $pages = [];
+        $sectionStats = PageSection::selectRaw(
+            'page_key, COUNT(*) as sections_count, SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active_sections_count, MAX(updated_at) as last_updated'
+        )
+            ->groupBy('page_key')
+            ->get()
+            ->keyBy('page_key');
 
         foreach ($this->managedPages as $key => $meta) {
-            $sectionsCount = PageSection::where('page_key', $key)->count();
-            $activeSectionsCount = PageSection::where('page_key', $key)->where('is_active', true)->count();
-            $lastUpdated = PageSection::where('page_key', $key)->latest('updated_at')->value('updated_at');
+            $row = $sectionStats->get($key);
+            $lastUpdated = $row?->last_updated ? Carbon::parse($row->last_updated) : null;
 
             $pages[$key] = [
                 'key' => $key,
                 'title' => $meta['title'],
                 'description' => $meta['description'],
                 'public_url' => $meta['public_url'],
-                'sections_count' => $sectionsCount,
-                'active_sections_count' => $activeSectionsCount,
+                'sections_count' => (int) ($row->sections_count ?? 0),
+                'active_sections_count' => (int) ($row->active_sections_count ?? 0),
                 'last_updated' => $lastUpdated,
             ];
         }
@@ -97,80 +105,69 @@ class PageController extends Controller
     /**
      * Update a specific section on a page.
      */
-    public function updateSection(Request $request, string $page, string $section): RedirectResponse
+    public function updateSection(UpdatePageSectionRequest $request, string $page, string $section): RedirectResponse
     {
         if (! array_key_exists($page, $this->managedPages)) {
             abort(404, 'Invalid page key.');
         }
 
-        $validated = $request->validate([
-            'headline' => ['nullable', 'string', 'max:255'],
-            'subheadline' => ['nullable', 'string', 'max:255'],
-            'body_text' => ['nullable', 'string'],
-            'button_text' => ['nullable', 'string', 'max:100'],
-            'button_url' => ['nullable', 'string', 'max:255'],
-            'image_path' => ['nullable', 'string', 'max:255'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-            'meta_data' => ['nullable', 'array'],
-            'meta_data.tagline' => ['nullable', 'string', 'max:255'],
-            'meta_data.pillars' => ['nullable', 'array'],
-            'meta_data.pillars.*.title' => ['nullable', 'string', 'max:150'],
-            'meta_data.pillars.*.ministry' => ['nullable', 'string', 'max:150'],
-            'meta_data.pillars.*.description' => ['nullable', 'string', 'max:500'],
-            'meta_data.pillars.*.icon' => ['nullable', 'string', 'max:50'],
-            'meta_data.photos' => ['nullable', 'array'],
-            'meta_data.photos.*.image' => ['nullable', 'string', 'max:255'],
-            'meta_data.photos.*.label' => ['nullable', 'string', 'max:100'],
-            'meta_data.photos.*.alt' => ['nullable', 'string', 'max:255'],
-            'meta_data.milestones' => ['nullable', 'array'],
-            'meta_data.milestones.*.value' => ['nullable', 'string', 'max:50'],
-            'meta_data.milestones.*.label' => ['nullable', 'string', 'max:100'],
-            'meta_data.badge' => ['nullable', 'array'],
-            'meta_data.badge.kicker' => ['nullable', 'string', 'max:100'],
-            'meta_data.badge.title' => ['nullable', 'string', 'max:255'],
-            'meta_data.badge.location' => ['nullable', 'string', 'max:100'],
-            'meta_data.bullets' => ['nullable', 'array'],
-            'meta_data.bullets.*' => ['nullable', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
-        $pageSection = PageSection::firstOrNew([
-            'page_key' => $page,
-            'section_key' => $section,
-        ]);
+        $catalog = app(MediaCatalogService::class);
+        $oldImageToDelete = null;
 
-        $pageSection->headline = $validated['headline'] ?? null;
-        $pageSection->subheadline = $validated['subheadline'] ?? null;
-        $pageSection->body_text = $validated['body_text'] ?? null;
-        $pageSection->button_text = $validated['button_text'] ?? null;
-        $pageSection->button_url = $validated['button_url'] ?? null;
+        DB::transaction(function () use ($request, $page, $section, $validated, $catalog, &$oldImageToDelete): void {
+            $pageSection = PageSection::firstOrNew([
+                'page_key' => $page,
+                'section_key' => $section,
+            ]);
 
-        if ($request->has('is_active')) {
-            $pageSection->is_active = $request->boolean('is_active');
+            $pageSection->headline = $validated['headline'] ?? null;
+            $pageSection->subheadline = $validated['subheadline'] ?? null;
+            $pageSection->body_text = $validated['body_text'] ?? null;
+            $pageSection->button_text = $validated['button_text'] ?? null;
+            $pageSection->button_url = $validated['button_url'] ?? null;
+
+            if ($request->has('is_active')) {
+                $pageSection->is_active = $request->boolean('is_active');
+            }
+
+            if (isset($validated['sort_order'])) {
+                $pageSection->sort_order = (int) $validated['sort_order'];
+            }
+
+            if ($request->has('meta_data')) {
+                $pageSection->meta_data = $validated['meta_data'] ?? null;
+            }
+
+            if ($request->hasFile('image')) {
+                $registered = $catalog->optimizeAndRegister(
+                    $request->file('image'),
+                    'uploads/cms',
+                    [
+                        'source_type' => 'cms',
+                        'title' => $validated['headline'] ?: $section,
+                        'is_public' => false,
+                    ],
+                    1920,
+                    1920,
+                    82
+                );
+                if ($pageSection->image_path && str_starts_with($pageSection->image_path, 'uploads/cms/')) {
+                    $oldImageToDelete = $pageSection->image_path;
+                }
+                $pageSection->image_path = $registered['path'];
+            } elseif ($request->has('image_path')) {
+                $pageSection->image_path = $validated['image_path'] ?: null;
+            }
+
+            $pageSection->save();
+        });
+
+        if ($oldImageToDelete) {
+            $catalog->deleteFileIfUnreferenced($oldImageToDelete, 'uploads/cms/');
         }
-
-        if (isset($validated['sort_order'])) {
-            $pageSection->sort_order = (int) $validated['sort_order'];
-        }
-
-        if ($request->has('meta_data')) {
-            $pageSection->meta_data = $validated['meta_data'] ?? null;
-        }
-
-        if ($request->hasFile('image')) {
-            $pageSection->image_path = $this->optimizer->optimize(
-                $request->file('image'),
-                'uploads/cms',
-                1920,
-                1920,
-                82
-            );
-        } elseif ($request->has('image_path')) {
-            $pageSection->image_path = $validated['image_path'] ?: null;
-        }
-
-        $pageSection->save();
+        $catalog->forgetActivePathsCache();
 
         return back()->with('success', "Section '{$section}' updated successfully!");
     }

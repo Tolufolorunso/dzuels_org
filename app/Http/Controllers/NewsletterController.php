@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SubscribeNewsletterRequest;
 use App\Models\NewsletterSubscriber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -14,18 +15,16 @@ class NewsletterController extends Controller
     /**
      * Handle public subscription request from the footer form.
      */
-    public function subscribe(Request $request): JsonResponse|RedirectResponse
+    public function subscribe(SubscribeNewsletterRequest $request): JsonResponse|RedirectResponse
     {
         // Honeypot bot protection
         if (! empty($request->input('_dzuels_hp'))) {
             return $this->respondSuccess($request, 'Thank you for subscribing to Dzuels updates!');
         }
 
-        $validated = $request->validate([
-            'email' => ['required', 'string', 'email', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
-        $email = strtolower(trim($validated['email']));
+        $email = $validated['email'];
 
         $subscriber = NewsletterSubscriber::where('email', $email)->first();
 

@@ -7,10 +7,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Tests\Concerns\CleansUpUploadedFiles;
 use Tests\TestCase;
 
 class PartnerManagementTest extends TestCase
 {
+    use CleansUpUploadedFiles;
     use RefreshDatabase;
 
     private User $admin;
@@ -18,12 +20,19 @@ class PartnerManagementTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->snapshotUploadsDirectory();
 
         $this->admin = User::factory()->create([
             'email' => 'admin@dzuelsfoundation.org',
             'role' => 'admin',
             'is_active' => true,
         ]);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->cleanupNewUploadFiles();
+        parent::tearDown();
     }
 
     public function test_guest_cannot_access_partner_management(): void

@@ -61,14 +61,6 @@ class Post extends Model
     }
 
     /**
-     * Scope a query to only include draft posts.
-     */
-    public function scopeDraft(Builder $query): Builder
-    {
-        return $query->where('status', 'draft');
-    }
-
-    /**
      * Scope a query to sort posts by publication date (newest first).
      */
     public function scopeRecent(Builder $query): Builder

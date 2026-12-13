@@ -490,4 +490,42 @@ class MediaLibraryTest extends TestCase
             @unlink($fullPath);
         }
     }
+
+    public function test_media_hub_filters_escape_xss_quote_payloads_safely(): void
+    {
+        $response = $this->actingAs($this->admin)->get('/admin/media?'.http_build_query([
+            'search' => "test', alert(1), '",
+            'sort' => "newest', alert(2), '",
+            'visibility' => "all', alert(3), '",
+            'category' => "all', alert(4), '",
+        ]));
+
+        $response->assertOk();
+        $response->assertDontSee("', alert(1)", false);
+        $response->assertDontSee('alert(2)', false);
+        $response->assertDontSee('alert(3)', false);
+        $response->assertDontSee('alert(4)', false);
+        $response->assertSee('<template x-if="editingItem">', false);
+        $response->assertSee('const item = inspectorItem; closeInspector(); openEdit(item)', false);
+    }
+
+    public function test_bulk_assign_rejects_nonexistent_album_id(): void
+    {
+        $item = MediaItem::create([
+            'filename' => 'bulk_assign_guard.webp',
+            'file_path' => 'uploads/media/bulk_assign_guard.webp',
+            'file_size' => 12000,
+            'mime_type' => 'image/webp',
+            'title' => 'Guard Photo',
+        ]);
+
+        $response = $this->actingAs($this->admin)->postJson('/admin/media/bulk-action', [
+            'action' => 'assign_album',
+            'media_ids' => [$item->id],
+            'gallery_album_id' => 999999,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['gallery_album_id']);
+    }
 }

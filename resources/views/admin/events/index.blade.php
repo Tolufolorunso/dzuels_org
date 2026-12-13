@@ -131,6 +131,7 @@
                                             {{-- View Public --}}
                                             <a href="{{ url('/events/' . $event->slug) }}" 
                                                target="_blank" 
+                                               rel="noopener noreferrer"
                                                class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition-colors"
                                                title="View live public page">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -149,7 +150,8 @@
 
                                             {{-- Delete --}}
                                             <form method="POST" action="{{ route('admin.events.destroy', $event) }}" 
-                                                  onsubmit="return confirm('Are you sure you want to delete event \'{{ addslashes($event->title) }}\'? This will also delete any attendee registrations.');" 
+                                                  data-confirm="Are you sure you want to delete event '{{ $event->title }}'? This will also delete any attendee registrations."
+                                                  onsubmit="return confirm(this.dataset.confirm);" 
                                                   class="inline">
                                                 @csrf
                                                 @method('DELETE')

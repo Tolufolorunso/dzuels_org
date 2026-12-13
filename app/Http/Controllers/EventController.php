@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreEventRegistrationRequest;
 use App\Models\Event;
 use App\Models\GalleryAlbum;
 use App\Models\MediaItem;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class EventController extends Controller
 {
@@ -77,17 +78,25 @@ class EventController extends Controller
 
         if ($editionPhotos->isEmpty() && $isTechDay) {
             $albumSlug = "itd-{$eventYear}";
-            $album = GalleryAlbum::where('slug', $albumSlug)
-                ->with(['photos' => function ($q) {
-                    $q->where('is_public', true)
-                        ->orderBy('sort_order', 'asc');
-                }])
-                ->first();
+            $albumExists = GalleryAlbum::where('slug', $albumSlug)->exists();
 
-            if ($album && $album->photos->isNotEmpty()) {
-                $editionPhotos = $album->photos;
+            if ($albumExists) {
+                $album = GalleryAlbum::active()
+                    ->public()
+                    ->where('slug', $albumSlug)
+                    ->with(['photos' => function ($q) {
+                        $q->where('is_public', true)
+                            ->orderBy('sort_order', 'asc');
+                    }])
+                    ->first();
+
+                if ($album && $album->photos->isNotEmpty()) {
+                    $editionPhotos = $album->photos;
+                }
             } else {
-                $editionPhotos = MediaItem::where('year', $eventYear)
+                $editionPhotos = MediaItem::public()
+                    ->withPublicAlbum()
+                    ->where('year', $eventYear)
                     ->where('source_type', 'gallery')
                     ->orderBy('created_at', 'asc')
                     ->get();
@@ -100,7 +109,7 @@ class EventController extends Controller
     /**
      * Handle public attendee registration for an event.
      */
-    public function register(Request $request, string $slug): RedirectResponse
+    public function register(StoreEventRegistrationRequest $request, string $slug): RedirectResponse
     {
         $event = Event::active()
             ->where('slug', $slug)
@@ -111,14 +120,7 @@ class EventController extends Controller
                 ->with('error', 'Registration for this event is currently closed.');
         }
 
-        $validated = $request->validate([
-            'full_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'max:50'],
-            'attendee_type' => ['nullable', 'string', 'max:50'],
-            'organization' => ['nullable', 'string', 'max:255'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $request->validated();
 
         if ($event->registrations()->where('email', $validated['email'])->exists()) {
             return redirect()->route('events.show', $event->slug)
@@ -126,7 +128,13 @@ class EventController extends Controller
                 ->with('error', "You have already registered for this event with {$validated['email']}. We look forward to seeing you!");
         }
 
-        $event->registrations()->create($validated);
+        try {
+            $event->registrations()->create($validated);
+        } catch (QueryException) {
+            return redirect()->route('events.show', $event->slug)
+                ->withInput()
+                ->with('error', "You have already registered for this event with {$validated['email']}. We look forward to seeing you!");
+        }
 
         return redirect()->route('events.show', $event->slug)
             ->with('success', "Thank you for registering, {$validated['full_name']}! We have reserved your spot and look forward to welcoming you.");

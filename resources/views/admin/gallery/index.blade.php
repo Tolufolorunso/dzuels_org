@@ -166,6 +166,7 @@
                                             {{-- View Public --}}
                                             <a href="{{ route('gallery.album', $album->slug) }}" 
                                                target="_blank" 
+                                               rel="noopener noreferrer"
                                                class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition-colors"
                                                title="View on public website">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -184,7 +185,8 @@
 
                                             {{-- Delete --}}
                                             <form method="POST" action="{{ route('admin.gallery.destroy', $album) }}" 
-                                                  onsubmit="return confirm('Are you sure you want to delete collection \'{{ addslashes($album->title) }}\'? This will also delete all {{ $album->photos_count }} photos in this collection.');" 
+                                                  data-confirm="Are you sure you want to delete collection '{{ $album->title }}'? This will also delete all {{ $album->photos_count }} photos in this collection."
+                                                  onsubmit="return confirm(this.dataset.confirm);" 
                                                   class="inline">
                                                 @csrf
                                                 @method('DELETE')

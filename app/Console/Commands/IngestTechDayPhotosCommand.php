@@ -226,17 +226,17 @@ class IngestTechDayPhotosCommand extends Command
                     $photo = GalleryPhoto::create([
                         'gallery_album_id' => $album->id,
                         'image_path' => $optimizedRelativePath,
-                        'title' => $humanTitle,
                         'caption' => "Ijero Tech Day {$year} Highlights",
                         'alt_text' => $humanTitle,
                         'sort_order' => $maxOrder + 10,
                         'year' => $year,
+                        'is_public' => true,
                     ]);
 
                     $mediaItem->update(['gallery_photo_id' => $photo->id]);
 
-                    if (! $album->cover_photo_id) {
-                        $album->update(['cover_photo_id' => $photo->id]);
+                    if (! $album->cover_image) {
+                        $album->update(['cover_image' => $optimizedRelativePath]);
                     }
 
                     if (! $firstOptimizedPath) {

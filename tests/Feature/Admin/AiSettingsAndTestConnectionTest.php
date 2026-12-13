@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -130,5 +131,35 @@ class AiSettingsAndTestConnectionTest extends TestCase
         $this->actingAs($this->editor)
             ->postJson(route('admin.settings.test-gemini'), ['api_key' => 'key'])
             ->assertForbidden();
+    }
+
+    public function test_gemini_api_key_is_encrypted_excluded_from_general_cache_and_not_rendered_in_settings_dom(): void
+    {
+        Setting::set('gemini_api_key', 'AIzaSySecretPlaintext123', 'string', 'ai');
+
+        $rawDbValue = DB::table('settings')
+            ->where('key', 'gemini_api_key')
+            ->value('value');
+
+        $this->assertNotNull($rawDbValue);
+        $this->assertNotSame('AIzaSySecretPlaintext123', $rawDbValue);
+        $this->assertArrayNotHasKey('gemini_api_key', Setting::allCached());
+        $this->assertSame('AIzaSySecretPlaintext123', Setting::getGeminiApiKey());
+
+        $response = $this->actingAs($this->superAdmin)->get(route('admin.settings'));
+        $response->assertOk();
+        $response->assertDontSee('AIzaSySecretPlaintext123');
+    }
+
+    public function test_test_gemini_rejects_path_traversal_model_names(): void
+    {
+        $response = $this->actingAs($this->superAdmin)
+            ->postJson(route('admin.settings.test-gemini'), [
+                'api_key' => 'valid-test-key',
+                'model' => '../secret?x=1',
+            ]);
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['model']);
     }
 }

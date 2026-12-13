@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Event;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,12 +18,20 @@ class PrivacyPolicyAndErrorPagesTest extends TestCase
         $response->assertOk();
         $response->assertSee('Privacy Policy | Dzuels Educational Foundation', false);
         $response->assertSee('<link rel="canonical" href="'.url('/privacy-policy').'">', false);
-        $response->assertSeeText('CAC/IT/NO 123456');
+        $response->assertDontSeeText('CAC/IT/NO 123456');
+        $response->assertSeeText('Registered Incorporated Trustee (CAC Nigeria)');
         $response->assertSeeText('Organization Identity & Scope');
         $response->assertSeeText('Information We Collect');
-        $response->assertSeeText('Flutterwave');
+        $response->assertSeeText('Givebutter');
+        $response->assertDontSeeText('Flutterwave');
         $response->assertSeeText('Your Rights Under Data Protection Laws');
         $response->assertSeeText('AAoJ Memorial Learning Center, Ijero-Ekiti');
+
+        // Verify dynamic registration number override renders when configured
+        Setting::set('registration_number', 'CAC/IT/999888');
+        $configuredResponse = $this->get('/privacy-policy');
+        $configuredResponse->assertOk();
+        $configuredResponse->assertSeeText('CAC/IT/999888');
 
         // Verify Breadcrumbs JSON-LD is rendered
         $content = $response->getContent();

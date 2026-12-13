@@ -25,8 +25,10 @@ class NewVolunteerApplicationMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $applicantName = preg_replace('/[\r\n]+/', ' ', trim((string) $this->application->full_name)) ?? '';
+
         return new Envelope(
-            subject: 'New Volunteer Application: '.$this->application->full_name,
+            subject: 'New Volunteer Application: '.$applicantName,
         );
     }
 

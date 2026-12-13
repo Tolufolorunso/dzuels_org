@@ -8,7 +8,7 @@
     previewOpen: false,
     previewHtml: '',
     init() {
-        this.targetEl = document.querySelector('{{ $target }}');
+        this.targetEl = document.querySelector({{ Js::from($target) }});
         if (this.targetEl) {
             this.updatePreview();
             this.targetEl.addEventListener('input', () => this.updatePreview());
@@ -16,7 +16,7 @@
     },
     wrap(tag) {
         if (!this.targetEl) {
-            this.targetEl = document.querySelector('{{ $target }}');
+            this.targetEl = document.querySelector({{ Js::from($target) }});
         }
         if (!this.targetEl) return;
 
@@ -50,7 +50,7 @@
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
-            .replace(/&quot;/g, '&quot;')
+            .replace(/"/g, '&quot;')
             .replace(/'/g, '&#039;');
         
         // Tags

@@ -25,8 +25,12 @@ class DashboardController extends Controller
         $activeProgrammes = Programme::where('is_active', true)->count();
         $teamMembersCount = TeamMember::where('is_active', true)->count();
         $partnersCount = Partner::where('is_active', true)->count();
-        $unreadMessagesCount = ContactMessage::where('status', 'unread')->count();
-        $totalMessagesCount = ContactMessage::count();
+        $messageCounts = ContactMessage::selectRaw(
+            'COUNT(*) as total_count, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as unread_count',
+            ['unread']
+        )->first();
+        $unreadMessagesCount = (int) ($messageCounts->unread_count ?? 0);
+        $totalMessagesCount = (int) ($messageCounts->total_count ?? 0);
         $pendingVolunteersCount = VolunteerApplication::where('status', 'pending')->count();
         $pendingPartnersCount = PartnerEnquiry::where('status', 'pending')->count();
 

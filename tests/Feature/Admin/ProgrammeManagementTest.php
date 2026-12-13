@@ -220,4 +220,34 @@ class ProgrammeManagementTest extends TestCase
         $response->assertRedirect(route('admin.programmes.index'));
         $this->assertNull($programme->fresh()->cover_image);
     }
+
+    public function test_updating_programme_with_blank_slug_deduplicates_collisions(): void
+    {
+        $existing = Programme::create([
+            'title' => 'Community Coding',
+            'slug' => 'community-coding',
+            'summary' => 'Summary 1',
+            'body' => 'Body 1',
+            'is_active' => true,
+        ]);
+
+        $second = Programme::create([
+            'title' => 'Original Second',
+            'slug' => 'original-second',
+            'summary' => 'Summary 2',
+            'body' => 'Body 2',
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($this->admin)->put(route('admin.programmes.update', $second), [
+            'title' => 'Community Coding',
+            'slug' => '',
+            'summary' => 'Updated Summary 2',
+            'body' => 'Updated Body 2',
+            'is_active' => '1',
+        ]);
+
+        $response->assertRedirect(route('admin.programmes.index'));
+        $this->assertSame('community-coding-1', $second->fresh()->slug);
+    }
 }

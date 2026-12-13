@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Event;
 use App\Models\GalleryAlbum;
+use Carbon\Carbon;
 use Database\Seeders\EventSeeder;
 use Database\Seeders\ProgrammeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,6 +13,12 @@ use Tests\TestCase;
 class TechDayEventAndProgrammeSeparationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo(Carbon::create(2026, 10, 10, 12, 0, 0));
+    }
 
     public function test_programme_separation_excludes_tech_day_from_continuous_programmes_list_and_renders_flagship_spotlight(): void
     {
@@ -104,10 +111,9 @@ class TechDayEventAndProgrammeSeparationTest extends TestCase
         $response->assertSeeText('Inaugural');
     }
 
-    public function test_purge_command_runs_successfully(): void
+    public function test_legacy_purge_command_has_been_retired(): void
     {
-        $this->artisan('media:purge-legacy-techday', ['--dry-run' => true])
-            ->assertSuccessful();
+        $this->assertFileDoesNotExist(app_path('Console/Commands/PurgeLegacyTechDayCommand.php'));
     }
 
     public function test_authentic_tech_day_photos_render_on_show_page_when_present(): void

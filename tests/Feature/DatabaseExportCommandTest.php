@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\DatabaseExportService;
 use Database\Seeders\PageSectionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -16,41 +17,21 @@ class DatabaseExportCommandTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected ?string $savedDefaultDumpContent = null;
-
-    protected ?string $savedRootDumpContent = null;
+    protected string $isolatedOutputRel = '';
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $defaultDump = database_path('dumps/dzuels_database.sql');
-        if (File::exists($defaultDump)) {
-            $this->savedDefaultDumpContent = File::get($defaultDump);
-        }
-
-        $rootDump = base_path('dzuels_database.sql');
-        if (File::exists($rootDump)) {
-            $this->savedRootDumpContent = File::get($rootDump);
-        }
+        $this->isolatedOutputRel = 'storage/framework/testing/test_export_'.uniqid('', true).'.sql';
     }
 
     protected function tearDown(): void
     {
         try {
-            // Clean up test dumps if created
-            $customDump = base_path('database/dumps/test_export.sql');
-            if (File::exists($customDump)) {
+            $customDump = base_path($this->isolatedOutputRel);
+            if ($this->isolatedOutputRel !== '' && File::exists($customDump)) {
                 File::delete($customDump);
-            }
-
-            // Restore original default dump if backed up
-            if ($this->savedDefaultDumpContent !== null) {
-                @file_put_contents(database_path('dumps/dzuels_database.sql'), $this->savedDefaultDumpContent);
-            }
-
-            if ($this->savedRootDumpContent !== null) {
-                @file_put_contents(base_path('dzuels_database.sql'), $this->savedRootDumpContent);
             }
         } finally {
             parent::tearDown();
@@ -62,20 +43,28 @@ class DatabaseExportCommandTest extends TestCase
         $defaultDumpPath = database_path('dumps/dzuels_database.sql');
         $rootDumpPath = base_path('dzuels_database.sql');
 
+        $mock = \Mockery::mock(DatabaseExportService::class);
+        $mock->shouldReceive('export')
+            ->once()
+            ->with($defaultDumpPath)
+            ->andReturn([
+                'path' => $defaultDumpPath,
+                'bytes' => 1024,
+                'tables' => ['users' => 1],
+            ]);
+        $this->app->instance(DatabaseExportService::class, $mock);
+
         $this->artisan('db:export-sql')
             ->expectsOutputToContain('Dzuels Foundation - MySQL Database Export Suite')
             ->expectsOutputToContain('Successfully exported')
             ->assertSuccessful();
 
-        $this->assertFileExists($defaultDumpPath);
-        $this->assertGreaterThan(0, filesize($defaultDumpPath));
-        $this->assertFileExists($rootDumpPath);
-        $this->assertGreaterThan(0, filesize($rootDumpPath));
+        $this->assertFileDoesNotExist($rootDumpPath);
     }
 
     public function test_it_exports_to_custom_output_path(): void
     {
-        $customRelative = 'database/dumps/test_export.sql';
+        $customRelative = $this->isolatedOutputRel;
         $customAbsolute = base_path($customRelative);
 
         $this->artisan('db:export-sql', ['--output' => $customRelative])
@@ -88,7 +77,7 @@ class DatabaseExportCommandTest extends TestCase
 
     public function test_it_generates_valid_mysql_directives_header_and_footer(): void
     {
-        $customRelative = 'database/dumps/test_export.sql';
+        $customRelative = $this->isolatedOutputRel;
         $customAbsolute = base_path($customRelative);
 
         $this->artisan('db:export-sql', ['--output' => $customRelative])
@@ -109,7 +98,7 @@ class DatabaseExportCommandTest extends TestCase
 
     public function test_it_includes_schema_and_table_ddl_for_core_tables(): void
     {
-        $customRelative = 'database/dumps/test_export.sql';
+        $customRelative = $this->isolatedOutputRel;
         $customAbsolute = base_path($customRelative);
 
         $this->artisan('db:export-sql', ['--output' => $customRelative])
@@ -156,7 +145,7 @@ class DatabaseExportCommandTest extends TestCase
         $event = Event::create([
             'title' => 'Test Tech Day',
             'slug' => 'test-tech-day',
-            'summary' => 'Test summary with special characters: "quotes" & \'apostrophes\' and newlines.\nLine 2.',
+            'summary' => "Test summary with special characters: \"quotes\" & 'apostrophes' and newlines.\nLine 2.",
             'description' => 'Full description',
         ]);
 
@@ -166,7 +155,7 @@ class DatabaseExportCommandTest extends TestCase
             'tier' => 'lead',
         ]);
 
-        $customRelative = 'database/dumps/test_export.sql';
+        $customRelative = $this->isolatedOutputRel;
         $customAbsolute = base_path($customRelative);
 
         $this->artisan('db:export-sql', ['--output' => $customRelative])
@@ -182,9 +171,10 @@ class DatabaseExportCommandTest extends TestCase
         $this->assertStringContainsString('INSERT INTO `settings`', $content);
         $this->assertStringContainsString('test_site_name', $content);
 
-        // Verify events insert with escaping
+        // Verify events insert with real newline and apostrophe escaping
         $this->assertStringContainsString('INSERT INTO `events`', $content);
         $this->assertStringContainsString('test-tech-day', $content);
+        $this->assertStringContainsString("\\'apostrophes\\' and newlines.\\nLine 2.", $content);
 
         // Verify foreign key in event_sponsors
         $this->assertStringContainsString('INSERT INTO `event_sponsors`', $content);
@@ -192,10 +182,89 @@ class DatabaseExportCommandTest extends TestCase
         $this->assertStringContainsString('CONSTRAINT `fk_event_sponsors_event_id` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE', $content);
     }
 
+    public function test_it_redacts_sensitive_settings_and_omits_rows_from_schema_only_tables(): void
+    {
+        Setting::set('gemini_api_key', 'AIzaSy-secret-should-be-redacted', 'string', 'ai');
+
+        DB::table('password_reset_tokens')->insert([
+            'email' => 'reset@dzuelsfoundation.org',
+            'token' => 'secret-reset-token',
+            'created_at' => now(),
+        ]);
+
+        DB::table('sessions')->insert([
+            'id' => 'sess_123',
+            'user_id' => null,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+            'payload' => 'secret-session-payload',
+            'last_activity' => time(),
+        ]);
+
+        $customRelative = $this->isolatedOutputRel;
+        $customAbsolute = base_path($customRelative);
+
+        $this->artisan('db:export-sql', ['--output' => $customRelative])
+            ->assertSuccessful();
+
+        $content = File::get($customAbsolute);
+
+        $this->assertStringNotContainsString('AIzaSy-secret-should-be-redacted', $content);
+        $this->assertStringNotContainsString('secret-reset-token', $content);
+        $this->assertStringNotContainsString('secret-session-payload', $content);
+        $this->assertStringContainsString("'gemini_api_key', NULL,", $content);
+        $this->assertStringContainsString('-- Dumping data for table `password_reset_tokens`: 0 rows (empty)', $content);
+        $this->assertStringContainsString('-- Dumping data for table `sessions`: 0 rows (empty)', $content);
+    }
+
+    public function test_it_orders_parent_tables_before_child_tables_and_batches_large_inserts(): void
+    {
+        $service = app(DatabaseExportService::class);
+        $ordered = $service->getOrderedTables();
+
+        $this->assertLessThan(array_search('event_sponsors', $ordered, true), array_search('events', $ordered, true));
+        $this->assertLessThan(array_search('gallery_photos', $ordered, true), array_search('gallery_albums', $ordered, true));
+
+        $rows = [];
+        for ($i = 1; $i <= 55; $i++) {
+            $rows[] = [
+                'key' => "batch_key_{$i}",
+                'value' => "val_{$i}",
+                'type' => 'string',
+                'group' => 'test',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+        DB::table('settings')->insert($rows);
+
+        $customAbsolute = base_path($this->isolatedOutputRel);
+        $service->export($customAbsolute);
+        $content = File::get($customAbsolute);
+
+        $this->assertSame(2, substr_count($content, 'INSERT INTO `settings`'));
+    }
+
+    public function test_it_rejects_path_traversal_output_and_handles_export_errors(): void
+    {
+        $this->artisan('db:export-sql', ['--output' => '../outside.sql'])
+            ->assertFailed();
+
+        $this->artisan('db:export-sql', ['--output' => 'public/dzuels_database.sql'])
+            ->assertFailed();
+
+        $mock = \Mockery::mock(DatabaseExportService::class);
+        $mock->shouldReceive('export')->once()->andThrow(new \RuntimeException('Disk full'));
+        $this->app->instance(DatabaseExportService::class, $mock);
+
+        $this->artisan('db:export-sql', ['--output' => $this->isolatedOutputRel])
+            ->assertFailed();
+    }
+
     public function test_service_returns_accurate_export_statistics(): void
     {
         $service = app(DatabaseExportService::class);
-        $customAbsolute = base_path('database/dumps/test_export.sql');
+        $customAbsolute = base_path($this->isolatedOutputRel);
 
         $result = $service->export($customAbsolute);
 
@@ -212,7 +281,7 @@ class DatabaseExportCommandTest extends TestCase
     {
         $this->seed(PageSectionSeeder::class);
 
-        $customRelative = 'database/dumps/test_export.sql';
+        $customRelative = $this->isolatedOutputRel;
         $customAbsolute = base_path($customRelative);
 
         $this->artisan('db:export-sql', ['--output' => $customRelative])

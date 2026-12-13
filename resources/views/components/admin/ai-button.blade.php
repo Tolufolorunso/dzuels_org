@@ -22,13 +22,13 @@
         generatedText: '',
         error: '',
         tweak: '',
-        targetId: '{{ $targetId }}',
-        fieldName: '{{ $fieldName ?? $targetId }}',
-        fieldLabel: '{{ $computedLabel }}',
-        pageContext: '{{ $pageContext }}',
-        sectionContext: '{{ $sectionContext }}',
-        imageSelector: '{{ $imageSelector }}',
-        staticImagePath: '{{ $imagePath }}',
+        targetId: {{ Js::from($targetId, JSON_UNESCAPED_SLASHES) }},
+        fieldName: {{ Js::from($fieldName ?? $targetId, JSON_UNESCAPED_SLASHES) }},
+        fieldLabel: {{ Js::from($computedLabel, JSON_UNESCAPED_SLASHES) }},
+        pageContext: {{ Js::from($pageContext, JSON_UNESCAPED_SLASHES) }},
+        sectionContext: {{ Js::from($sectionContext, JSON_UNESCAPED_SLASHES) }},
+        imageSelector: {{ Js::from($imageSelector, JSON_UNESCAPED_SLASHES) }},
+        staticImagePath: {{ Js::from($imagePath, JSON_UNESCAPED_SLASHES) }},
         siblingSelectors: {{ json_encode($siblingSelectors) }},
         justInserted: false,
 
@@ -166,8 +166,7 @@
         x-transition:leave="transition ease-in duration-100"
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
-        class="absolute z-50 left-0 mt-2 w-80 sm:w-96 p-4 bg-white rounded-2xl shadow-xl border border-stone-200 text-stone-800 space-y-3.5"
-        style="max-width: 90vw;"
+        class="absolute z-50 left-0 mt-2 w-80 sm:w-96 max-w-[90vw] p-4 bg-white rounded-2xl shadow-xl border border-stone-200 text-stone-800 space-y-3.5"
     >
         <!-- Popover Header -->
         <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
@@ -185,6 +184,7 @@
             <button 
                 type="button" 
                 @click="open = false" 
+                aria-label="Close AI suggestion popover"
                 class="text-stone-400 hover:text-stone-600 rounded-lg p-1 hover:bg-stone-100 cursor-pointer"
             >
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

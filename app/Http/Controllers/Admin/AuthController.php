@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AdminLoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +19,7 @@ class AuthController extends Controller
     public function showLoginForm(): View|RedirectResponse
     {
         if (Auth::check() && Auth::user()->canAccessAdmin()) {
-            return redirect()->route('admin.settings');
+            return redirect()->route('admin.dashboard');
         }
 
         return view('admin.login');
@@ -27,12 +28,9 @@ class AuthController extends Controller
     /**
      * Process an authentication attempt.
      */
-    public function login(Request $request): RedirectResponse
+    public function login(AdminLoginRequest $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
+        $credentials = $request->validated();
 
         $throttleKey = Str::transliterate(Str::lower($request->input('email')).'|'.$request->ip());
 
@@ -58,7 +56,7 @@ class AuthController extends Controller
             RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
-            return redirect()->intended(route('admin.settings'));
+            return redirect()->intended(route('admin.dashboard'));
         }
 
         RateLimiter::hit($throttleKey, 60);

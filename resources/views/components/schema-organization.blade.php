@@ -6,6 +6,8 @@
         \App\Models\Setting::get('social_instagram', 'https://instagram.com/dzuelsfoundation'),
     ]));
 
+    $registrationNumber = trim((string) \App\Models\Setting::get('registration_number', ''));
+
     $orgSchema = [
         '@context' => 'https://schema.org',
         '@type' => 'EducationalOrganization',
@@ -15,7 +17,6 @@
         'logo' => \App\Models\Setting::getLogoUrl(),
         'description' => 'Dzuels Educational Foundation is a Nigerian non-profit organisation addressing poverty through quality education, youth literacy interventions, and digital skills acquisition in Ekiti State and beyond.',
         'foundingDate' => '2015-06-22',
-        'taxID' => \App\Models\Setting::get('registration_number', 'CAC/IT/NO 123456'),
         'knowsAbout' => [
             'Youth Literacy Interventions',
             'Digital Skills Acquisition',
@@ -45,6 +46,10 @@
         ],
     ];
 
+    if ($registrationNumber !== '') {
+        $orgSchema['taxID'] = $registrationNumber;
+    }
+
     $websiteSchema = [
         '@context' => 'https://schema.org',
         '@type' => 'WebSite',
@@ -54,8 +59,8 @@
     ];
 @endphp
 <script type="application/ld+json">
-{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
 </script>
 <script type="application/ld+json">
-{!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+{!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
 </script>

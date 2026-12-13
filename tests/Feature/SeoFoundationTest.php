@@ -271,6 +271,15 @@ class SeoFoundationTest extends TestCase
             'sort_order' => 2,
         ]);
 
+        $privateAlbum = GalleryAlbum::create([
+            'title' => 'Private Internal Album',
+            'slug' => 'private-internal-album',
+            'description' => 'Internal album description',
+            'is_active' => true,
+            'is_public' => false,
+            'sort_order' => 3,
+        ]);
+
         $response = $this->get('/sitemap.xml');
         $response->assertOk();
         $this->assertStringContainsString('xml', $response->headers->get('Content-Type'));
@@ -301,6 +310,7 @@ class SeoFoundationTest extends TestCase
         $this->assertStringNotContainsString(route('programmes.show', $inactiveProg->slug), $content);
         $this->assertStringNotContainsString(route('events.show', $inactiveEvent->slug), $content);
         $this->assertStringNotContainsString(route('gallery.album', $inactiveAlbum->slug), $content);
+        $this->assertStringNotContainsString(route('gallery.album', $privateAlbum->slug), $content);
         $this->assertStringNotContainsString('/admin', $content);
     }
 
@@ -386,5 +396,23 @@ class SeoFoundationTest extends TestCase
 
         $this->assertStringContainsString('"@type": "DonateAction"', $content);
         $this->assertStringContainsString('Support Dzuels Educational Foundation', $content);
+    }
+
+    public function test_json_ld_escapes_closing_script_tags_to_prevent_breakout(): void
+    {
+        $prog = Programme::create([
+            'title' => 'Safe Title </script><script>alert(1)</script>',
+            'slug' => 'safe-json-ld-programme',
+            'summary' => 'Summary </script>',
+            'body' => '<p>Details</p>',
+            'is_active' => true,
+        ]);
+
+        $response = $this->get(route('programmes.show', $prog->slug));
+        $response->assertOk();
+        $content = $response->getContent();
+
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $content);
+        $this->assertStringContainsString('\u003C/script\u003E', $content);
     }
 }

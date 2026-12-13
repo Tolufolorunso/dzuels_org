@@ -162,4 +162,23 @@ class SiteSettingsTest extends TestCase
         $this->assertSame(15, $stats['schools_supported']);
         $this->assertSame('manual', $stats['source']);
     }
+
+    public function test_impact_stats_service_blocks_private_and_metadata_endpoints_for_ssrf(): void
+    {
+        Http::fake();
+        $service = new ImpactStatsService;
+
+        foreach ([
+            'http://127.0.0.1/metrics',
+            'http://169.254.169.254/latest/meta-data',
+            'http://10.0.0.5/internal',
+            'http://192.168.1.10/api',
+            'http://localhost:8000/secret',
+            'file:///etc/passwd',
+        ] as $blockedUrl) {
+            $this->assertNull($service->fetchFromEndpoint($blockedUrl));
+        }
+
+        Http::assertNothingSent();
+    }
 }

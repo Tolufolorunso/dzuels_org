@@ -29,7 +29,7 @@
             ];
         @endphp
         <script type="application/ld+json">
-        {!! json_encode($programmeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+        {!! json_encode($programmeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
         </script>
     </x-slot:schema>
 
@@ -149,31 +149,7 @@
                         }
                     @endphp
                     @if ($showGallerySection)
-                        <div x-data="{
-                                lightboxOpen: false,
-                                activePhotoIndex: 0,
-                                photos: {{ json_encode($photosData) }},
-                                openLightbox(index) {
-                                    this.activePhotoIndex = index;
-                                    this.lightboxOpen = true;
-                                },
-                                closeLightbox() {
-                                    this.lightboxOpen = false;
-                                },
-                                nextPhoto() {
-                                    if (this.photos.length > 0) {
-                                        this.activePhotoIndex = (this.activePhotoIndex + 1) % this.photos.length;
-                                    }
-                                },
-                                prevPhoto() {
-                                    if (this.photos.length > 0) {
-                                        this.activePhotoIndex = (this.activePhotoIndex - 1 + this.photos.length) % this.photos.length;
-                                    }
-                                },
-                                get currentPhoto() {
-                                    return this.photos[this.activePhotoIndex] || null;
-                                }
-                             }"
+                        <div x-data="publicLightbox({{ Js::from($photosData) }})"
                              class="p-8 sm:p-10 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-6 relative">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
                                 <div>
@@ -202,8 +178,13 @@
                             {{-- Photo Previews with Lightbox Triggers --}}
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2">
                                 <template x-for="(photo, index) in photos.slice(0, 8)" :key="photo.url + '-' + index">
-                                    <div @click="openLightbox(index)" 
-                                         class="group relative aspect-4/3 rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--surface-alt)] shadow-xs block cursor-pointer">
+                                    <div role="button"
+                                         tabindex="0"
+                                         :aria-label="'Open photo: ' + (photo.alt || photo.caption || 'Programme photo')"
+                                         @click="openLightbox(index)" 
+                                         @keydown.enter.prevent="openLightbox(index)"
+                                         @keydown.space.prevent="openLightbox(index)"
+                                         class="group relative aspect-4/3 rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--surface-alt)] shadow-xs block cursor-pointer focus:outline-none focus:ring-2 focus:ring-maroon">
                                         <img :src="photo.url" 
                                              :alt="photo.alt || photo.caption" 
                                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
@@ -220,78 +201,7 @@
                             </div>
 
                             {{-- Interactive Lightbox Modal --}}
-                            <div x-show="lightboxOpen" 
-                                 x-cloak
-                                 x-transition:enter="transition ease-out duration-200"
-                                 x-transition:enter-start="opacity-0"
-                                 x-transition:enter-end="opacity-100"
-                                 x-transition:leave="transition ease-in duration-150"
-                                 x-transition:leave-start="opacity-100"
-                                 x-transition:leave-end="opacity-0"
-                                 @keydown.escape.window="closeLightbox()"
-                                 @keydown.arrow-left.window="prevPhoto()"
-                                 @keydown.arrow-right.window="nextPhoto()"
-                                 class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 select-none"
-                                 aria-modal="true"
-                                 role="dialog">
-
-                                {{-- Top Controls Bar --}}
-                                <div class="flex items-center justify-between text-white z-10">
-                                    <div class="flex items-center gap-2">
-                                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/10 backdrop-blur-xs text-[var(--accent-cream)] border border-white/10">
-                                            {{ $programme->title }}
-                                        </span>
-                                        <span class="text-xs text-stone-400 ml-2">
-                                            Photo <strong class="text-white" x-text="activePhotoIndex + 1"></strong> of <strong class="text-white" x-text="photos.length"></strong>
-                                        </span>
-                                    </div>
-
-                                    <button type="button" 
-                                            @click="closeLightbox()" 
-                                            class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-                                            title="Close (Esc)">
-                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                    </button>
-                                </div>
-
-                                {{-- Center Photo Container with Navigation Arrows --}}
-                                <div class="relative flex-1 flex items-center justify-center my-4 overflow-hidden" 
-                                     @click.self="closeLightbox()">
-                                    
-                                    <button type="button" 
-                                            @click="prevPhoto()" 
-                                            class="absolute left-2 sm:left-6 z-20 p-3 rounded-full bg-black/50 hover:bg-black/80 text-white transition-all hover:scale-110 cursor-pointer border border-white/10"
-                                            title="Previous Photo (Left Arrow)">
-                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                                        </svg>
-                                    </button>
-
-                                    <template x-if="currentPhoto">
-                                        <img :src="currentPhoto.url" 
-                                             :alt="currentPhoto.alt || currentPhoto.caption" 
-                                             class="max-h-[75vh] max-w-full object-contain rounded-lg shadow-2xl transition-all duration-300">
-                                    </template>
-
-                                    <button type="button" 
-                                            @click="nextPhoto()" 
-                                            class="absolute right-2 sm:right-6 z-20 p-3 rounded-full bg-black/50 hover:bg-black/80 text-white transition-all hover:scale-110 cursor-pointer border border-white/10"
-                                            title="Next Photo (Right Arrow)">
-                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                        </svg>
-                                    </button>
-                                </div>
-
-                                {{-- Bottom Caption Bar --}}
-                                <div class="text-center text-white z-10 max-w-2xl mx-auto px-4">
-                                    <p class="text-sm font-medium text-stone-200 line-clamp-2" 
-                                       x-text="currentPhoto ? currentPhoto.caption : ''">
-                                    </p>
-                                </div>
-                            </div>
+                            <x-lightbox :badge-text="$programme->title" />
                         </div>
                     @endif
 

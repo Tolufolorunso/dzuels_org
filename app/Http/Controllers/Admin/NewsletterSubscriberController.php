@@ -68,11 +68,11 @@ class NewsletterSubscriberController extends Controller
 
             fputcsv($handle, ['ID', 'Email', 'Status', 'Subscribed At', 'Unsubscribed At']);
 
-            NewsletterSubscriber::orderBy('id', 'desc')->chunk(100, function ($subscribers) use ($handle) {
+            NewsletterSubscriber::chunkByIdDesc(100, function ($subscribers) use ($handle) {
                 foreach ($subscribers as $subscriber) {
                     fputcsv($handle, [
                         $subscriber->id,
-                        $subscriber->email,
+                        $this->sanitizeCsvCell((string) $subscriber->email),
                         $subscriber->is_active ? 'Active' : 'Unsubscribed',
                         $subscriber->subscribed_at ? $subscriber->subscribed_at->format('Y-m-d H:i:s') : '',
                         $subscriber->unsubscribed_at ? $subscriber->unsubscribed_at->format('Y-m-d H:i:s') : '',
@@ -84,6 +84,19 @@ class NewsletterSubscriberController extends Controller
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Neutralize spreadsheet formula triggers in CSV export cells.
+     */
+    protected function sanitizeCsvCell(string $value): string
+    {
+        $trimmed = ltrim($value);
+        if ($trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 
     /**

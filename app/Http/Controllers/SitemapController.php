@@ -7,6 +7,7 @@ use App\Models\GalleryAlbum;
 use App\Models\Post;
 use App\Models\Programme;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 
 class SitemapController extends Controller
 {
@@ -14,6 +15,20 @@ class SitemapController extends Controller
      * Generate dynamic XML sitemap for search crawlers.
      */
     public function __invoke(): Response
+    {
+        if (! app()->environment('testing')) {
+            $xml = Cache::remember('sitemap_xml', now()->addMinutes(15), fn () => $this->buildXml());
+
+            return response($xml, 200, ['Content-Type' => 'text/xml; charset=utf-8']);
+        }
+
+        return response($this->buildXml(), 200, ['Content-Type' => 'text/xml; charset=utf-8']);
+    }
+
+    /**
+     * Build the sitemap XML string using lean column projections.
+     */
+    protected function buildXml(): string
     {
         $urls = [];
 
@@ -42,6 +57,7 @@ class SitemapController extends Controller
         // 2. Dynamic Active Programmes
         $programmes = Programme::where('is_active', true)
             ->orderBy('updated_at', 'desc')
+            ->select(['slug', 'updated_at'])
             ->get();
 
         foreach ($programmes as $prog) {
@@ -56,6 +72,7 @@ class SitemapController extends Controller
         // 3. Dynamic Active Events
         $events = Event::where('is_active', true)
             ->orderBy('updated_at', 'desc')
+            ->select(['slug', 'updated_at'])
             ->get();
 
         foreach ($events as $event) {
@@ -67,9 +84,11 @@ class SitemapController extends Controller
             ];
         }
 
-        // 4. Dynamic Active Gallery Albums
-        $albums = GalleryAlbum::where('is_active', true)
+        // 4. Dynamic Active & Public Gallery Albums
+        $albums = GalleryAlbum::active()
+            ->public()
             ->orderBy('updated_at', 'desc')
+            ->select(['slug', 'updated_at'])
             ->get();
 
         foreach ($albums as $album) {
@@ -86,6 +105,7 @@ class SitemapController extends Controller
             $posts = Post::where('status', 'published')
                 ->where('published_at', '<=', now())
                 ->orderBy('published_at', 'desc')
+                ->select(['slug', 'updated_at', 'published_at'])
                 ->get();
 
             foreach ($posts as $post) {
@@ -100,8 +120,6 @@ class SitemapController extends Controller
             // Posts table empty or query failed
         }
 
-        return response()
-            ->view('sitemap', compact('urls'))
-            ->header('Content-Type', 'text/xml; charset=utf-8');
+        return view('sitemap', compact('urls'))->render();
     }
 }

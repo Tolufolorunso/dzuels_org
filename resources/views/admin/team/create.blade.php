@@ -119,6 +119,7 @@
                 {{-- Active Status --}}
                 <div class="sm:col-span-2 pt-2">
                     <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                        <input type="hidden" name="is_active" value="0">
                         <input type="checkbox" name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} 
                                class="w-4 h-4 text-maroon rounded border-stone-300 focus:ring-maroon" />
                         <span class="text-xs font-semibold text-stone-800">Publish this profile on the public website immediately</span>

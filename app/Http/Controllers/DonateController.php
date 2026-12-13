@@ -15,14 +15,13 @@ class DonateController extends Controller
     {
         $sections = PageSection::getPageSections('donate');
         $settings = [
-            'flutterwave_url' => Setting::get('flutterwave_url') ?: 'https://flutterwave.com/pay/j0byxgjs0nma',
             'givebutter_url' => Setting::get('givebutter_url') ?: 'https://givebutter.com/dzuels-foundation',
             'bank_name' => Setting::get('bank_name') ?: 'Guaranty Trust Bank (GTBank) Plc.',
             'bank_account_name' => Setting::get('bank_account_name') ?: 'Dzuels Educational Foundation',
             'bank_account_number' => Setting::get('bank_account_number') ?: '0450072850',
             'contact_email' => Setting::get('contact_email') ?: 'info@dzuelsfoundation.org',
             'contact_phone' => Setting::getPrimaryPhone(),
-            'registration_number' => Setting::get('registration_number') ?: 'CAC/IT/NO 123456',
+            'registration_number' => trim((string) Setting::get('registration_number', '')),
         ];
 
         $givingTiers = [
@@ -47,7 +46,7 @@ class DonateController extends Controller
             [
                 'amount' => '₦100,000+',
                 'title' => 'Institutional Partner',
-                'description' => 'Supports solar inverter installations, school library restorations, and multi-school spelling bees.',
+                'description' => 'Supports learning center power resilience, library expansion, and multi-school spelling bees.',
                 'badge' => 'Transformative',
             ],
         ];
@@ -56,7 +55,7 @@ class DonateController extends Controller
             [
                 'percentage' => 40,
                 'title' => 'Digital Literacy & Computer Labs',
-                'description' => 'Refurbishing ICT classrooms, funding computer workstations, internet connectivity, and mentor-led coding programmes.',
+                'description' => 'Sustaining our community computer lab, workstation maintenance, internet connectivity, and mentor-led coding programmes.',
                 'icon' => '💻',
             ],
             [
@@ -82,7 +81,9 @@ class DonateController extends Controller
         $faqs = [
             [
                 'question' => 'Is Dzuels Educational Foundation officially registered?',
-                'answer' => 'Yes. Dzuels Educational Foundation is legally registered with Nigeria\'s Corporate Affairs Commission under registration number CAC/IT/NO 123456 as an Incorporated Trustee.',
+                'answer' => $settings['registration_number'] !== ''
+                    ? "Yes. Dzuels Educational Foundation is legally registered with Nigeria's Corporate Affairs Commission under registration number {$settings['registration_number']} as an Incorporated Trustee."
+                    : "Yes. Dzuels Educational Foundation is legally registered with Nigeria's Corporate Affairs Commission as an Incorporated Trustee.",
             ],
             [
                 'question' => 'Are online donations secure?',

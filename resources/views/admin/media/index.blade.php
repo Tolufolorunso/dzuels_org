@@ -1,14 +1,15 @@
 <x-admin-layout title="Central Media Library">
     <div x-data="{
-        search: '{{ addslashes($currentSearch ?? '') }}',
-        dateFilter: '{{ $currentDateFilter ?? 'all' }}',
-        category: '{{ $currentCategory ?? 'all' }}',
-        year: '{{ $currentYear ?? 'all' }}',
-        visibility: '{{ $currentVisibility ?? 'all' }}',
-        sort: '{{ $currentSort ?? 'newest' }}',
-        perPage: '{{ $currentPerPage ?? 80 }}',
+        search: {{ Js::from($currentSearch ?? '') }},
+        dateFilter: {{ Js::from($currentDateFilter ?? 'all') }},
+        category: {{ Js::from($currentCategory ?? 'all') }},
+        year: {{ Js::from((string) ($currentYear ?? 'all')) }},
+        visibility: {{ Js::from($currentVisibility ?? 'all') }},
+        sort: {{ Js::from($currentSort ?? 'newest') }},
+        perPage: {{ Js::from((string) ($currentPerPage ?? 80)) }},
         zoomLevel: localStorage.getItem('dzuels_media_zoom') || 'normal',
-        customDate: '{{ preg_match('/^\d{4}-\d{2}-\d{2}$/', $currentDateFilter ?? '') ? $currentDateFilter : '' }}',
+        customDate: {{ Js::from(preg_match('/^\d{4}-\d{2}-\d{2}$/', $currentDateFilter ?? '') ? $currentDateFilter : '') }},
+        itemsById: {{ Js::from($mediaItems->getCollection()->keyBy('id')) }},
         selectedItems: [],
         selectAll: false,
         showBulkAssignModal: false,
@@ -21,7 +22,6 @@
         isUploading: false,
         uploadProgress: 0,
         uploadMessage: '',
-        previewItem: null,
         inspectorItem: null,
         editingItem: null,
         copiedId: null,
@@ -40,7 +40,9 @@
             localStorage.setItem('dzuels_media_zoom', level);
         },
 
-        openInspector(item) {
+        openInspector(itemOrId) {
+            const item = (typeof itemOrId === 'object' && itemOrId !== null) ? itemOrId : this.itemsById[itemOrId];
+            if (!item) return;
             this.inspectorItem = item;
         },
 
@@ -72,7 +74,7 @@
                 });
                 const data = await response.json();
                 if (response.ok && data.success) {
-                    window.location.href = '{{ route('admin.media.index') }}?category=' + data.collection.slug;
+                    window.location.href = '{{ route('admin.media.index') }}?category=' + encodeURIComponent(data.collection.slug);
                 } else {
                     this.newCollection.errorMessage = data.message || 'Failed to create collection.';
                     this.newCollection.isSubmitting = false;
@@ -85,7 +87,7 @@
 
         toggleSelectAll() {
             if (this.selectAll) {
-                this.selectedItems = {{ json_encode($mediaItems->pluck('id')->values()) }};
+                this.selectedItems = {{ json_encode($mediaItems->pluck('id')->map(fn ($id) => (string) $id)->values()) }};
             } else {
                 this.selectedItems = [];
             }
@@ -100,21 +102,16 @@
             });
         },
 
-        openPreview(item) {
-            this.previewItem = item;
-        },
-
-        closePreview() {
-            this.previewItem = null;
-        },
-
-        openEdit(item) {
+        openEdit(itemOrId) {
+            const item = (typeof itemOrId === 'object' && itemOrId !== null) ? itemOrId : this.itemsById[itemOrId];
+            if (!item) return;
             let takenAtDate = '';
             if (item.taken_at) {
                 takenAtDate = item.taken_at.includes('T') ? item.taken_at.split('T')[0] : item.taken_at.split(' ')[0];
             }
             this.editingItem = { 
                 ...item,
+                gallery_album_id: item.gallery_album_id ? String(item.gallery_album_id) : '',
                 taken_at_date: takenAtDate
             };
         },
@@ -747,19 +744,28 @@
                      'grid-cols-1 sm:grid-cols-2 gap-8': zoomLevel === 'extra-large'
                  }">
                 @foreach ($mediaItems as $item)
-                    <div class="group bg-white rounded-3xl border border-stone-200/80 shadow-2xs hover:shadow-md transition-all overflow-hidden flex flex-col justify-between">
+                    <div class="group bg-white rounded-3xl border border-stone-200/80 shadow-2xs hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
+                         :class="{ 'ring-2 ring-maroon border-maroon': selectedItems.includes('{{ $item->id }}') }">
                         {{-- Image Thumbnail Container --}}
-                        <div class="relative aspect-[4/3] bg-stone-100 overflow-hidden cursor-pointer" @click="openInspector({{ json_encode($item) }})">
+                        <div class="relative aspect-[4/3] bg-stone-100 overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-maroon"
+                             role="button"
+                             tabindex="0"
+                             aria-label="Inspect {{ $item->title ?: $item->filename }}"
+                             @click="openInspector({{ $item->id }})"
+                             @keydown.enter.prevent="openInspector({{ $item->id }})"
+                             @keydown.space.prevent="openInspector({{ $item->id }})">
                             <img src="{{ $item->image_url }}" 
                                  alt="{{ $item->alt_text ?: $item->title }}" 
                                  loading="lazy" 
+                                 decoding="async"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
 
                             {{-- Top Left Checkbox --}}
-                            <div class="absolute top-3 left-3" @click.stop>
+                            <div class="absolute top-3 left-3" @click.stop @keydown.stop>
                                 <input type="checkbox" 
-                                       :value="{{ $item->id }}" 
+                                       value="{{ $item->id }}" 
                                        x-model="selectedItems" 
+                                       aria-label="Select {{ $item->title ?: $item->filename }}"
                                        class="w-4 h-4 rounded border-stone-300 text-maroon focus:ring-maroon cursor-pointer bg-white/90">
                             </div>
 
@@ -839,7 +845,7 @@
                             <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-1.5">
                                 {{-- Copy Public URL --}}
                                 <button type="button" 
-                                        @click="copyUrl({{ $item->id }}, '{{ $item->image_url }}')" 
+                                        @click="copyUrl({{ $item->id }}, {{ Js::from($item->image_url) }})" 
                                         class="flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold transition-all text-center flex items-center justify-center gap-1 cursor-pointer"
                                         :class="copiedId === {{ $item->id }} ? 'bg-emerald-600 text-white' : 'bg-stone-100 hover:bg-stone-200 text-stone-700'">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -850,8 +856,9 @@
 
                                 {{-- Inspector Modal Trigger --}}
                                 <button type="button" 
-                                        @click="openInspector({{ json_encode($item) }})" 
+                                        @click="openInspector({{ $item->id }})" 
                                         class="p-1.5 text-stone-500 hover:text-maroon hover:bg-maroon/10 rounded-xl transition-colors cursor-pointer" 
+                                        aria-label="Inspect metadata for {{ $item->title ?: $item->filename }}"
                                         title="Inspect deep EXIF & photo metadata">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -863,6 +870,7 @@
                                     @csrf
                                     <button type="submit" 
                                             class="p-1.5 rounded-xl transition-colors cursor-pointer {{ $item->is_public ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100' : 'text-stone-500 bg-stone-100 hover:bg-stone-200' }}" 
+                                            aria-label="{{ $item->is_public ? 'Move ' . ($item->title ?: $item->filename) . ' to archive' : 'Publish ' . ($item->title ?: $item->filename) . ' to gallery' }}"
                                             title="{{ $item->is_public ? 'Currently visible in Public Gallery. Click to move to archive.' : 'Currently Archive. Click to display in Public Gallery.' }}">
                                         @if ($item->is_public)
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -879,8 +887,9 @@
 
                                 {{-- Edit Metadata --}}
                                 <button type="button" 
-                                        @click="openEdit({{ json_encode($item) }})" 
+                                        @click="openEdit({{ $item->id }})" 
                                         class="p-1.5 text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-xl transition-colors cursor-pointer" 
+                                        aria-label="Edit metadata for {{ $item->title ?: $item->filename }}"
                                         title="Edit title & alt text">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -891,7 +900,7 @@
                                 <form method="POST" action="{{ route('admin.media.destroy', $item) }}" onsubmit="return confirm('Permanently remove this photo from library and disk?');" class="inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer" title="Delete media">
+                                    <button type="submit" class="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer" aria-label="Delete {{ $item->title ?: $item->filename }}" title="Delete media">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                         </svg>
@@ -953,7 +962,7 @@
                             <p class="text-[11px] text-stone-500">Comprehensive technical specifications & asset metadata.</p>
                         </div>
                     </div>
-                    <button type="button" @click="closeInspector()" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100 cursor-pointer">
+                    <button type="button" @click="closeInspector()" aria-label="Close inspector modal" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100 cursor-pointer">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -1062,7 +1071,7 @@
                         {{-- Quick Action Buttons in Inspector --}}
                         <div class="pt-2 flex flex-wrap items-center gap-2">
                             <button type="button" 
-                                    @click="closeInspector(); openEdit(inspectorItem)" 
+                                    @click="const item = inspectorItem; closeInspector(); openEdit(item)" 
                                     class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white hover:bg-stone-800 transition-colors flex items-center gap-1.5 cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -1080,55 +1089,13 @@
             </div>
         </div>
 
-        {{-- Preview Lightbox Modal --}}
-        <div x-show="previewItem" 
-             x-cloak 
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/80 backdrop-blur-sm"
-             @click.self="closePreview()">
-            <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-white/20 animate-in fade-in zoom-in duration-200"
-                 x-show="previewItem" 
-                 x-transition>
-                
-                {{-- Modal Header --}}
-                <div class="p-4 sm:p-5 flex items-center justify-between border-b border-stone-100 bg-stone-50/50">
-                    <div class="min-w-0 pr-4">
-                        <h3 class="text-sm font-bold text-stone-900 truncate" x-text="previewItem ? (previewItem.title || previewItem.filename) : ''"></h3>
-                        <p class="text-[11px] text-stone-500" x-text="previewItem ? (previewItem.formatted_size + ' • ' + previewItem.dimensions + (previewItem.year ? ' • Year: ' + previewItem.year : '') + ' • ' + previewItem.formatted_date) : ''"></p>
-                    </div>
-                    <button type="button" @click="closePreview()" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100 cursor-pointer">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                {{-- Modal Body --}}
-                <div class="p-6 bg-stone-950 flex items-center justify-center max-h-[60vh] overflow-hidden">
-                    <img :src="previewItem ? previewItem.image_url : ''" 
-                         :alt="previewItem ? (previewItem.alt_text || previewItem.title) : ''" 
-                         class="max-h-[55vh] w-auto max-w-full object-contain rounded-xl">
-                </div>
-
-                {{-- Modal Footer --}}
-                <div class="p-4 sm:p-5 bg-stone-50 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-stone-200">
-                    <div class="text-xs text-stone-600 truncate w-full sm:w-auto font-mono bg-stone-200/60 px-3 py-1.5 rounded-xl select-all" x-text="previewItem ? previewItem.image_url : ''"></div>
-                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                        <button type="button" 
-                                @click="copyUrl(previewItem.id, previewItem.image_url)" 
-                                class="px-4 py-2 rounded-xl text-xs font-bold bg-maroon text-white hover:bg-crimson transition-colors shadow-2xs cursor-pointer">
-                            Copy Public URL
-                        </button>
-                        <button type="button" @click="closePreview()" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-200 transition-colors cursor-pointer">
-                            Close
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         {{-- Edit Metadata Modal --}}
         <div x-show="editingItem" 
              x-cloak 
+             role="dialog"
+             aria-modal="true"
+             aria-label="Edit Photo Metadata"
+             @keydown.escape.window="if (editingItem) closeEdit()"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/80 backdrop-blur-sm"
              @click.self="closeEdit()">
             <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-white/20 animate-in fade-in zoom-in duration-200"
@@ -1137,146 +1104,155 @@
                 
                 <div class="p-5 flex items-center justify-between border-b border-stone-100">
                     <h3 class="text-sm font-bold text-stone-900">Edit Photo Metadata</h3>
-                    <button type="button" @click="closeEdit()" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100 cursor-pointer">
+                    <button type="button" @click="closeEdit()" aria-label="Close edit metadata modal" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100 cursor-pointer">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>
 
-                <div class="p-6 space-y-4">
-                    <div class="flex items-center gap-3.5 p-3 bg-stone-50 rounded-2xl border border-stone-200/80" x-show="editingItem?.image_url">
-                        <img :src="editingItem?.image_url" id="admin_media_edit_preview_img" alt="Photo Preview" class="w-14 h-14 object-cover rounded-xl border border-stone-200 shrink-0">
-                        <div class="min-w-0 text-xs">
-                            <p class="font-bold text-stone-800 truncate" x-text="editingItem?.filename || 'Photo Asset'"></p>
-                            <p class="text-[11px] text-stone-400" x-text="(editingItem?.dimensions ? editingItem.dimensions + ' • ' : '') + (editingItem?.formatted_size || '')"></p>
-                        </div>
-                    </div>
-
+                <template x-if="editingItem">
                     <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label for="admin_media_edit_title" class="block text-xs font-bold uppercase tracking-wider text-stone-700">Display Title / Name</label>
-                            <x-admin.ai-button 
-                                for="admin_media_edit_title" 
-                                field-name="title" 
-                                field-label="Photo Title" 
-                                page-context="Media Library" 
-                                section-context="Photo Item" 
-                                image-selector="#admin_media_edit_preview_img" 
-                                :sibling-selectors="['caption' => '#admin_media_edit_caption']" 
-                            />
+                        <div class="p-6 space-y-4">
+                            <div class="flex items-center gap-3.5 p-3 bg-stone-50 rounded-2xl border border-stone-200/80" x-show="editingItem.image_url">
+                                <img :src="editingItem.image_url" id="admin_media_edit_preview_img" alt="Photo Preview" class="w-14 h-14 object-cover rounded-xl border border-stone-200 shrink-0">
+                                <div class="min-w-0 text-xs">
+                                    <p class="font-bold text-stone-800 truncate" x-text="editingItem.filename || 'Photo Asset'"></p>
+                                    <p class="text-[11px] text-stone-400" x-text="(editingItem.dimensions ? editingItem.dimensions + ' • ' : '') + (editingItem.formatted_size || '')"></p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="admin_media_edit_title" class="block text-xs font-bold uppercase tracking-wider text-stone-700">Display Title / Name</label>
+                                    <x-admin.ai-button 
+                                        for="admin_media_edit_title" 
+                                        field-name="title" 
+                                        field-label="Photo Title" 
+                                        page-context="Media Library" 
+                                        section-context="Photo Item" 
+                                        image-selector="#admin_media_edit_preview_img" 
+                                        :sibling-selectors="['caption' => '#admin_media_edit_caption']" 
+                                    />
+                                </div>
+                                <input type="text" 
+                                       id="admin_media_edit_title"
+                                       x-model="editingItem.title" 
+                                       class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon">
+                                <p class="text-[11px] text-stone-400 mt-1">Used for library search and administrative labels.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="admin_media_edit_album" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Assigned Collection</label>
+                                    <select id="admin_media_edit_album"
+                                            x-model="editingItem.gallery_album_id" 
+                                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon">
+                                        <option value="">Unassigned / Site Asset</option>
+                                        @if(isset($collections) && $collections->count())
+                                            @foreach($collections as $col)
+                                                <option value="{{ $col->id }}">{{ $col->title }}{{ !$col->is_public ? ' (Internal Only)' : '' }}</option>
+                                            @endforeach
+                                        @endif
+                                    </select>
+                                    <p class="text-[11px] text-stone-400 mt-1">Assign to a collection.</p>
+                                </div>
+
+                                <div>
+                                    <label for="admin_media_edit_taken_at" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Capture Date (Day, Month, Year)</label>
+                                    <input type="date" 
+                                           id="admin_media_edit_taken_at"
+                                           x-model="editingItem.taken_at_date" 
+                                           @change="if (editingItem.taken_at_date) { const parsedYear = parseInt(editingItem.taken_at_date.split('-')[0], 10); if (!Number.isNaN(parsedYear)) editingItem.year = parsedYear; }"
+                                           class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon">
+                                    <p class="text-[11px] text-stone-400 mt-1">Exact calendar date photo was taken.</p>
+                                </div>
+
+                                <div>
+                                    <label for="admin_media_edit_year" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Event / Archive Year</label>
+                                    <input type="number" 
+                                           id="admin_media_edit_year"
+                                           x-model="editingItem.year" 
+                                           min="2000"
+                                           max="2035"
+                                           placeholder="e.g. 2025"
+                                           class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon">
+                                    <p class="text-[11px] text-stone-400 mt-1">Kept in sync with capture date or set manually.</p>
+                                </div>
+                            </div>
+
+                            {{-- Public Gallery Visibility Toggle --}}
+                            <div class="p-3.5 bg-stone-50 rounded-2xl border border-stone-200/80 flex items-center justify-between">
+                                <div>
+                                    <label for="admin_media_edit_is_public" class="block text-xs font-bold text-stone-900 cursor-pointer">Display in Public Gallery</label>
+                                    <p class="text-[11px] text-stone-500">When enabled, this photo is displayed publicly on /gallery and album pages.</p>
+                                </div>
+                                <input type="checkbox" 
+                                        id="admin_media_edit_is_public" 
+                                        x-model="editingItem.is_public" 
+                                        class="w-4 h-4 rounded border-stone-300 text-maroon focus:ring-maroon cursor-pointer">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="admin_media_edit_caption" class="block text-xs font-bold uppercase tracking-wider text-stone-700">Caption</label>
+                                    <x-admin.ai-button 
+                                        for="admin_media_edit_caption" 
+                                        field-name="caption" 
+                                        field-label="Photo Caption" 
+                                        page-context="Media Library" 
+                                        section-context="Photo Asset" 
+                                        image-selector="#admin_media_edit_preview_img" 
+                                        :sibling-selectors="['title' => '#admin_media_edit_title']" 
+                                    />
+                                </div>
+                                <textarea id="admin_media_edit_caption"
+                                          x-model="editingItem.caption" 
+                                          rows="2" 
+                                          class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon"></textarea>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="admin_media_edit_alt_text" class="block text-xs font-bold uppercase tracking-wider text-stone-700">Alt Text (Accessibility)</label>
+                                    <x-admin.ai-button 
+                                        for="admin_media_edit_alt_text" 
+                                        field-name="alt_text" 
+                                        field-label="Photo Alt Text" 
+                                        page-context="Media Library" 
+                                        section-context="Accessibility & Screen Readers" 
+                                        image-selector="#admin_media_edit_preview_img" 
+                                        :sibling-selectors="['title' => '#admin_media_edit_title', 'caption' => '#admin_media_edit_caption']" 
+                                    />
+                                </div>
+                                <input type="text" 
+                                       id="admin_media_edit_alt_text"
+                                       x-model="editingItem.alt_text" 
+                                       class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon">
+                                <p class="text-[11px] text-stone-400 mt-1">Recommended for screen readers and SEO.</p>
+                            </div>
                         </div>
-                        <input type="text" 
-                               id="admin_media_edit_title"
-                               x-model="editingItem.title" 
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon">
-                        <p class="text-[11px] text-stone-400 mt-1">Used for library search and administrative labels.</p>
+
+                        <div class="p-4 bg-stone-50 flex items-center justify-end gap-2 border-t border-stone-100">
+                            <button type="button" @click="closeEdit()" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-200 transition-colors cursor-pointer">
+                                Cancel
+                            </button>
+                            <button type="button" @click="saveEdit()" class="px-4 py-2 rounded-xl text-xs font-bold bg-maroon text-white hover:bg-crimson transition-colors shadow-2xs cursor-pointer">
+                                Save Changes
+                            </button>
+                        </div>
                     </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Assigned Collection</label>
-                            <select x-model="editingItem.gallery_album_id" 
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon">
-                                <option value="">Unassigned / Site Asset</option>
-                                @if(isset($collections) && $collections->count())
-                                    @foreach($collections as $col)
-                                        <option value="{{ $col->id }}">{{ $col->title }}{{ !$col->is_public ? ' (Internal Only)' : '' }}</option>
-                                    @endforeach
-                                @endif
-                            </select>
-                            <p class="text-[11px] text-stone-400 mt-1">Assign to a collection.</p>
-                        </div>
-
-                        <div>
-                            <label for="admin_media_edit_taken_at" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Capture Date (Day, Month, Year)</label>
-                            <input type="date" 
-                                   id="admin_media_edit_taken_at"
-                                   x-model="editingItem.taken_at_date" 
-                                   @change="if (editingItem.taken_at_date) { editingItem.year = new Date(editingItem.taken_at_date).getFullYear(); }"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon">
-                            <p class="text-[11px] text-stone-400 mt-1">Exact calendar date photo was taken.</p>
-                        </div>
-
-                        <div>
-                            <label for="admin_media_edit_year" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Event / Archive Year</label>
-                            <input type="number" 
-                                   id="admin_media_edit_year"
-                                   x-model="editingItem.year" 
-                                   min="2000"
-                                   max="2035"
-                                   placeholder="e.g. 2025"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon">
-                            <p class="text-[11px] text-stone-400 mt-1">Kept in sync with capture date or set manually.</p>
-                        </div>
-                    </div>
-
-                    {{-- Public Gallery Visibility Toggle --}}
-                    <div class="p-3.5 bg-stone-50 rounded-2xl border border-stone-200/80 flex items-center justify-between">
-                        <div>
-                            <label for="admin_media_edit_is_public" class="block text-xs font-bold text-stone-900 cursor-pointer">Display in Public Gallery</label>
-                            <p class="text-[11px] text-stone-500">When enabled, this photo is displayed publicly on /gallery and album pages.</p>
-                        </div>
-                        <input type="checkbox" 
-                                id="admin_media_edit_is_public" 
-                                x-model="editingItem.is_public" 
-                                class="w-4 h-4 rounded border-stone-300 text-maroon focus:ring-maroon cursor-pointer">
-                    </div>
-
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label for="admin_media_edit_caption" class="block text-xs font-bold uppercase tracking-wider text-stone-700">Caption</label>
-                            <x-admin.ai-button 
-                                for="admin_media_edit_caption" 
-                                field-name="caption" 
-                                field-label="Photo Caption" 
-                                page-context="Media Library" 
-                                section-context="Photo Asset" 
-                                image-selector="#admin_media_edit_preview_img" 
-                                :sibling-selectors="['title' => '#admin_media_edit_title']" 
-                            />
-                        </div>
-                        <textarea id="admin_media_edit_caption"
-                                  x-model="editingItem.caption" 
-                                  rows="2" 
-                                  class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon"></textarea>
-                    </div>
-
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label for="admin_media_edit_alt_text" class="block text-xs font-bold uppercase tracking-wider text-stone-700">Alt Text (Accessibility)</label>
-                            <x-admin.ai-button 
-                                for="admin_media_edit_alt_text" 
-                                field-name="alt_text" 
-                                field-label="Photo Alt Text" 
-                                page-context="Media Library" 
-                                section-context="Accessibility & Screen Readers" 
-                                image-selector="#admin_media_edit_preview_img" 
-                                :sibling-selectors="['title' => '#admin_media_edit_title', 'caption' => '#admin_media_edit_caption']" 
-                            />
-                        </div>
-                        <input type="text" 
-                               id="admin_media_edit_alt_text"
-                               x-model="editingItem.alt_text" 
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon">
-                        <p class="text-[11px] text-stone-400 mt-1">Recommended for screen readers and SEO.</p>
-                    </div>
-                </div>
-
-                <div class="p-4 bg-stone-50 flex items-center justify-end gap-2 border-t border-stone-100">
-                    <button type="button" @click="closeEdit()" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-200 transition-colors cursor-pointer">
-                        Cancel
-                    </button>
-                    <button type="button" @click="saveEdit()" class="px-4 py-2 rounded-xl text-xs font-bold bg-maroon text-white hover:bg-crimson transition-colors shadow-2xs cursor-pointer">
-                        Save Changes
-                    </button>
-                </div>
+                </template>
             </div>
         </div>
 
         {{-- New Collection Modal --}}
         <div x-show="showNewCollectionModal" 
              x-cloak 
+             role="dialog"
+             aria-modal="true"
+             aria-label="New Collection"
+             @keydown.escape.window="if (showNewCollectionModal) showNewCollectionModal = false"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/80 backdrop-blur-sm"
              @click.self="showNewCollectionModal = false">
             <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-white/20 animate-in fade-in zoom-in duration-200"
@@ -1295,7 +1271,7 @@
                             <p class="text-[11px] text-stone-500">Add a program category or gallery collection.</p>
                         </div>
                     </div>
-                    <button type="button" @click="showNewCollectionModal = false" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100 cursor-pointer">
+                    <button type="button" @click="showNewCollectionModal = false" aria-label="Close new collection modal" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100 cursor-pointer">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -1394,12 +1370,16 @@
         {{-- Bulk Assign Collection Modal --}}
         <div x-show="showBulkAssignModal" 
              x-cloak 
+             role="dialog"
+             aria-modal="true"
+             aria-label="Assign Collection in Bulk"
+             @keydown.escape.window="if (showBulkAssignModal) showBulkAssignModal = false"
              class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
              @click.self="showBulkAssignModal = false">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200" @click.away="showBulkAssignModal = false">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-base font-bold text-stone-900">Assign Collection in Bulk</h3>
-                    <button type="button" @click="showBulkAssignModal = false" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer">
+                    <button type="button" @click="showBulkAssignModal = false" aria-label="Close bulk assign modal" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -1432,12 +1412,16 @@
         {{-- Bulk Date / Year Correction Modal --}}
         <div x-show="showBulkDateModal" 
              x-cloak 
+             role="dialog"
+             aria-modal="true"
+             aria-label="Bulk Date and Year Correction"
+             @keydown.escape.window="if (showBulkDateModal) showBulkDateModal = false"
              class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
              @click.self="showBulkDateModal = false">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200" @click.away="showBulkDateModal = false">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-base font-bold text-stone-900">Bulk Date & Year Correction</h3>
-                    <button type="button" @click="showBulkDateModal = false" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer">
+                    <button type="button" @click="showBulkDateModal = false" aria-label="Close bulk date modal" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -1450,7 +1434,7 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Capture Date (Day, Month, Year)</label>
                         <input type="date" 
                                x-model="bulkDate" 
-                               @change="if (bulkDate) { bulkYear = new Date(bulkDate).getFullYear(); }"
+                               @change="if (bulkDate) { const parsedYear = parseInt(bulkDate.split('-')[0], 10); if (!Number.isNaN(parsedYear)) bulkYear = parsedYear; }"
                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-maroon/20 focus:border-maroon">
                         <p class="text-[11px] text-stone-400 mt-1">Calendar date photo was captured (sets taken_at).</p>
                     </div>

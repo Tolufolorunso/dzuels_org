@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\TestGeminiRequest;
 use App\Http\Requests\Admin\UpdateSettingsRequest;
 use App\Models\Setting;
 use App\Services\GeminiService;
@@ -10,7 +11,6 @@ use App\Services\ImageOptimizerService;
 use App\Services\ImpactStatsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SettingController extends Controller
@@ -21,10 +21,11 @@ class SettingController extends Controller
     public function index(ImpactStatsService $statsService, ImageOptimizerService $optimizer): View
     {
         $settings = Setting::allCached();
+        $hasSavedGeminiKey = Setting::getSecret('gemini_api_key') !== null;
         $activeStats = $statsService->getStats();
         $optimizerStatus = $optimizer->getEnvironmentStatus();
 
-        return view('admin.settings', compact('settings', 'activeStats', 'optimizerStatus'));
+        return view('admin.settings', compact('settings', 'hasSavedGeminiKey', 'activeStats', 'optimizerStatus'));
     }
 
     /**
@@ -67,14 +68,36 @@ class SettingController extends Controller
             'social_twitter' => ['string', 'social'],
             'social_instagram' => ['string', 'social'],
 
-            'gemini_api_key' => ['string', 'ai'],
             'gemini_model' => ['string', 'ai'],
         ];
 
+        $entries = [];
         foreach ($typeMap as $key => [$type, $group]) {
-            $value = $validated[$key] ?? null;
-            Setting::set($key, $value, $type, $group);
+            $entries[] = [
+                'key' => $key,
+                'value' => $validated[$key] ?? null,
+                'type' => $type,
+                'group' => $group,
+            ];
         }
+
+        if ($request->boolean('clear_gemini_api_key')) {
+            $entries[] = [
+                'key' => 'gemini_api_key',
+                'value' => null,
+                'type' => 'string',
+                'group' => 'ai',
+            ];
+        } elseif (! empty(trim((string) ($validated['gemini_api_key'] ?? '')))) {
+            $entries[] = [
+                'key' => 'gemini_api_key',
+                'value' => trim((string) $validated['gemini_api_key']),
+                'type' => 'string',
+                'group' => 'ai',
+            ];
+        }
+
+        Setting::setMany($entries);
 
         return redirect()->route('admin.settings')
             ->with('success', 'Site settings updated successfully.');
@@ -83,10 +106,11 @@ class SettingController extends Controller
     /**
      * Test the configured or submitted Google Gemini API connection.
      */
-    public function testGemini(Request $request, GeminiService $geminiService): JsonResponse
+    public function testGemini(TestGeminiRequest $request, GeminiService $geminiService): JsonResponse
     {
-        $apiKey = $request->input('api_key');
-        $model = $request->input('model');
+        $validated = $request->validated();
+        $apiKey = $validated['api_key'] ?? null;
+        $model = $validated['model'] ?? null;
 
         $result = $geminiService->testConnection($apiKey, $model);
 

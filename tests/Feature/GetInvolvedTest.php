@@ -201,4 +201,38 @@ class GetInvolvedTest extends TestCase
         $response = $this->post('/get-involved/volunteer', $validPayload);
         $response->assertStatus(429);
     }
+
+    public function test_get_involved_flashed_tab_escapes_xss_quotes_in_x_data(): void
+    {
+        $response = $this->withSession(['_old_input' => ['_tab' => "partner' || alert(1) || '"]])
+            ->get('/get-involved');
+
+        $response->assertOk();
+        $response->assertDontSee("|| 'partner' || alert(1)", false);
+        $response->assertDontSee("' || alert(1)", false);
+    }
+
+    public function test_partner_enquiry_rate_limiter_restricts_excessive_submissions(): void
+    {
+        Mail::fake();
+
+        $payload = [
+            'organization_name' => 'Rate Limit Partner Ltd',
+            'contact_name' => 'Test Rep',
+            'email' => 'partner-throttle@example.com',
+            'phone' => '+234 800 000 0000',
+            'partnership_type' => 'corporate_sponsor',
+            'message' => 'Sponsoring student digital workshops in Ekiti.',
+        ];
+
+        for ($i = 0; $i < 6; $i++) {
+            $response = $this->withServerVariables(['REMOTE_ADDR' => '10.99.99.52'])
+                ->post('/get-involved/partner', $payload);
+            $response->assertRedirect('/get-involved?tab=partner');
+        }
+
+        $throttled = $this->withServerVariables(['REMOTE_ADDR' => '10.99.99.52'])
+            ->post('/get-involved/partner', $payload);
+        $throttled->assertStatus(429);
+    }
 }

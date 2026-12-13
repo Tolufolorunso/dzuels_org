@@ -71,7 +71,7 @@ class Event extends Model
      */
     public function sponsors(): HasMany
     {
-        return $this->hasMany(EventSponsor::class)->ordered();
+        return $this->hasMany(EventSponsor::class)->active()->ordered();
     }
 
     /**
@@ -110,8 +110,8 @@ class Event extends Model
             }
         }
 
-        if ($photos->isEmpty() && $this->gallery_album_id && $this->galleryAlbum) {
-            foreach ($this->galleryAlbum->photos as $photo) {
+        if ($photos->isEmpty() && $this->gallery_album_id && $this->galleryAlbum && $this->galleryAlbum->is_active && $this->galleryAlbum->is_public) {
+            foreach ($this->galleryAlbum->photos->where('is_public', true) as $photo) {
                 $photos->push((object) [
                     'image_path' => $photo->image_path,
                     'caption' => $photo->caption,

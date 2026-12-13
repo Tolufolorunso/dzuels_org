@@ -40,15 +40,23 @@ class IngestGalleryPhotosCommand extends Command
         @ini_set('memory_limit', '1024M');
         @set_time_limit(0);
 
-        $folderOption = trim($this->option('folder') ?: 'gallery');
+        $folderOption = str_replace('\\', '/', trim((string) ($this->option('folder') ?: 'gallery')));
         $limit = (int) $this->option('limit');
         $skipTechday = (bool) $this->option('skip-techday');
         $deleteSource = (bool) $this->option('delete-source');
 
-        $basePath = base_path($folderOption);
+        if (str_contains($folderOption, '..') || str_starts_with($folderOption, '/') || preg_match('/^[A-Za-z]:/', $folderOption)) {
+            $this->error('Invalid folder path: must be a relative path inside the project root.');
 
-        if (! File::isDirectory($basePath)) {
-            $this->error("Directory does not exist: {$basePath}");
+            return self::FAILURE;
+        }
+
+        $basePath = base_path(ltrim($folderOption, '/'));
+        $realBase = realpath(base_path());
+        $realFolder = File::isDirectory($basePath) ? realpath($basePath) : false;
+
+        if (! $realFolder || ($realBase && ! str_starts_with($realFolder.DIRECTORY_SEPARATOR, $realBase.DIRECTORY_SEPARATOR))) {
+            $this->error("Directory does not exist or is outside the project root: {$basePath}");
 
             return self::FAILURE;
         }

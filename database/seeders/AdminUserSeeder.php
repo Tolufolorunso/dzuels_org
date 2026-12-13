@@ -13,11 +13,22 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@dzuelsfoundation.org'],
+        $email = (string) config('services.admin.default_email', 'admin@dzuelsfoundation.org');
+        $password = config('services.admin.default_password');
+
+        if (empty($password)) {
+            if (app()->isProduction()) {
+                throw new \RuntimeException('ADMIN_DEFAULT_PASSWORD must be configured before running AdminUserSeeder in production.');
+            }
+
+            $password = 'password';
+        }
+
+        User::firstOrCreate(
+            ['email' => $email],
             [
                 'name' => 'Dzuels Administrator',
-                'password' => Hash::make('password'),
+                'password' => Hash::make((string) $password),
                 'role' => 'super_admin',
                 'is_active' => true,
             ]

@@ -14,8 +14,8 @@
 <div x-data="{
     modalOpen: false,
     activeTab: 'browse',
-    selectedPath: '{{ $initialPath }}',
-    selectedUrl: '{{ $initialUrl }}',
+    selectedPath: {{ Js::from($initialPath) }},
+    selectedUrl: {{ Js::from($initialUrl) }},
     items: [],
     collections: [],
     years: [2026, 2025, 2024],
@@ -240,7 +240,10 @@
     {{-- Media Picker Modal --}}
     <div x-show="modalOpen" 
          x-cloak 
-         @keydown.escape.window="modalOpen = false" 
+         role="dialog"
+         aria-modal="true"
+         aria-label="Select or Upload Media"
+         @keydown.escape.window="if (modalOpen) modalOpen = false" 
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
         
         <div @click.away="modalOpen = false" 
@@ -252,7 +255,7 @@
                     <h3 class="text-base font-bold text-stone-900">Select or Upload Media</h3>
                     <p class="text-xs text-stone-500">Pick from foundation media catalog (search by name, date uploaded) or upload an optimized image.</p>
                 </div>
-                <button type="button" @click="modalOpen = false" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer">
+                <button type="button" @click="modalOpen = false" aria-label="Close media picker modal" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -379,8 +382,12 @@
                 <div x-show="!loading" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                     <template x-for="item in items" :key="item.id">
                         <div @click="selectItem(item)" 
+                             @keydown.enter.prevent="selectItem(item)"
+                             @keydown.space.prevent="selectItem(item)"
+                             role="button"
+                             tabindex="0"
                              class="group relative aspect-square bg-stone-100 rounded-xl overflow-hidden border border-stone-200 hover:border-maroon hover:ring-2 hover:ring-maroon/30 transition-all cursor-pointer">
-                            <img :src="item.image_url" :alt="item.alt_text || item.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                            <img :src="item.image_url" :alt="item.alt_text || item.title" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
                             
                             {{-- Info overlay --}}
                             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-2 flex flex-col justify-end text-white text-[10px]">

@@ -34,14 +34,6 @@ class ContactMessage extends Model
     }
 
     /**
-     * Scope for recent messages.
-     */
-    public function scopeRecent(Builder $query): Builder
-    {
-        return $query->latest();
-    }
-
-    /**
      * Get the sender's full name.
      */
     public function getFullNameAttribute(): string

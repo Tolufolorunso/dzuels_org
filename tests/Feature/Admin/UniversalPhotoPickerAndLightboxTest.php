@@ -9,10 +9,12 @@ use App\Models\Programme;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Tests\Concerns\CleansUpUploadedFiles;
 use Tests\TestCase;
 
 class UniversalPhotoPickerAndLightboxTest extends TestCase
 {
+    use CleansUpUploadedFiles;
     use RefreshDatabase;
 
     protected User $admin;
@@ -20,11 +22,18 @@ class UniversalPhotoPickerAndLightboxTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->snapshotUploadsDirectory();
 
         $this->admin = User::factory()->create([
             'role' => 'super_admin',
             'is_active' => true,
         ]);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->cleanupNewUploadFiles();
+        parent::tearDown();
     }
 
     protected function createMediaItem(array $attributes = []): MediaItem
@@ -284,6 +293,30 @@ class UniversalPhotoPickerAndLightboxTest extends TestCase
         $this->assertDatabaseHas('media_items', [
             'source_type' => 'event',
             'alt_text' => 'Robotics Bootcamp',
+        ]);
+    }
+
+    public function test_programme_can_direct_upload_new_gallery_photos(): void
+    {
+        $file = UploadedFile::fake()->image('direct_upload_programme.jpg', 800, 600);
+
+        $response = $this->actingAs($this->admin)->post(route('admin.programmes.store'), [
+            'title' => 'AI Spark Fellowship',
+            'summary' => 'Applied computing labs for high school youth.',
+            'body' => 'Full curriculum overview for fellowship cohorts.',
+            'is_active' => '1',
+            'new_gallery_photos' => [$file],
+        ]);
+
+        $response->assertRedirect(route('admin.programmes.index'));
+
+        $programme = Programme::where('slug', 'ai-spark-fellowship')->first();
+        $this->assertNotNull($programme);
+        $this->assertNotEmpty($programme->gallery_photos);
+
+        $this->assertDatabaseHas('media_items', [
+            'source_type' => 'programme',
+            'alt_text' => 'AI Spark Fellowship',
         ]);
     }
 }

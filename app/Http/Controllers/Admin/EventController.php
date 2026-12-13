@@ -8,12 +8,12 @@ use App\Http\Requests\Admin\UpdateEventRequest;
 use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\GalleryAlbum;
-use App\Models\MediaItem;
 use App\Services\ImageOptimizerService;
-use App\Services\MediaMetadataExtractor;
+use App\Services\MediaCatalogService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class EventController extends Controller
@@ -41,7 +41,7 @@ class EventController extends Controller
      */
     public function create(): View
     {
-        $albums = GalleryAlbum::active()->orderBy('title', 'asc')->get();
+        $albums = GalleryAlbum::active()->withCount('photos')->orderBy('title', 'asc')->get();
 
         return view('admin.events.create', compact('albums'));
     }
@@ -65,28 +65,40 @@ class EventController extends Controller
         }
         $validated['slug'] = $slug;
 
-        if ($request->hasFile('banner_image')) {
-            $validated['banner_image'] = $this->optimizer->optimize(
-                $request->file('banner_image'),
-                'uploads/events',
-                1920,
-                1080,
-                82
-            );
-        } elseif ($request->filled('banner_image')) {
-            $validated['banner_image'] = $request->input('banner_image');
-        } elseif ($request->filled('banner_image_path')) {
-            $validated['banner_image'] = $request->input('banner_image_path');
-        }
+        $catalog = app(MediaCatalogService::class);
 
-        $validated['gallery_photos'] = $this->processGalleryPhotos($request, $validated['title']);
-        $validated['gallery_album_id'] = $request->filled('gallery_album_id') ? (int) $request->input('gallery_album_id') : null;
-        $validated['schedule'] = $this->normalizeSchedule($request);
-        $validated['is_registration_open'] = $request->boolean('is_registration_open', true);
-        $validated['is_active'] = $request->boolean('is_active', true);
-        $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
+        DB::transaction(function () use ($request, &$validated, $catalog): void {
+            if ($request->hasFile('banner_image')) {
+                $registered = $catalog->optimizeAndRegister(
+                    $request->file('banner_image'),
+                    'uploads/events',
+                    [
+                        'source_type' => 'event',
+                        'title' => $validated['title'],
+                        'is_public' => false,
+                    ],
+                    1920,
+                    1080,
+                    82
+                );
+                $validated['banner_image'] = $registered['path'];
+            } elseif ($request->filled('banner_image')) {
+                $validated['banner_image'] = $request->input('banner_image');
+            } elseif ($request->filled('banner_image_path')) {
+                $validated['banner_image'] = $request->input('banner_image_path');
+            }
 
-        Event::create($validated);
+            $validated['gallery_photos'] = $catalog->normalizeGalleryPhotosInput($request, $validated['title'], 'uploads/events', 'event');
+            $validated['gallery_album_id'] = $request->filled('gallery_album_id') ? (int) $request->input('gallery_album_id') : null;
+            $validated['schedule'] = $this->normalizeSchedule($request);
+            $validated['is_registration_open'] = $request->boolean('is_registration_open');
+            $validated['is_active'] = $request->boolean('is_active');
+            $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
+
+            Event::create($validated);
+        });
+
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.events.index')
             ->with('success', 'Event created successfully.');
@@ -97,7 +109,7 @@ class EventController extends Controller
      */
     public function edit(Event $event): View
     {
-        $albums = GalleryAlbum::active()->orderBy('title', 'asc')->get();
+        $albums = GalleryAlbum::active()->withCount('photos')->orderBy('title', 'asc')->get();
 
         return view('admin.events.edit', compact('event', 'albums'));
     }
@@ -110,108 +122,67 @@ class EventController extends Controller
         $validated = $request->validated();
 
         if (empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['title']);
+            $baseSlug = Str::slug($validated['title']);
+            $slug = $baseSlug;
+            $counter = 1;
+            while (Event::where('slug', $slug)->where('id', '!=', $event->id)->exists()) {
+                $slug = $baseSlug.'-'.$counter++;
+            }
+            $validated['slug'] = $slug;
         }
 
-        if ($request->hasFile('banner_image')) {
-            $validated['banner_image'] = $this->optimizer->optimize(
-                $request->file('banner_image'),
-                'uploads/events',
-                1920,
-                1080,
-                82
-            );
-        } elseif ($request->has('banner_image')) {
-            $validated['banner_image'] = $request->input('banner_image') ?: null;
-        } elseif ($request->has('banner_image_path')) {
-            $validated['banner_image'] = $request->input('banner_image_path') ?: null;
+        $catalog = app(MediaCatalogService::class);
+        $oldBannerToDelete = null;
+
+        DB::transaction(function () use ($request, $event, &$validated, $catalog, &$oldBannerToDelete): void {
+            if ($request->hasFile('banner_image')) {
+                $registered = $catalog->optimizeAndRegister(
+                    $request->file('banner_image'),
+                    'uploads/events',
+                    [
+                        'source_type' => 'event',
+                        'title' => $validated['title'],
+                        'is_public' => false,
+                    ],
+                    1920,
+                    1080,
+                    82
+                );
+                if ($event->banner_image && str_starts_with($event->banner_image, 'uploads/events/')) {
+                    $oldBannerToDelete = $event->banner_image;
+                }
+                $validated['banner_image'] = $registered['path'];
+            } elseif ($request->has('banner_image')) {
+                $newBanner = $request->input('banner_image') ?: null;
+                if ($event->banner_image && $event->banner_image !== $newBanner && str_starts_with($event->banner_image, 'uploads/events/')) {
+                    $oldBannerToDelete = $event->banner_image;
+                }
+                $validated['banner_image'] = $newBanner;
+            } elseif ($request->has('banner_image_path')) {
+                $newBanner = $request->input('banner_image_path') ?: null;
+                if ($event->banner_image && $event->banner_image !== $newBanner && str_starts_with($event->banner_image, 'uploads/events/')) {
+                    $oldBannerToDelete = $event->banner_image;
+                }
+                $validated['banner_image'] = $newBanner;
+            }
+
+            $validated['gallery_photos'] = $catalog->normalizeGalleryPhotosInput($request, $validated['title'], 'uploads/events', 'event', $event->gallery_photos);
+            $validated['gallery_album_id'] = $request->filled('gallery_album_id') ? (int) $request->input('gallery_album_id') : null;
+            $validated['schedule'] = $this->normalizeSchedule($request);
+            $validated['is_registration_open'] = $request->boolean('is_registration_open');
+            $validated['is_active'] = $request->boolean('is_active');
+            $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
+
+            $event->update($validated);
+        });
+
+        if ($oldBannerToDelete) {
+            $catalog->deleteFileIfUnreferenced($oldBannerToDelete, 'uploads/events/');
         }
-
-        $validated['gallery_photos'] = $this->processGalleryPhotos($request, $validated['title'], $event->gallery_photos);
-        $validated['gallery_album_id'] = $request->filled('gallery_album_id') ? (int) $request->input('gallery_album_id') : null;
-        $validated['schedule'] = $this->normalizeSchedule($request);
-        $validated['is_registration_open'] = $request->boolean('is_registration_open');
-        $validated['is_active'] = $request->boolean('is_active', true);
-        $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
-
-        $event->update($validated);
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.events.index')
             ->with('success', 'Event updated successfully.');
-    }
-
-    /**
-     * Process existing and newly uploaded gallery photos.
-     *
-     * @param  array<mixed>|null  $currentPhotos
-     * @return array<int, array{path: string, caption: ?string, alt_text: ?string, media_item_id: ?int}>
-     */
-    protected function processGalleryPhotos(Request $request, string $title, ?array $currentPhotos = null): array
-    {
-        $photos = [];
-
-        if ($request->has('gallery_photos')) {
-            $input = $request->input('gallery_photos');
-            if (is_string($input)) {
-                $decoded = json_decode($input, true);
-                $photos = is_array($decoded) ? $decoded : [];
-            } elseif (is_array($input)) {
-                $photos = $input;
-            }
-        } elseif ($currentPhotos !== null) {
-            $photos = $currentPhotos;
-        }
-
-        if ($request->hasFile('new_gallery_photos')) {
-            $extractor = app(MediaMetadataExtractor::class);
-            foreach ($request->file('new_gallery_photos') as $file) {
-                if (! $file || ! $file->isValid()) {
-                    continue;
-                }
-
-                $rawPath = $file->getRealPath();
-                $originalMeta = $rawPath ? $extractor->extract($rawPath) : [];
-
-                $optimizedPath = $this->optimizer->optimize(
-                    $file,
-                    'uploads/events',
-                    1920,
-                    1920,
-                    82
-                );
-
-                $fullPath = public_path($optimizedPath);
-                $fileSize = file_exists($fullPath) ? filesize($fullPath) : 0;
-                $dimensions = @getimagesize($fullPath);
-                $origName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-                $humanTitle = Str::title(str_replace(['-', '_'], ' ', $origName));
-
-                $mediaItem = MediaItem::create([
-                    'filename' => basename($optimizedPath),
-                    'file_path' => $optimizedPath,
-                    'file_size' => $fileSize ?: ($originalMeta['file_size'] ?? 0),
-                    'mime_type' => 'image/webp',
-                    'width' => $dimensions[0] ?? ($originalMeta['width'] ?? null),
-                    'height' => $dimensions[1] ?? ($originalMeta['height'] ?? null),
-                    'taken_at' => $originalMeta['taken_at'] ?? null,
-                    'color_space' => $originalMeta['color_space'] ?? 'sRGB',
-                    'title' => $humanTitle,
-                    'alt_text' => $title,
-                    'source_type' => 'event',
-                    'year' => $originalMeta['taken_at']?->year ?? date('Y'),
-                    'is_public' => true,
-                ]);
-
-                $photos[] = [
-                    'path' => $optimizedPath,
-                    'caption' => '',
-                    'alt_text' => $title,
-                    'media_item_id' => $mediaItem->id,
-                ];
-            }
-        }
-
-        return array_values($photos);
     }
 
     /**
@@ -219,7 +190,17 @@ class EventController extends Controller
      */
     public function destroy(Event $event): RedirectResponse
     {
-        $event->delete();
+        $catalog = app(MediaCatalogService::class);
+        $banner = $event->banner_image;
+
+        DB::transaction(function () use ($event): void {
+            $event->delete();
+        });
+
+        if ($banner && str_starts_with($banner, 'uploads/events/')) {
+            $catalog->deleteFileIfUnreferenced($banner, 'uploads/events/');
+        }
+        $catalog->forgetActivePathsCache();
 
         return redirect()->route('admin.events.index')
             ->with('success', 'Event deleted successfully.');
@@ -260,7 +241,7 @@ class EventController extends Controller
      */
     public function registrations(Event $event): View
     {
-        $registrations = $event->registrations()->latest()->get();
+        $registrations = $event->registrations()->latest()->paginate(50);
 
         return view('admin.events.registrations', compact('event', 'registrations'));
     }
@@ -270,6 +251,8 @@ class EventController extends Controller
      */
     public function destroyRegistration(Event $event, EventRegistration $registration): RedirectResponse
     {
+        abort_if($registration->event_id !== $event->id, 404);
+
         $registration->delete();
 
         return redirect()->route('admin.events.registrations', $event)

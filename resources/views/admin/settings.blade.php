@@ -4,7 +4,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-stone-200">
             <div>
                 <h1 class="text-2xl font-bold text-stone-900 tracking-tight">Site Settings & Configuration</h1>
-                <p class="text-sm text-stone-500 mt-1">Manage verified impact metrics, hotlines, Flutterwave giving link, and banking details.</p>
+                <p class="text-sm text-stone-500 mt-1">Manage verified impact metrics, hotlines, online giving links, and banking details.</p>
             </div>
             
             @if(($settings['stat_feed_mode'] ?? 'manual') === 'api' && !empty($settings['stat_api_endpoint']))
@@ -392,14 +392,14 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label for="flutterwave_url" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
-                            Flutterwave Hosted Giving URL (Card & Local Payments)
+                            Legacy Flutterwave Giving URL (Optional / Retired)
                         </label>
                         <input 
                             id="flutterwave_url" 
                             type="url" 
                             name="flutterwave_url" 
-                            value="{{ old('flutterwave_url', $settings['flutterwave_url'] ?? 'https://flutterwave.com/pay/j0byxgjs0nma') }}" 
-                            required 
+                            value="{{ old('flutterwave_url', $settings['flutterwave_url'] ?? '') }}" 
+                            placeholder="https://flutterwave.com/pay/..."
                             class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-maroon focus:border-transparent transition-all"
                         >
                     </div>
@@ -468,7 +468,8 @@
                             id="registration_number" 
                             type="text" 
                             name="registration_number" 
-                            value="{{ old('registration_number', $settings['registration_number'] ?? 'CAC/IT/NO 123456') }}" 
+                            value="{{ old('registration_number', $settings['registration_number'] ?? '') }}" 
+                            placeholder="e.g. CAC/IT/..." 
                             class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-maroon focus:border-transparent transition-all"
                         >
                     </div>
@@ -631,16 +632,24 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="md:col-span-2 space-y-2" x-data="{ showKey: false }">
-                        <label for="gemini_api_key" class="block text-xs font-bold text-stone-700 uppercase tracking-wider">
-                            Google Gemini API Key
-                        </label>
+                        <div class="flex items-center justify-between">
+                            <label for="gemini_api_key" class="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                                Google Gemini API Key
+                            </label>
+                            @if ($hasSavedGeminiKey ?? false)
+                                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                    Configured (write-only)
+                                </span>
+                            @endif
+                        </div>
                         <div class="relative">
                             <input 
                                 id="gemini_api_key" 
                                 :type="showKey ? 'text' : 'password'" 
                                 name="gemini_api_key" 
-                                value="{{ old('gemini_api_key', $settings['gemini_api_key'] ?? '') }}" 
-                                placeholder="AIzaSy..."
+                                value="" 
+                                autocomplete="new-password"
+                                placeholder="{{ ($hasSavedGeminiKey ?? false) ? 'Stored securely - enter a new key only to replace it' : 'AIzaSy...' }}"
                                 class="w-full pl-4 pr-11 py-2.5 rounded-xl border border-stone-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-maroon focus:border-transparent transition-all"
                             >
                             <button 
@@ -659,8 +668,14 @@
                             </button>
                         </div>
                         <p class="text-[11px] text-stone-500">
-                            Obtain a free API key from <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-maroon underline font-medium">Google AI Studio</a>. If left empty, falls back to <code class="font-mono text-stone-600 bg-stone-100 px-1 py-0.5 rounded">GEMINI_API_KEY</code> in your environment.
+                            Obtain a free API key from <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-maroon underline font-medium">Google AI Studio</a>. Leave blank to keep the stored key or fall back to <code class="font-mono text-stone-600 bg-stone-100 px-1 py-0.5 rounded">GEMINI_API_KEY</code> in your environment.
                         </p>
+                        @if ($hasSavedGeminiKey ?? false)
+                            <label class="inline-flex items-center gap-2 text-xs text-stone-600 cursor-pointer">
+                                <input type="checkbox" name="clear_gemini_api_key" value="1" class="rounded border-stone-300 text-maroon focus:ring-maroon">
+                                <span>Clear saved API key</span>
+                            </label>
+                        @endif
                     </div>
 
                     <div class="space-y-2">

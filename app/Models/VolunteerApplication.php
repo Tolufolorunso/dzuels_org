@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -24,22 +23,6 @@ class VolunteerApplication extends Model
         'skills',
         'status',
     ];
-
-    /**
-     * Scope for pending applications.
-     */
-    public function scopePending(Builder $query): Builder
-    {
-        return $query->where('status', 'pending');
-    }
-
-    /**
-     * Scope for recent applications.
-     */
-    public function scopeRecent(Builder $query): Builder
-    {
-        return $query->latest();
-    }
 
     /**
      * Human-readable label for age band.

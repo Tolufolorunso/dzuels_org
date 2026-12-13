@@ -65,7 +65,7 @@ class NewsletterSubscriber extends Model
     public function getUnsubscribeUrlAttribute(): string
     {
         if (! $this->unsubscribe_token) {
-            return url('/newsletter/unsubscribe');
+            return '';
         }
 
         return url('/newsletter/unsubscribe/'.$this->unsubscribe_token);

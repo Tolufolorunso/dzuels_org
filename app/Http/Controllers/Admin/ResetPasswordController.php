@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ResetPasswordRequest;
+use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,13 +29,15 @@ class ResetPasswordController extends Controller
     /**
      * Reset the given user's password.
      */
-    public function reset(Request $request): RedirectResponse
+    public function reset(ResetPasswordRequest $request): RedirectResponse
     {
-        $request->validate([
-            'token' => ['required'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        $validated = $request->validated();
+        $genericError = __('We could not verify that password reset request. Please check your email and reset link.');
+
+        $targetUser = User::where('email', $validated['email'])->first();
+        if (! $targetUser || ! $targetUser->canAccessAdmin()) {
+            return back()->withErrors(['email' => $genericError])->onlyInput('email');
+        }
 
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
@@ -51,6 +55,6 @@ class ResetPasswordController extends Controller
             return redirect()->route('admin.login')->with('status', __($status));
         }
 
-        return back()->withErrors(['email' => __($status)])->onlyInput('email');
+        return back()->withErrors(['email' => $genericError])->onlyInput('email');
     }
 }

@@ -39,7 +39,7 @@
 
 <div x-data="{
     photos: {{ json_encode($normalizedPhotos) }},
-    albumId: '{{ old('gallery_album_id', $albumId) }}',
+    albumId: {{ Js::from((string) (old('gallery_album_id', $albumId) ?? '')) }},
     newUploadsCount: 0,
 
     // Hub Picker Modal State
@@ -240,6 +240,8 @@
                     <div class="relative aspect-4/3 bg-stone-200 overflow-hidden">
                         <img :src="resolveImageUrl(photo.path)" 
                              :alt="photo.caption || 'Attached photo'" 
+                             loading="lazy" 
+                             decoding="async"
                              class="w-full h-full object-cover">
                         
                         {{-- Reorder & Delete Floating Buttons --}}
@@ -315,6 +317,10 @@
     {{-- Media Hub Picker Modal --}}
     <div x-show="modalOpen" 
          x-cloak 
+         role="dialog"
+         aria-modal="true"
+         aria-label="Select Photos from Central Media Hub"
+         @keydown.escape.window="if (modalOpen) modalOpen = false"
          class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div @click.away="modalOpen = false" 
              class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 border border-stone-200 max-h-[90vh] flex flex-col">
@@ -325,7 +331,7 @@
                     <h3 class="text-base font-bold text-stone-900">Select Photos from Central Media Hub</h3>
                     <p class="text-xs text-stone-500">Pick photography to attach to this gallery.</p>
                 </div>
-                <button type="button" @click="modalOpen = false" class="text-stone-400 hover:text-stone-700 cursor-pointer p-1">
+                <button type="button" @click="modalOpen = false" aria-label="Close media hub modal" class="text-stone-400 hover:text-stone-700 cursor-pointer p-1">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -378,9 +384,14 @@
                 <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 p-1">
                     <template x-for="item in hubItems" :key="item.id">
                         <div @click="toggleHubItem(item)" 
+                             @keydown.enter.prevent="toggleHubItem(item)"
+                             @keydown.space.prevent="toggleHubItem(item)"
+                             role="button"
+                             tabindex="0"
+                             :aria-pressed="selectedHubIds.includes(item.id) ? 'true' : 'false'"
                              :class="selectedHubIds.includes(item.id) ? 'ring-3 ring-maroon border-maroon scale-[0.98]' : 'hover:border-stone-400'"
                              class="relative aspect-square rounded-xl border-2 border-stone-200 overflow-hidden bg-stone-100 cursor-pointer group transition-all">
-                            <img :src="item.image_url" :alt="item.title" class="w-full h-full object-cover">
+                            <img :src="item.image_url" :alt="item.title" loading="lazy" decoding="async" class="w-full h-full object-cover">
                             
                             {{-- Checkmark Badge --}}
                             <div class="absolute top-1 left-1 z-10">

@@ -25,12 +25,12 @@
                                 Article Title <span class="text-rose-500">*</span>
                             </label>
                             <x-admin.ai-button 
-                                target="#title" 
+                                for="title" 
                                 field-name="title" 
                                 field-label="News Article Title" 
                                 page-context="news" 
                                 section-context="admin_news_create" 
-                                :sibling-targets="['#excerpt' => 'Summary', '#body' => 'Article Body']" 
+                                :sibling-selectors="['excerpt' => '#excerpt', 'body' => '#body']" 
                             />
                         </div>
                         <input type="text" 
@@ -120,12 +120,12 @@
                             Summary / Excerpt <span class="text-stone-400 font-normal">(Brief summary for cards and search results)</span>
                         </label>
                         <x-admin.ai-button 
-                            target="#excerpt" 
+                            for="excerpt" 
                             field-name="excerpt" 
                             field-label="Article Summary / Excerpt" 
                             page-context="news" 
                             section-context="admin_news_create" 
-                            :sibling-targets="['#title' => 'Article Title', '#body' => 'Article Body']" 
+                            :sibling-selectors="['title' => '#title', 'body' => '#body']" 
                         />
                     </div>
                     <textarea name="excerpt" 
@@ -145,12 +145,12 @@
                             Article Body <span class="text-rose-500">*</span>
                         </label>
                         <x-admin.ai-button 
-                            target="#body" 
+                            for="body" 
                             field-name="body" 
                             field-label="News Article Body Narrative" 
                             page-context="news" 
                             section-context="admin_news_create" 
-                            :sibling-targets="['#title' => 'Article Title', '#excerpt' => 'Summary']" 
+                            :sibling-selectors="['title' => '#title', 'excerpt' => '#excerpt']" 
                         />
                     </div>
                     <textarea name="body" 
@@ -186,12 +186,12 @@
                                     Meta Title
                                 </label>
                                 <x-admin.ai-button 
-                                    target="#seo_title" 
+                                    for="seo_title" 
                                     field-name="seo_title" 
                                     field-label="SEO Meta Title" 
                                     page-context="news" 
                                     section-context="admin_news_create" 
-                                    :sibling-targets="['#title' => 'Article Title', '#excerpt' => 'Summary']" 
+                                    :sibling-selectors="['title' => '#title', 'excerpt' => '#excerpt']" 
                                 />
                             </div>
                             <input type="text" 
@@ -207,12 +207,12 @@
                                     Meta Description
                                 </label>
                                 <x-admin.ai-button 
-                                    target="#seo_description" 
+                                    for="seo_description" 
                                     field-name="seo_description" 
                                     field-label="SEO Meta Description" 
                                     page-context="news" 
                                     section-context="admin_news_create" 
-                                    :sibling-targets="['#title' => 'Article Title', '#excerpt' => 'Summary']" 
+                                    :sibling-selectors="['title' => '#title', 'excerpt' => '#excerpt']" 
                                 />
                             </div>
                             <input type="text" 

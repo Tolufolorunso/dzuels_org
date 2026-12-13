@@ -40,8 +40,29 @@ class AdminAuthTest extends TestCase
             'password' => 'secret-password',
         ]);
 
-        $response->assertRedirect('/admin/settings');
+        $response->assertRedirect('/admin');
         $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_editor_and_support_roles_redirect_to_dashboard_without_403_on_login(): void
+    {
+        foreach (['editor', 'support'] as $role) {
+            $staff = User::factory()->create([
+                'email' => "{$role}@dzuelsfoundation.org",
+                'password' => Hash::make('secret-password'),
+                'role' => $role,
+                'is_active' => true,
+            ]);
+
+            $response = $this->post('/admin/login', [
+                'email' => "{$role}@dzuelsfoundation.org",
+                'password' => 'secret-password',
+            ]);
+
+            $response->assertRedirect(route('admin.dashboard'));
+            $this->actingAs($staff)->get('/admin')->assertOk();
+            $this->post('/admin/logout');
+        }
     }
 
     public function test_admin_cannot_authenticate_with_invalid_password(): void

@@ -21,8 +21,8 @@
     $socialImage = $ogImage ?: asset('front/images/cause.png');
     $socialType = $ogType ?: 'website';
     $robotsDirective = $metaRobots ?: 'index, follow';
-    $googleVerification = \App\Models\Setting::get('google_site_verification') ?: env('GOOGLE_SITE_VERIFICATION');
-    $bingVerification = \App\Models\Setting::get('bing_site_verification') ?: env('BING_SITE_VERIFICATION');
+    $googleVerification = \App\Models\Setting::get('google_site_verification') ?: config('services.site_verification.google');
+    $bingVerification = \App\Models\Setting::get('bing_site_verification') ?: config('services.site_verification.bing');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth overflow-x-hidden max-w-full">

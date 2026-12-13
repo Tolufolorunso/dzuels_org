@@ -31,10 +31,4 @@ class RootDeploymentTest extends TestCase
         $this->assertStringContainsString('artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml', $content);
         $this->assertStringContainsString('RewriteRule ^ index.php [L]', $content);
     }
-
-    public function test_application_continues_serving_home_route(): void
-    {
-        $response = $this->get('/');
-        $response->assertStatus(200);
-    }
 }

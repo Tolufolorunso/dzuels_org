@@ -91,7 +91,10 @@ class AiContentGenerationTest extends TestCase
     {
         $tempPath = public_path('uploads/test-photo.webp');
         File::ensureDirectoryExists(dirname($tempPath));
-        File::put($tempPath, 'dummy-image-bytes');
+        $img = imagecreatetruecolor(2, 2);
+        imagewebp($img, $tempPath);
+        imagedestroy($img);
+        $imageBytes = File::get($tempPath);
 
         Http::fake([
             'https://generativelanguage.googleapis.com/*' => Http::response([
@@ -107,38 +110,65 @@ class AiContentGenerationTest extends TestCase
             ], 200),
         ]);
 
-        $response = $this->actingAs($this->adminUser)
-            ->postJson(route('admin.ai.generate'), [
-                'field_name' => 'caption',
-                'field_label' => 'Photo Caption',
-                'page_context' => 'Gallery Collection',
-                'section_context' => 'Famoyinka Library',
-                'image_path' => 'uploads/test-photo.webp',
+        try {
+            $response = $this->actingAs($this->adminUser)
+                ->postJson(route('admin.ai.generate'), [
+                    'field_name' => 'caption',
+                    'field_label' => 'Photo Caption',
+                    'page_context' => 'Gallery Collection',
+                    'section_context' => 'Famoyinka Library',
+                    'image_path' => 'uploads/test-photo.webp',
+                ]);
+
+            $response->assertOk();
+            $response->assertJson([
+                'success' => true,
+                'text' => 'Students actively reading textbooks in the library.',
             ]);
 
-        $response->assertOk();
-        $response->assertJson([
-            'success' => true,
-            'text' => 'Students actively reading textbooks in the library.',
-        ]);
-
-        Http::assertSent(function ($request) {
-            $parts = $request->data()['contents'][0]['parts'];
-            $hasInlineData = false;
-            foreach ($parts as $part) {
-                if (isset($part['inline_data'])) {
-                    $hasInlineData = true;
-                    $this->assertEquals('image/webp', $part['inline_data']['mime_type']);
-                    $this->assertEquals(base64_encode('dummy-image-bytes'), $part['inline_data']['data']);
+            Http::assertSent(function ($request) use ($imageBytes) {
+                $parts = $request->data()['contents'][0]['parts'];
+                $hasInlineData = false;
+                foreach ($parts as $part) {
+                    if (isset($part['inline_data'])) {
+                        $hasInlineData = true;
+                        $this->assertEquals('image/webp', $part['inline_data']['mime_type']);
+                        $this->assertEquals(base64_encode($imageBytes), $part['inline_data']['data']);
+                    }
                 }
-            }
 
-            return $hasInlineData;
-        });
-
-        if (File::exists($tempPath)) {
+                return $hasInlineData;
+            });
+        } finally {
             File::delete($tempPath);
         }
+    }
+
+    public function test_generate_content_rejects_traversal_image_paths(): void
+    {
+        foreach (['../.env', '.env', 'database/database.sqlite', '/uploads/../../../.env'] as $badPath) {
+            $response = $this->actingAs($this->adminUser)
+                ->postJson(route('admin.ai.generate'), [
+                    'field_name' => 'caption',
+                    'image_path' => $badPath,
+                ]);
+
+            $response->assertUnprocessable();
+            $response->assertJsonValidationErrors(['image_path']);
+        }
+    }
+
+    public function test_generate_content_is_rate_limited(): void
+    {
+        for ($i = 0; $i < 30; $i++) {
+            $this->actingAs($this->adminUser)
+                ->postJson(route('admin.ai.generate'), [])
+                ->assertUnprocessable();
+        }
+
+        $this->actingAs($this->adminUser)
+            ->postJson(route('admin.ai.generate'), [])
+            ->assertStatus(429);
     }
 
     public function test_generate_content_returns_422_when_gemini_service_throws_error(): void

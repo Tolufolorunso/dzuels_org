@@ -1,6 +1,10 @@
+@php
+    $regNumber = trim((string) \App\Models\Setting::get('registration_number', ''));
+    $regSummary = $regNumber !== '' ? "Registered Incorporated Trustee {$regNumber}" : 'Registered Incorporated Trustee (CAC Nigeria)';
+@endphp
 <x-layout
     title="Privacy Policy | Dzuels Educational Foundation"
-    description="Official Privacy Policy of Dzuels Educational Foundation (CAC/IT/NO 123456) explaining how we collect, protect, and respect your personal information, volunteer submissions, and event registrations."
+    :description="'Official Privacy Policy of Dzuels Educational Foundation (' . $regSummary . ') explaining how we collect, protect, and respect your personal information, volunteer submissions, and event registrations.'"
     :canonical="url('/privacy-policy')"
     :breadcrumbs="[
         ['name' => 'Home', 'url' => url('/')],
@@ -39,7 +43,7 @@
                     How Dzuels Educational Foundation collects, protects, and respects your personal information, volunteer applications, and event registrations.
                 </p>
                 <p class="mt-4 text-xs sm:text-sm text-cream/70">
-                    Effective Date: October 2026 &bull; Registered Incorporated Trustee CAC/IT/NO 123456
+                    Effective Date: October 2026 &bull; {{ $regSummary }}
                 </p>
             </div>
         </div>
@@ -56,7 +60,7 @@
                 </h2>
                 <ul class="space-y-2.5 text-sm text-[var(--text-strong)] list-disc list-inside">
                     <li><strong>No Sale of Data:</strong> We never sell, rent, or trade your personal information to third parties or marketing brokers.</li>
-                    <li><strong>Secure Donations:</strong> Online payments are processed exclusively through Flutterwave's secure hosted checkout. We never store or see your credit or debit card numbers.</li>
+                    <li><strong>Secure Donations:</strong> Online USD donations are processed exclusively through Givebutter's secure hosted checkout. We never store or see your credit or debit card numbers.</li>
                     <li><strong>Purpose Limitation:</strong> We collect personal details strictly to coordinate educational programs, respond to volunteers and partners, and manage event logistics.</li>
                     <li><strong>Your Control:</strong> You have the right to request access, correction, or deletion of your personal data at any time.</li>
                 </ul>
@@ -69,7 +73,11 @@
                 <div class="space-y-3">
                     <h2 class="text-2xl font-bold text-[var(--text-strong)] tracking-tight">1. Organization Identity & Scope</h2>
                     <p class="text-sm sm:text-base text-[var(--text-muted)]">
-                        Dzuels Educational Foundation ("the Foundation", "we", "us", or "our") is a non-governmental organization registered with Nigeria's Corporate Affairs Commission under Registration Number <strong>CAC/IT/NO 123456</strong> as an Incorporated Trustee.
+                        Dzuels Educational Foundation ("the Foundation", "we", "us", or "our") is a non-governmental organization registered with Nigeria's Corporate Affairs Commission
+                        @if ($regNumber !== '')
+                            under Registration Number <strong>{{ $regNumber }}</strong>
+                        @endif
+                        as an Incorporated Trustee.
                     </p>
                     <p class="text-sm sm:text-base text-[var(--text-muted)]">
                         This Privacy Policy applies to personal information gathered through our official website (<a href="{{ url('/') }}" class="text-maroon dark:text-[var(--accent-cream)] underline">dzuelsfoundation.org</a>), public intake forms, volunteer applications, partner enquiries, and event registration forms (including Ijero Tech Day).
@@ -115,7 +123,7 @@
                     </p>
                     <div class="p-4 rounded-xl bg-[var(--surface-raised)] border border-[var(--border)] text-sm space-y-2">
                         <p class="text-[var(--text-strong)]">
-                            <strong>Hosted Online Payments:</strong> All online credit card, debit card, USSD, and bank transfer donations made through our website are processed by <strong>Flutterwave</strong> (a PCI-DSS Level 1 certified payment processor). Dzuels Educational Foundation never collects, handles, or stores your card numbers, CVVs, or bank authorization codes on our servers.
+                            <strong>Hosted Online Payments:</strong> Online credit card, debit card, Venmo, PayPal, Apple Pay, Google Pay, and ACH donations made through our Givebutter portal are processed by <strong>Givebutter</strong> (PCI-DSS Level 1 compliant). Dzuels Educational Foundation never collects, handles, or stores your card numbers, CVVs, or bank authorization codes on our servers.
                         </p>
                         <p class="text-[var(--text-muted)]">
                             <strong>Direct Bank Transfers:</strong> Donations made directly to our Guaranty Trust Bank (GTBank) accounts are subject to GTBank's banking regulations. When you send confirmation receipts, we use them solely to generate an official acknowledgment.
