@@ -61,7 +61,7 @@ class TeamMemberSeeder extends Seeder
 
             // Management
             [
-                'name' => 'Mrs. Fadekemi Humphries',
+                'name' => 'Fadekemi Humphries',
                 'role' => 'Country Manager (USA)',
                 'group' => 'management',
                 'field' => null,
@@ -72,7 +72,7 @@ class TeamMemberSeeder extends Seeder
                 'is_active' => true,
             ],
             [
-                'name' => 'Ms. Michelle Sarumi',
+                'name' => 'Michelle Sarumi',
                 'role' => 'Country Manager (Nigeria)',
                 'group' => 'management',
                 'field' => null,
@@ -85,11 +85,11 @@ class TeamMemberSeeder extends Seeder
 
             // Advisory Board
             [
-                'name' => 'Mrs. Fola Oloyede',
+                'name' => 'ASCEND Education Foundation',
                 'role' => 'Advisor',
                 'group' => 'advisor',
                 'field' => 'Education Services',
-                'bio' => 'Education Consultant | Founder, Just4Teachers Organization',
+                'bio' => 'Curriculum Devt. & Teacher Training',
                 'photo' => null,
                 'linkedin_url' => null,
                 'sort_order' => 1,
@@ -107,7 +107,7 @@ class TeamMemberSeeder extends Seeder
                 'is_active' => true,
             ],
             [
-                'name' => 'Mrs. Toyin Idowu',
+                'name' => 'Mrs. Kehinde Oluwarotimi',
                 'role' => 'Advisor',
                 'group' => 'advisor',
                 'field' => 'Education Services',
@@ -184,6 +184,25 @@ class TeamMemberSeeder extends Seeder
                 'is_active' => true,
             ],
         ];
+
+        $legacyRenames = [
+            ['old_name' => 'Mrs. Fadekemi Humphries', 'group' => 'management', 'new_name' => 'Fadekemi Humphries'],
+            ['old_name' => 'Ms. Michelle Sarumi', 'group' => 'management', 'new_name' => 'Michelle Sarumi'],
+            ['old_name' => 'Mrs. Fola Oloyede', 'group' => 'advisor', 'new_name' => 'ASCEND Education Foundation'],
+            ['old_name' => 'Mrs. Toyin Idowu', 'group' => 'advisor', 'new_name' => 'Mrs. Kehinde Oluwarotimi'],
+        ];
+
+        foreach ($legacyRenames as $rename) {
+            $legacy = TeamMember::where('name', $rename['old_name'])->where('group', $rename['group'])->first();
+            if ($legacy) {
+                $targetExists = TeamMember::where('name', $rename['new_name'])->where('group', $rename['group'])->exists();
+                if ($targetExists) {
+                    $legacy->delete();
+                } else {
+                    $legacy->update(['name' => $rename['new_name']]);
+                }
+            }
+        }
 
         foreach ($members as $member) {
             TeamMember::updateOrCreate(

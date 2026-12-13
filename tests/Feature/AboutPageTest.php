@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Partner;
 use App\Models\TeamMember;
+use Database\Seeders\TeamMemberSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -82,7 +83,7 @@ class AboutPageTest extends TestCase
     public function test_about_page_displays_management_team_with_country_roles(): void
     {
         TeamMember::create([
-            'name' => 'Mrs. Fadekemi Humphries',
+            'name' => 'Fadekemi Humphries',
             'role' => 'Country Manager (USA)',
             'group' => 'management',
             'photo' => 'front/images/mgt_fadekemi.jpeg',
@@ -91,7 +92,7 @@ class AboutPageTest extends TestCase
         ]);
 
         TeamMember::create([
-            'name' => 'Ms. Michelle Sarumi',
+            'name' => 'Michelle Sarumi',
             'role' => 'Country Manager (Nigeria)',
             'group' => 'management',
             'photo' => 'front/images/mgt_michelle.png',
@@ -102,16 +103,28 @@ class AboutPageTest extends TestCase
         $response = $this->get('/about');
 
         $response->assertOk();
-        $response->assertSeeText('Mrs. Fadekemi Humphries');
+        $response->assertSeeText('Fadekemi Humphries');
         $response->assertSeeText('Country Manager (USA)');
         $response->assertSeeText('USA Chapter');
-        $response->assertSeeText('Ms. Michelle Sarumi');
+        $response->assertSeeText('Michelle Sarumi');
         $response->assertSeeText('Country Manager (Nigeria)');
         $response->assertSeeText('Nigeria Chapter');
+        $response->assertDontSeeText('Mrs. Fadekemi Humphries');
+        $response->assertDontSeeText('Ms. Michelle Sarumi');
     }
 
     public function test_about_page_displays_advisory_board_with_domain_pills_and_linkedin_links(): void
     {
+        TeamMember::create([
+            'name' => 'ASCEND Education Foundation',
+            'role' => 'Advisor',
+            'group' => 'advisor',
+            'field' => 'Education Services',
+            'bio' => 'Curriculum Devt. & Teacher Training',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
         TeamMember::create([
             'name' => 'Solape Adesuyi',
             'role' => 'Advisor',
@@ -119,18 +132,77 @@ class AboutPageTest extends TestCase
             'field' => 'Corporate Legal Services',
             'bio' => 'Principal Partner, Solape Adesuyi Associates',
             'linkedin_url' => 'https://www.linkedin.com/in/solape-adesuyi-test',
-            'sort_order' => 1,
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
+
+        TeamMember::create([
+            'name' => 'Mrs. Kehinde Oluwarotimi',
+            'role' => 'Advisor',
+            'group' => 'advisor',
+            'field' => 'Education Services',
+            'bio' => 'Education Administrator',
+            'sort_order' => 3,
             'is_active' => true,
         ]);
 
         $response = $this->get('/about');
 
         $response->assertOk();
+        $response->assertSeeText('ASCEND Education Foundation');
+        $response->assertSeeText('Curriculum Devt. & Teacher Training');
+        $response->assertSeeText('Mrs. Kehinde Oluwarotimi');
+        $response->assertSeeText('Education Administrator');
         $response->assertSeeText('Solape Adesuyi');
         $response->assertSeeText('Corporate Legal Services');
         $response->assertSeeText('Principal Partner, Solape Adesuyi Associates');
         $response->assertSee('https://www.linkedin.com/in/solape-adesuyi-test');
         $response->assertSee('aria-label="View Solape Adesuyi\'s LinkedIn profile"', false);
+    }
+
+    public function test_team_member_seeder_migrates_legacy_management_and_advisory_roster(): void
+    {
+        TeamMember::create([
+            'name' => 'Mrs. Fadekemi Humphries',
+            'role' => 'Country Manager (USA)',
+            'group' => 'management',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        TeamMember::create([
+            'name' => 'Mrs. Fola Oloyede',
+            'role' => 'Advisor',
+            'group' => 'advisor',
+            'field' => 'Education Services',
+            'bio' => 'Education Consultant | Founder, Just4Teachers Organization',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        TeamMember::create([
+            'name' => 'Mrs. Toyin Idowu',
+            'role' => 'Advisor',
+            'group' => 'advisor',
+            'field' => 'Education Services',
+            'bio' => 'Education Administrator',
+            'sort_order' => 3,
+            'is_active' => true,
+        ]);
+
+        $this->seed(TeamMemberSeeder::class);
+
+        $response = $this->get('/about');
+        $response->assertOk();
+        $response->assertSeeText('Fadekemi Humphries');
+        $response->assertSeeText('Michelle Sarumi');
+        $response->assertSeeText('ASCEND Education Foundation');
+        $response->assertSeeText('Curriculum Devt. & Teacher Training');
+        $response->assertSeeText('Mrs. Kehinde Oluwarotimi');
+        $response->assertDontSeeText('Mrs. Fadekemi Humphries');
+        $response->assertDontSeeText('Ms. Michelle Sarumi');
+        $response->assertDontSeeText('Mrs. Fola Oloyede');
+        $response->assertDontSeeText('Mrs. Toyin Idowu');
     }
 
     public function test_about_page_displays_partners_with_logos_and_links(): void
