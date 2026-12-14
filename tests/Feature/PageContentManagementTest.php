@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\PageSection;
+use App\Models\Partner;
 use App\Models\User;
 use Database\Seeders\PageSectionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -194,5 +195,91 @@ class PageContentManagementTest extends TestCase
             'button_url' => '/programmes',
         ]);
         $safeRelative->assertSessionDoesntHaveErrors('button_url');
+    }
+
+    public function test_inline_styler_does_not_leak_raw_javascript_into_page_editor(): void
+    {
+        $response = $this->actingAs($this->admin)->get('/admin/pages/home');
+
+        $response->assertOk();
+        $response->assertSee('x-data="inlineStyler(', false);
+        $response->assertDontSee('escaped.replace(/\\[crimson\\]', false);
+        $response->assertDontSee('$1</span>\');', false);
+    }
+
+    public function test_admin_can_edit_and_toggle_partners_sections_on_home_and_about(): void
+    {
+        Partner::create([
+            'name' => 'Test Partner Org',
+            'logo' => 'front/images/ascend.jpg',
+            'website_url' => 'https://example.org',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $homeEdit = $this->actingAs($this->admin)->get('/admin/pages/home');
+        $homeEdit->assertOk();
+        $homeEdit->assertSee('Section: Partners');
+        $homeEdit->assertSeeText('Partner Organizations & Logos');
+        $homeEdit->assertSeeText('Test Partner Org');
+
+        $aboutEdit = $this->actingAs($this->admin)->get('/admin/pages/about');
+        $aboutEdit->assertOk();
+        $aboutEdit->assertSee('Section: Partners');
+        $aboutEdit->assertSeeText('Partner Organizations & Logos');
+
+        $this->actingAs($this->admin)->put('/admin/pages/home/sections/partners', [
+            'subheadline' => 'Global Allies',
+            'headline' => 'Trusted Institutional Supporters',
+            'body_text' => 'Working together across Nigeria.',
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $this->actingAs($this->admin)->put('/admin/pages/about/sections/partners', [
+            'subheadline' => 'Institutional Allies',
+            'headline' => 'Strategic Community Partners',
+            'body_text' => 'Scaling education through shared commitment.',
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $this->get('/')->assertOk()
+            ->assertSeeText('Global Allies')
+            ->assertSeeText('Trusted Institutional Supporters')
+            ->assertSeeText('Working together across Nigeria.');
+
+        $this->get('/about')->assertOk()
+            ->assertSeeText('Institutional Allies')
+            ->assertSeeText('Strategic Community Partners')
+            ->assertSeeText('Scaling education through shared commitment.');
+
+        // Hiding on Home hides the section on /
+        $this->actingAs($this->admin)->post('/admin/pages/home/sections/partners/toggle-status')->assertRedirect();
+        $this->get('/')->assertOk()->assertDontSeeText('Trusted Institutional Supporters');
+    }
+
+    public function test_admin_can_add_and_remove_partner_from_pages_editor(): void
+    {
+        $logo = UploadedFile::fake()->image('inline-partner.png', 200, 100);
+
+        $storeResponse = $this->actingAs($this->admin)->post('/admin/partners', [
+            'return_page' => 'about',
+            'name' => 'Inline Added Partner',
+            'website_url' => 'https://inline-partner.example.org',
+            'sort_order' => 1,
+            'is_active' => '1',
+            'logo' => $logo,
+        ]);
+
+        $storeResponse->assertRedirect(route('admin.pages.edit', 'about'));
+        $partner = Partner::where('name', 'Inline Added Partner')->firstOrFail();
+
+        $this->get('/about')->assertOk()->assertSee('alt="Inline Added Partner"', false);
+
+        $destroyResponse = $this->actingAs($this->admin)->delete('/admin/partners/'.$partner->id, [
+            'return_page' => 'about',
+        ]);
+
+        $destroyResponse->assertRedirect(route('admin.pages.edit', 'about'));
+        $this->assertDatabaseMissing('partners', ['id' => $partner->id]);
     }
 }

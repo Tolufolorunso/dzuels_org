@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Dzuels Educational Foundation - Production Database Export
 -- Target: cPanel phpMyAdmin / MySQL 5.7+ / MariaDB 10.3+
--- Generated: 2026-12-13 16:55:33 UTC
+-- Generated: 2026-12-14 11:16:25 UTC
 -- Laravel: 13.35.0 | PHP: 8.4.7
 -- =====================================================================
 
@@ -28,7 +28,7 @@ CREATE TABLE `migrations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `migrations` (32 rows)
+-- Dumping data for table `migrations` (33 rows)
 --
 
 LOCK TABLES `migrations` WRITE;
@@ -65,7 +65,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (29, '2026_10_30_160000_add_gallery_photos_to_events_and_programmes_tables', 9),
 (30, '2026_11_26_172000_change_users_role_default_to_support', 10),
 (31, '2026_11_26_174500_add_performance_indexes', 10),
-(32, '2026_12_13_180000_update_management_and_advisory_team_members', 10);
+(32, '2026_12_13_180000_update_management_and_advisory_team_members', 10),
+(33, '2026_12_14_123000_add_partners_page_sections_for_home_and_about', 11);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -5091,7 +5092,7 @@ CREATE TABLE `page_sections` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `page_sections` (35 rows)
+-- Dumping data for table `page_sections` (37 rows)
 --
 
 LOCK TABLES `page_sections` WRITE;
@@ -5131,7 +5132,9 @@ INSERT INTO `page_sections` (`id`, `page_key`, `section_key`, `headline`, `subhe
 (32, 'donate', 'faq', 'Frequently Asked Questions', 'Transparency & Giving Information', 'Learn more about our non-profit standing, fund allocation, international tax receipts, and direct updates.', NULL, NULL, NULL, NULL, 40, 1, '2026-10-29 20:07:48', '2026-10-29 20:07:48'),
 (33, 'get_involved', 'pathways', 'How Would You Like to Support?', 'Engagement Pathways', 'Select a pathway below to jump directly to its dedicated application or giving channel.', NULL, NULL, NULL, NULL, 20, 1, '2026-10-29 20:07:48', '2026-10-29 20:07:48'),
 (34, 'get_involved', 'form', 'Interactive Application Desk', 'Volunteer & Partner Intake', 'Choose between Volunteer Mentor Application and Institutional Partnership Proposal.', NULL, NULL, NULL, NULL, 30, 1, '2026-10-29 20:07:48', '2026-10-29 20:07:48'),
-(35, 'get_involved', 'benefits', 'Why Support Dzuels Educational Foundation?', 'Accountability & Governance', 'A decade of audited educational stewardship, registered under Nigeria\'s Corporate Affairs Commission, and direct grassroots access in rural communities.', NULL, NULL, NULL, NULL, 40, 1, '2026-10-29 20:07:48', '2026-10-29 20:07:48');
+(35, 'get_involved', 'benefits', 'Why Support Dzuels Educational Foundation?', 'Accountability & Governance', 'A decade of audited educational stewardship, registered under Nigeria\'s Corporate Affairs Commission, and direct grassroots access in rural communities.', NULL, NULL, NULL, NULL, 40, 1, '2026-10-29 20:07:48', '2026-10-29 20:07:48'),
+(36, 'home', 'partners', 'Collaborating for greater impact', 'Our Valued Partners', NULL, NULL, NULL, NULL, NULL, 75, 1, '2026-12-14 11:16:23', '2026-12-14 11:16:23'),
+(37, 'about', 'partners', 'Partners in Progress', 'Allies & Funders', 'Collaborating with trusted foundations, legal practices, and international development organizations to scale our impact.', NULL, NULL, NULL, NULL, 75, 1, '2026-12-14 11:16:23', '2026-12-14 11:16:23');
 /*!40000 ALTER TABLE `page_sections` ENABLE KEYS */;
 UNLOCK TABLES;
 

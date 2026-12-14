@@ -634,15 +634,23 @@
     </section>
 
     {{-- 10. Partners Strip --}}
-    @if (isset($partners) && $partners->isNotEmpty())
+    @php
+        $partnersSec = $sections['partners'] ?? null;
+    @endphp
+    @if (($partnersSec?->is_active ?? true) && isset($partners) && $partners->isNotEmpty())
     <section class="py-16 sm:py-20 bg-[var(--bg-alt)] text-center transition-colors">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <span class="text-xs font-bold uppercase tracking-widest text-crimson dark:text-[var(--accent-cream)]">
-                Our Valued Partners
+                {!! format_cms_text($partnersSec?->subheadline ?: 'Our Valued Partners') !!}
             </span>
-            <h3 class="text-2xl sm:text-3xl font-bold text-[var(--heading)] mt-2 mb-10">
-                Collaborating for greater impact
+            <h3 class="text-2xl sm:text-3xl font-bold text-[var(--heading)] mt-2 {{ $partnersSec?->body_text ? 'mb-4' : 'mb-10' }}">
+                {!! format_cms_text($partnersSec?->headline ?: 'Collaborating for greater impact') !!}
             </h3>
+            @if ($partnersSec?->body_text)
+                <p class="text-sm sm:text-base text-[var(--text-muted)] max-w-2xl mx-auto mb-10 leading-relaxed">
+                    {!! format_cms_text($partnersSec->body_text) !!}
+                </p>
+            @endif
 
             <div class="flex flex-wrap items-center justify-center gap-8 sm:gap-14 max-w-5xl mx-auto">
                 @foreach ($partners as $partner)

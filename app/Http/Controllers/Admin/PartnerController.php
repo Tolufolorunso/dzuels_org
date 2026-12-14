@@ -9,6 +9,7 @@ use App\Models\Partner;
 use App\Services\ImageOptimizerService;
 use App\Services\MediaCatalogService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -73,6 +74,11 @@ class PartnerController extends Controller
 
         $catalog->forgetActivePathsCache();
 
+        $returnPage = $request->input('return_page');
+        if (in_array($returnPage, ['home', 'about'], true)) {
+            return redirect()->route('admin.pages.edit', $returnPage)->with('success', 'Partner organization added successfully.');
+        }
+
         return redirect()->route('admin.partners.index')->with('success', 'Partner organization added successfully.');
     }
 
@@ -136,7 +142,7 @@ class PartnerController extends Controller
     /**
      * Remove the specified partner from storage.
      */
-    public function destroy(Partner $partner): RedirectResponse
+    public function destroy(Request $request, Partner $partner): RedirectResponse
     {
         $catalog = app(MediaCatalogService::class);
         $logo = $partner->logo;
@@ -149,6 +155,11 @@ class PartnerController extends Controller
             $catalog->deleteFileIfUnreferenced($logo, 'uploads/partners/');
         }
         $catalog->forgetActivePathsCache();
+
+        $returnPage = $request->input('return_page');
+        if (in_array($returnPage, ['home', 'about'], true)) {
+            return redirect()->route('admin.pages.edit', $returnPage)->with('success', 'Partner organization deleted successfully.');
+        }
 
         return redirect()->route('admin.partners.index')->with('success', 'Partner organization deleted successfully.');
     }

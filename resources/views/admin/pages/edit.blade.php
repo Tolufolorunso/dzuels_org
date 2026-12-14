@@ -257,7 +257,7 @@
                             </div>
                         </div>
 
-                        @if (! ($page === 'home' && $section->section_key === 'famoyinka_library'))
+                        @if (! ($page === 'home' && $section->section_key === 'famoyinka_library') && $section->section_key !== 'partners')
                             <!-- Image Upload & Gallery Picker -->
                             <div class="pt-2 border-t border-stone-100">
                                 <x-admin.media-picker 
@@ -645,6 +645,141 @@
                             </button>
                         </div>
                     </form>
+
+                    @if (in_array($page, ['home', 'about'], true) && $section->section_key === 'partners')
+                        <div class="pt-6 border-t border-stone-200 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+                                <div>
+                                    <h3 class="text-sm font-bold text-stone-900">Partner Organizations & Logos ({{ ($partners ?? collect())->count() }})</h3>
+                                    <p class="text-xs text-stone-600">Add, toggle visibility, or remove partner logos displayed on the Home and About pages.</p>
+                                </div>
+                                <a href="{{ route('admin.partners.index') }}"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors shrink-0">
+                                    <span>Open Full Partners Manager</span>
+                                    <span>&rarr;</span>
+                                </a>
+                            </div>
+
+                            @if (isset($partners) && $partners->isNotEmpty())
+                                <div class="divide-y divide-stone-100 rounded-2xl border border-stone-200 overflow-hidden bg-white">
+                                    @foreach ($partners as $partner)
+                                        <div class="p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-stone-50/60 transition-colors">
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                <div class="h-10 w-16 bg-stone-100 rounded-lg p-1.5 flex items-center justify-center border border-stone-200 shrink-0">
+                                                    <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }}" class="max-h-full max-w-full object-contain">
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <p class="text-xs font-bold text-stone-900 truncate">{{ $partner->name }}</p>
+                                                    @if ($partner->website_url)
+                                                        <p class="text-[11px] text-stone-500 truncate">{{ $partner->website_url }}</p>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                                <form method="POST" action="{{ route('admin.partners.toggle', $partner) }}" class="inline">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit"
+                                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors {{ $partner->is_active ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-stone-200 text-stone-600 hover:bg-stone-300' }}">
+                                                        <span class="w-1.5 h-1.5 rounded-full {{ $partner->is_active ? 'bg-emerald-600' : 'bg-stone-400' }}"></span>
+                                                        {{ $partner->is_active ? 'Active' : 'Hidden' }}
+                                                    </button>
+                                                </form>
+                                                <a href="{{ route('admin.partners.edit', $partner) }}"
+                                                   class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">
+                                                    Edit
+                                                </a>
+                                                <form method="POST" action="{{ route('admin.partners.destroy', $partner) }}" class="inline" onsubmit="return confirm('Remove this partner?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <input type="hidden" name="return_page" value="{{ $page }}">
+                                                    <button type="submit"
+                                                            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                                        Remove
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <p class="text-xs text-stone-500 italic">No partners added yet. Use the form below to add your first partner organization.</p>
+                            @endif
+
+                            <form method="POST" action="{{ route('admin.partners.store') }}" enctype="multipart/form-data" class="p-5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-4">
+                                @csrf
+                                <input type="hidden" name="return_page" value="{{ $page }}">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-stone-800">Add New Partner</h4>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label for="inline_partner_name" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">
+                                            Organization Name <span class="text-rose-500">*</span>
+                                        </label>
+                                        <input type="text"
+                                               id="inline_partner_name"
+                                               name="name"
+                                               required
+                                               value="{{ old('name') }}"
+                                               placeholder="e.g. SeedDev Initiative"
+                                               class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs text-stone-900 focus:border-maroon focus:outline-none">
+                                        @error('name')
+                                            <p class="text-[11px] text-rose-600 mt-1">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                    <div>
+                                        <label for="inline_partner_website" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">
+                                            Website URL (Optional)
+                                        </label>
+                                        <input type="url"
+                                               id="inline_partner_website"
+                                               name="website_url"
+                                               value="{{ old('website_url') }}"
+                                               placeholder="https://example.org"
+                                               class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs text-stone-900 focus:border-maroon focus:outline-none">
+                                        @error('website_url')
+                                            <p class="text-[11px] text-rose-600 mt-1">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                    <div>
+                                        <label for="inline_partner_sort_order" class="block text-[11px] font-bold uppercase tracking-wider text-stone-700 mb-1">
+                                            Display Order
+                                        </label>
+                                        <input type="number"
+                                               id="inline_partner_sort_order"
+                                               name="sort_order"
+                                               min="0"
+                                               value="{{ old('sort_order', (isset($partners) ? $partners->count() + 1 : 1)) }}"
+                                               class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs text-stone-900 focus:border-maroon focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <x-admin.media-picker
+                                        name="logo"
+                                        :value="old('logo')"
+                                        label="Partner Logo"
+                                        :required="true"
+                                        help="Choose an existing logo from the Media Hub or upload a new image (converted to WebP <= 180 KB)." />
+                                    @error('logo')
+                                        <p class="text-[11px] text-rose-600 mt-1">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
+                                        <input type="hidden" name="is_active" value="0">
+                                        <input type="checkbox" name="is_active" value="1" checked class="w-4 h-4 rounded text-maroon focus:ring-maroon border-stone-300">
+                                        <span>Show on Live Site</span>
+                                    </label>
+                                    <button type="submit"
+                                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white hover:bg-maroon transition-colors cursor-pointer">
+                                        <span>+ Add Partner</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    @endif
                 </div>
             @empty
                 <div class="bg-white rounded-3xl p-12 text-center border border-stone-200 text-stone-400 text-sm">

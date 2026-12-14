@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdatePageSectionRequest;
 use App\Models\PageSection;
+use App\Models\Partner;
 use App\Services\ImageOptimizerService;
 use App\Services\MediaCatalogService;
 use Carbon\Carbon;
@@ -98,8 +99,9 @@ class PageController extends Controller
 
         $pageMeta = $this->managedPages[$page];
         $sections = PageSection::where('page_key', $page)->orderBy('sort_order')->orderBy('id')->get();
+        $partners = in_array($page, ['home', 'about'], true) ? Partner::ordered()->get() : collect();
 
-        return view('admin.pages.edit', compact('page', 'pageMeta', 'sections'));
+        return view('admin.pages.edit', compact('page', 'pageMeta', 'sections', 'partners'));
     }
 
     /**

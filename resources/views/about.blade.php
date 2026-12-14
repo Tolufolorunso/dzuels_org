@@ -16,6 +16,7 @@
         $trusteesSec = $sections['trustees'] ?? null;
         $managementSec = $sections['management'] ?? null;
         $advisorsSec = $sections['advisors'] ?? null;
+        $partnersSec = $sections['partners'] ?? null;
         $ctaSec = $sections['cta'] ?? null;
         $heroBgImage = $heroSec?->image_url ?: asset('front/images/gallery/optimized/general-01.webp');
     @endphp
@@ -539,17 +540,18 @@
     @endif
 
     {{-- 7. Partners in Progress Showcase --}}
+    @if ($partnersSec?->is_active ?? true)
     <section class="py-20 bg-[var(--surface-alt)] border-t border-[var(--border)] transition-colors">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto space-y-4 mb-14">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-maroon/10 text-maroon dark:bg-mint/10 dark:text-mint">
-                    Allies & Funders
+                    {!! format_cms_text($partnersSec?->subheadline ?: 'Allies & Funders') !!}
                 </span>
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-[var(--heading)] tracking-tight">
-                    Partners in Progress
+                    {!! format_cms_text($partnersSec?->headline ?: 'Partners in Progress') !!}
                 </h2>
                 <p class="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed">
-                    Collaborating with trusted foundations, legal practices, and international development organizations to scale our impact.
+                    {!! format_cms_text($partnersSec?->body_text ?: 'Collaborating with trusted foundations, legal practices, and international development organizations to scale our impact.') !!}
                 </p>
             </div>
 
@@ -588,6 +590,7 @@
             @endif
         </div>
     </section>
+    @endif
 
     {{-- 8. Final Call to Action (CTA) --}}
     @if ($ctaSec?->is_active ?? true)
