@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Dzuels Educational Foundation - Production Database Export
 -- Target: cPanel phpMyAdmin / MySQL 5.7+ / MariaDB 10.3+
--- Generated: 2026-12-14 11:16:25 UTC
+-- Generated: 2026-12-14 11:31:29 UTC
 -- Laravel: 13.35.0 | PHP: 8.4.7
 -- =====================================================================
 
@@ -28,7 +28,7 @@ CREATE TABLE `migrations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `migrations` (33 rows)
+-- Dumping data for table `migrations` (34 rows)
 --
 
 LOCK TABLES `migrations` WRITE;
@@ -66,7 +66,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (30, '2026_11_26_172000_change_users_role_default_to_support', 10),
 (31, '2026_11_26_174500_add_performance_indexes', 10),
 (32, '2026_12_13_180000_update_management_and_advisory_team_members', 10),
-(33, '2026_12_14_123000_add_partners_page_sections_for_home_and_about', 11);
+(33, '2026_12_14_123000_add_partners_page_sections_for_home_and_about', 11),
+(34, '2026_12_14_130000_repair_broken_media_and_album_cover_paths', 12);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -400,7 +401,7 @@ INSERT INTO `programmes` (`id`, `title`, `slug`, `summary`, `body`, `cover_image
 (4, 'Spelling Bee Contests', 'spelling-bee-contests', 'A high-impact inter-school spelling championship enhancing linguistic confidence, memory retention, public poise, and academic camaraderie for young pupils.', 'The Dzuels Spelling Bee Contest brings together hundreds of eager pupils from diverse public and community schools to test their mastery of the English lexicon in a supportive, spirited tournament.\n\nBeyond teaching orthography and etymology, the Spelling Bee builds crucial non-cognitive skills: composure under pressure, mental agility, sportsmanship, and fearless public speaking. Finalists compete on stage before cheering peers, families, and education inspectors, competing for coveted school fee grants, complete textbook suites, and gold medals.\n\nThis initiative proves that with structured practice and compassionate encouragement, every child can achieve extraordinary linguistic and academic heights.', 'front/images/gallery/optimized/spelling-01.webp', NULL, NULL, 0, 1, 5, 'Spelling Bee Contests | Dzuels Educational Foundation', 'Inter-school competition promoting vocabulary acquisition, public speaking poise, and cognitive development for young learners.', '2026-10-11 16:36:13', '2026-10-13 14:07:52', NULL),
 (5, 'Famoyinka Memorial Children\'s Library', 'famoyinka-memorial-library', 'A community-centered children\'s reading sanctuary and creative learning hub in Ijero-Ekiti providing free book lending, weekend study circles, creative arts and crafts, transformational leadership games, and educational excursions.', 'The Famoyinka Memorial Children\'s Library is Dzuels Educational Foundation\'s dedicated literacy and youth enrichment sanctuary in Ijero-Ekiti. Established in loving memory of a lifelong community champion for child welfare and learning, the library provides a safe, welcoming, and vibrant environment where young learners from indigent backgrounds can discover the joy of books, cultivate imaginative thinking, and build foundational leadership qualities.\n\nOur extensive collection spans African literature, classic folklore, beginner phonics, science and mathematics workbooks, reference encyclopedias, and engaging fiction. Beyond daily book loans, the library hosts structured weekend reading circles, interactive storytelling sessions, creative arts and crafts workshops, and transformational leadership board challenges that instill discipline, teamwork, and fearless curiosity.\n\nIn addition, our library beneficiaries participate in fully sponsored educational excursions — such as nature and environmental science discovery field trips to Ikogosi Warm Springs — expanding their horizons beyond classroom walls. Every service, book loan, and mentorship activity is offered completely free of charge to all children in Ijero-Ekiti and surrounding communities.', 'front/images/gallery/optimized/famoyinka-01.webp', 'Famoyinka Family & Community Literacy Patrons', NULL, 1, 1, 1, 'Famoyinka Memorial Children\'s Library | Dzuels Educational Foundation', 'Community children\'s library providing free book borrowing, creative crafts, leadership games, and literacy circles in Ijero-Ekiti.', '2026-10-13 14:07:52', '2026-10-13 14:07:52', NULL),
 (6, 'Transformational leadership (TRANSCOMM)', 'transformational-leadership-transcomm', 'A values-driven mentorship and character development initiative empowering emerging youth leaders with ethical mindset, public speaking, critical thinking, and community impact.', 'Transformational leadership (TRANSCOMM) is Dzuels Educational Foundation\'s flagship youth leadership and character development initiative. Rooted in our core DRNICER principles—Discipline, Responsibility, No-Excuse, Integrity, Compassion, Excellence, and Respect—TRANSCOMM prepares young Nigerians to lead with purpose, moral conviction, and actionable vision in their schools and communities.\n\nThrough interactive leadership circles, public speaking workshops, ethical decision-making case studies, and community impact projects, participants learn to move beyond passive observation and become proactive problem-solvers. The curriculum integrates emotional intelligence, teamwork exercises, civic responsibility, and visionary goal-setting, inspiring youth to transform adversity into leadership capability.\n\nTRANSCOMM beneficiaries actively spearhead peer mentorship groups, organize community cleanups, and champion literacy and digital skills advocacy among their peers, embodying true transformative leadership from the grassroots up.', 'front/images/about_1.webp', 'Priscilla\'s Upper Room & Leadership Mentors', NULL, 1, 1, 6, 'Transformational Leadership (TRANSCOMM) | Dzuels Educational Foundation', 'Values-driven mentorship, ethical leadership training, and mindset transformation for emerging community youth leaders in Ekiti State.', '2026-10-30 10:41:52', '2026-10-30 10:41:52', NULL),
-(7, 'Ijero Tech Day (ITD)', 'innovation-and-tech-day', 'Our annual flagship technology festival celebrating youth innovation, hands-on digital exhibitions, robotics demos, and keynote mentorship from tech industry leaders.', 'Ijero Tech Day (ITD) is our marquee annual showcase where young beneficiaries from across Ekiti State demonstrate their technological inventions, creative software projects, and digital literacy milestones before parents, community leaders, and visiting industry executives.\n\nEach edition features high-energy student hackathons, coding exhibitions, digital art showcases, and inspirational keynote panels hosted by software engineers, healthcare leaders, and academic consultants from Nigeria and the diaspora. Outstanding teams and student innovators receive educational scholarships, laptops, and direct mentorship placement to foster their continued growth.\n\nITD serves as both a celebration of community resilience and a launchpad for the next generation of African technology creators.', 'front/images/gallery/optimized/itd-2025-05.webp', 'SeedDev & Corporate Tech Allies', NULL, 1, 1, 3, 'Ijero Tech Day (ITD) | Dzuels Educational Foundation', 'Annual flagship technology exposition celebrating youth innovation, coding exhibitions, and creative problem-solving among Ekiti youth.', '2026-10-30 10:41:52', '2026-10-30 10:41:52', NULL);
+(7, 'Ijero Tech Day (ITD)', 'innovation-and-tech-day', 'Our annual flagship technology festival celebrating youth innovation, hands-on digital exhibitions, robotics demos, and keynote mentorship from tech industry leaders.', 'Ijero Tech Day (ITD) is our marquee annual showcase where young beneficiaries from across Ekiti State demonstrate their technological inventions, creative software projects, and digital literacy milestones before parents, community leaders, and visiting industry executives.\n\nEach edition features high-energy student hackathons, coding exhibitions, digital art showcases, and inspirational keynote panels hosted by software engineers, healthcare leaders, and academic consultants from Nigeria and the diaspora. Outstanding teams and student innovators receive educational scholarships, laptops, and direct mentorship placement to foster their continued growth.\n\nITD serves as both a celebration of community resilience and a launchpad for the next generation of African technology creators.', 'uploads/media/techday/2025/1793278500_XUSj1fYPJy42.webp', 'SeedDev & Corporate Tech Allies', NULL, 1, 1, 3, 'Ijero Tech Day (ITD) | Dzuels Educational Foundation', 'Annual flagship technology exposition celebrating youth innovation, coding exhibitions, and creative problem-solving among Ekiti youth.', '2026-10-30 10:41:52', '2026-12-14 11:31:28', NULL);
 /*!40000 ALTER TABLE `programmes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -537,8 +538,8 @@ CREATE TABLE `gallery_albums` (
 LOCK TABLES `gallery_albums` WRITE;
 /*!40000 ALTER TABLE `gallery_albums` DISABLE KEYS */;
 INSERT INTO `gallery_albums` (`id`, `title`, `slug`, `kicker`, `description`, `cover_image`, `sort_order`, `is_active`, `is_public`, `created_at`, `updated_at`) VALUES
-(1, 'ITD 2025 (2nd Annual Edition)', 'itd-2025', '2nd Annual Tech Day', 'Student hackathons, exhibitions, and digital presentations from the 2nd annual Ijero Tech Day on October 25, 2025.', 'front/images/gallery/optimized/itd-2025-05.webp', 2, 1, 1, '2026-10-11 16:36:13', '2026-10-29 12:55:00'),
-(2, 'ITD 2024 (Inaugural Edition)', 'itd-2024', 'Inaugural Tech Day', 'Milestone highlights and student innovation from the inaugural Ijero Tech Day held on November 15, 2024.', 'front/images/gallery/optimized/itd-2024-01.webp', 3, 1, 1, '2026-10-11 16:36:13', '2026-10-29 12:54:57'),
+(1, 'ITD 2025 (2nd Annual Edition)', 'itd-2025', '2nd Annual Tech Day', 'Student hackathons, exhibitions, and digital presentations from the 2nd annual Ijero Tech Day on October 25, 2025.', 'uploads/media/techday/2025/1793278500_XUSj1fYPJy42.webp', 2, 1, 1, '2026-10-11 16:36:13', '2026-12-14 11:31:28'),
+(2, 'ITD 2024 (Inaugural Edition)', 'itd-2024', 'Inaugural Tech Day', 'Milestone highlights and student innovation from the inaugural Ijero Tech Day held on November 15, 2024.', 'uploads/media/techday/2024/1793278498_UanlkjhT6Q8M.webp', 3, 1, 1, '2026-10-11 16:36:13', '2026-12-14 11:31:28'),
 (3, 'Reading & Children’s Library', 'reading-competition', 'Early Childhood Literacy', 'Encouraging early literacy, book reading culture, comprehension, and vocabulary among young students across Ekiti schools.', 'front/images/gallery/optimized/reading-01.webp', 5, 1, 1, '2026-10-11 16:36:13', '2026-10-14 22:04:36'),
 (4, 'Spelling Bee Championship', 'spelling-bee', 'Academic Precision & Stage Confidence', 'High-energy inter-school spelling bee celebrating linguistic talent, spelling precision, stage confidence, and academic camaraderie.', 'front/images/gallery/optimized/spelling-bee-01.webp', 6, 1, 1, '2026-10-11 16:36:13', '2026-10-14 22:04:36'),
 (5, 'General Community & Cohorts', 'general', 'Youth Mentorship & Excursions', 'Cohort digital training graduations, student excursions to Ikogosi Warm Springs, charity love sales, and volunteer outreach across Ekiti State.', 'front/images/gallery/optimized/general-01.webp', 8, 1, 1, '2026-10-11 16:36:13', '2026-10-14 22:04:36'),
@@ -575,7 +576,7 @@ CREATE TABLE `gallery_photos` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `gallery_photos` (2070 rows)
+-- Dumping data for table `gallery_photos` (2055 rows)
 --
 
 LOCK TABLES `gallery_photos` WRITE;
@@ -691,16 +692,6 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (232, 11, 'uploads/gallery/photos/1792077052_bKup0lu7ey0C.webp', NULL, 'Reading Competition 2026', '2026', 1, 3, '2026-10-15 15:10:52', '2026-10-29 15:54:43'),
 (233, 11, 'uploads/gallery/photos/1792077053_BiHRAVrjQKV3.webp', NULL, 'Reading Competition 2026', '2026', 1, 4, '2026-10-15 15:10:53', '2026-10-29 15:54:43'),
 (234, 11, 'uploads/gallery/photos/1792077054_6hSdbZxbbsFi.webp', NULL, 'Reading Competition 2026', '2026', 1, 5, '2026-10-15 15:10:54', '2026-10-29 15:54:43'),
-(235, 5, 'uploads/media/gallery/1793275663_UJeTeHzcn48q.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Copy Of Img 4739', NULL, 1, 26, '2026-10-29 12:07:47', '2026-10-29 15:54:43'),
-(236, 5, 'uploads/media/gallery/1793275667_m1zRBiuYK9A0.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0001', NULL, 1, 36, '2026-10-29 12:07:48', '2026-10-29 15:54:43'),
-(237, 5, 'uploads/media/gallery/1793275668_ZMW1dx8NswlT.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0002', NULL, 1, 46, '2026-10-29 12:07:49', '2026-10-29 15:54:43'),
-(238, 5, 'uploads/media/gallery/1793275669_raLsD0RJ1JJ2.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0003', NULL, 1, 56, '2026-10-29 12:07:50', '2026-10-29 15:54:43'),
-(239, 5, 'uploads/media/gallery/1793275670_vvnHr1JbzTGW.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0004', NULL, 1, 66, '2026-10-29 12:07:51', '2026-10-29 15:54:43'),
-(240, 5, 'uploads/media/gallery/1793275697_2n3i169r5Dn6.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Copy Of Img 4739', NULL, 1, 76, '2026-10-29 12:08:21', '2026-10-29 15:54:43'),
-(241, 5, 'uploads/media/gallery/1793275701_gC5SUYr9tWk7.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0001', NULL, 1, 86, '2026-10-29 12:08:22', '2026-10-29 15:54:43'),
-(242, 5, 'uploads/media/gallery/1793275702_lXTSWWvgqDpy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0002', NULL, 1, 96, '2026-10-29 12:08:23', '2026-10-29 15:54:43'),
-(243, 5, 'uploads/media/gallery/1793275703_KWXS9c06zsYe.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0003', NULL, 0, 106, '2026-10-29 12:08:24', '2026-10-29 15:54:43'),
-(244, 5, 'uploads/media/gallery/1793275704_EMOgrmq8cKB7.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0004', NULL, 0, 116, '2026-10-29 12:08:25', '2026-10-29 15:54:43'),
 (245, 5, 'uploads/media/gallery/1793276523_aYUykvBKB4CR.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Copy Of Img 4739', '2024', 0, 126, '2026-10-29 12:22:06', '2026-10-29 15:54:43'),
 (246, 5, 'uploads/media/gallery/1793276527_LMv4INUaYphs.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0001', '2024', 0, 136, '2026-10-29 12:22:07', '2026-10-29 15:54:43'),
 (247, 5, 'uploads/media/gallery/1793276528_V3sLsItPVbue.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0002', '2024', 0, 146, '2026-10-29 12:22:08', '2026-10-29 15:54:43'),
@@ -732,8 +723,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (273, 2, 'uploads/media/techday/2024/1793278545_lPUdv6ffom0K.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9635', '2024', 1, 220, '2026-10-29 12:55:46', '2026-10-29 15:54:43'),
 (274, 2, 'uploads/media/techday/2024/1793278546_t1zi0VGDWe4T.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9643', '2024', 1, 230, '2026-10-29 12:55:47', '2026-10-29 15:54:43'),
 (275, 2, 'uploads/media/techday/2024/1793278547_AwCGmtPseViS.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9645', '2024', 1, 240, '2026-10-29 12:55:48', '2026-10-29 15:54:43'),
-(276, 2, 'uploads/media/techday/2024/1793278548_vOTtcpdOZHXu.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9650', '2024', 1, 250, '2026-10-29 12:55:49', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(276, 2, 'uploads/media/techday/2024/1793278548_vOTtcpdOZHXu.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9650', '2024', 1, 250, '2026-10-29 12:55:49', '2026-10-29 15:54:43'),
 (277, 2, 'uploads/media/techday/2024/1793278550_3rfCDktLAONq.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9651', '2024', 1, 260, '2026-10-29 12:55:50', '2026-10-29 15:54:43'),
 (278, 2, 'uploads/media/techday/2024/1793278551_f3MGeq64tt1r.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9666', '2024', 1, 270, '2026-10-29 12:55:52', '2026-10-29 15:54:43'),
 (279, 2, 'uploads/media/techday/2024/1793278552_y8lSJZ2vg5Sx.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9667', '2024', 1, 280, '2026-10-29 12:55:53', '2026-10-29 15:54:43'),
@@ -743,7 +733,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (283, 2, 'uploads/media/techday/2024/1793278557_455G42TDDf2p.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9681', '2024', 1, 320, '2026-10-29 12:55:57', '2026-10-29 15:54:43'),
 (284, 2, 'uploads/media/techday/2024/1793278558_MGzNBo6Y2f4N.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9688', '2024', 1, 330, '2026-10-29 12:56:01', '2026-10-29 15:54:43'),
 (285, 2, 'uploads/media/techday/2024/1793278561_Vy39MnJ2Oz8U.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9690', '2024', 1, 340, '2026-10-29 12:56:04', '2026-10-29 15:54:43'),
-(286, 2, 'uploads/media/techday/2024/1793278564_PD3w8C2TEzgp.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9691', '2024', 1, 350, '2026-10-29 12:56:07', '2026-10-29 15:54:43'),
+(286, 2, 'uploads/media/techday/2024/1793278564_PD3w8C2TEzgp.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9691', '2024', 1, 350, '2026-10-29 12:56:07', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (287, 2, 'uploads/media/techday/2024/1793278568_QXjFCUScJBBL.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9693', '2024', 1, 360, '2026-10-29 12:56:08', '2026-10-29 15:54:43'),
 (288, 2, 'uploads/media/techday/2024/1793278569_7QVpJXmAcylV.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9694', '2024', 1, 370, '2026-10-29 12:56:09', '2026-10-29 15:54:43'),
 (289, 2, 'uploads/media/techday/2024/1793278570_jDzPrv9wkym4.webp', 'Ijero Tech Day 2024 Highlights', 'ITD 2024 - IMG_9700', '2024', 1, 380, '2026-10-29 12:56:10', '2026-10-29 15:54:43'),
@@ -783,8 +774,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (323, 1, 'uploads/media/techday/2025/1793278618_OlTnxw7Qy6tQ.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6219', '2025', 1, 290, '2026-10-29 12:56:59', '2026-10-29 15:54:43'),
 (324, 1, 'uploads/media/techday/2025/1793278620_mx9O90HZxYK1.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6223', '2025', 1, 300, '2026-10-29 12:57:01', '2026-10-29 15:54:43'),
 (325, 1, 'uploads/media/techday/2025/1793278621_hsNmq0G1QzzV.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6230', '2025', 1, 310, '2026-10-29 12:57:02', '2026-10-29 15:54:43'),
-(326, 1, 'uploads/media/techday/2025/1793278623_kPdqmkwqKgX3.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6233', '2025', 1, 320, '2026-10-29 12:57:04', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(326, 1, 'uploads/media/techday/2025/1793278623_kPdqmkwqKgX3.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6233', '2025', 1, 320, '2026-10-29 12:57:04', '2026-10-29 15:54:43'),
 (327, 1, 'uploads/media/techday/2025/1793278625_HR9BCWR9gK2T.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6235', '2025', 1, 330, '2026-10-29 12:57:06', '2026-10-29 15:54:43'),
 (328, 1, 'uploads/media/techday/2025/1793278627_R1oPuW1ayXu8.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6236', '2025', 1, 340, '2026-10-29 12:57:07', '2026-10-29 15:54:43'),
 (329, 1, 'uploads/media/techday/2025/1793278628_2nQVlYCaWwqO.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6238', '2025', 1, 350, '2026-10-29 12:57:09', '2026-10-29 15:54:43'),
@@ -794,7 +784,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (333, 1, 'uploads/media/techday/2025/1793278633_Lgrf73Skvm3B.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6259', '2025', 1, 390, '2026-10-29 12:57:15', '2026-10-29 15:54:43'),
 (334, 1, 'uploads/media/techday/2025/1793278636_Vc2Ni72y5dch.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6268', '2025', 1, 400, '2026-10-29 12:57:16', '2026-10-29 15:54:43'),
 (335, 1, 'uploads/media/techday/2025/1793278637_oeXLiNSv9CV8.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6277', '2025', 1, 410, '2026-10-29 12:57:17', '2026-10-29 15:54:43'),
-(336, 1, 'uploads/media/techday/2025/1793278638_sxtzJ0Uqfzis.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6279', '2025', 1, 420, '2026-10-29 12:57:18', '2026-10-29 15:54:43'),
+(336, 1, 'uploads/media/techday/2025/1793278638_sxtzJ0Uqfzis.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6279', '2025', 1, 420, '2026-10-29 12:57:18', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (337, 1, 'uploads/media/techday/2025/1793278639_CLVMVnDiC2zs.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6292', '2025', 1, 430, '2026-10-29 12:57:19', '2026-10-29 15:54:43'),
 (338, 1, 'uploads/media/techday/2025/1793278640_sIhEFEe4ySvE.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6323', '2025', 1, 440, '2026-10-29 12:57:21', '2026-10-29 15:54:43'),
 (339, 1, 'uploads/media/techday/2025/1793278642_3V6UDZjUJ1Uh.webp', 'Ijero Tech Day 2025 Highlights', 'ITD 2025 - IMG_6325', '2025', 1, 450, '2026-10-29 12:57:23', '2026-10-29 15:54:43'),
@@ -834,8 +825,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (373, 12, 'uploads/media/techday/2026/1793278705_02cCjn3UkFdo.webp', 'Ijero Tech Day 2026 Highlights', 'ITD 2026 - IMG_7278', '2026', 1, 350, '2026-10-29 12:58:25', '2026-10-29 15:54:43'),
 (374, 12, 'uploads/media/techday/2026/1793278706_EcUIGmA2ngfn.webp', 'Ijero Tech Day 2026 Highlights', 'ITD 2026 - IMG_7279', '2026', 1, 360, '2026-10-29 12:58:27', '2026-10-29 15:54:43'),
 (375, 12, 'uploads/media/techday/2026/1793278707_9CKZW4t2NIzn.webp', 'Ijero Tech Day 2026 Highlights', 'ITD 2026 - IMG_7286', '2026', 1, 370, '2026-10-29 12:58:28', '2026-10-29 15:54:43'),
-(376, 12, 'uploads/media/techday/2026/1793278709_hrIxTFJTOaEf.webp', 'Ijero Tech Day 2026 Highlights', 'ITD 2026 - IMG_7291', '2026', 1, 380, '2026-10-29 12:58:30', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(376, 12, 'uploads/media/techday/2026/1793278709_hrIxTFJTOaEf.webp', 'Ijero Tech Day 2026 Highlights', 'ITD 2026 - IMG_7291', '2026', 1, 380, '2026-10-29 12:58:30', '2026-10-29 15:54:43'),
 (377, 12, 'uploads/media/techday/2026/1793278711_tB9BVl9h4Lqu.webp', 'Ijero Tech Day 2026 Highlights', 'ITD 2026 - IMG_7293', '2026', 1, 390, '2026-10-29 12:58:32', '2026-10-29 15:54:43'),
 (378, 12, 'uploads/media/techday/2026/1793278713_ahAgSWUhNiN4.webp', 'Ijero Tech Day 2026 Highlights', 'ITD 2026 - IMG_7303', '2026', 1, 400, '2026-10-29 12:58:34', '2026-10-29 15:54:43'),
 (379, 12, 'uploads/media/techday/2026/1793278714_0j8JE9mqsD5T.webp', 'Ijero Tech Day 2026 Highlights', 'ITD 2026 - IMG_7304', '2026', 1, 410, '2026-10-29 12:58:35', '2026-10-29 15:54:43'),
@@ -845,7 +835,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (383, 5, 'uploads/media/gallery/1793280581_36RDJhpAYLA1.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0006', '2024', 0, 186, '2026-10-29 13:29:41', '2026-10-29 15:54:43'),
 (384, 5, 'uploads/media/gallery/1793280582_FMMetXXDO9JA.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0007', '2024', 0, 196, '2026-10-29 13:29:42', '2026-10-29 15:54:43'),
 (385, 5, 'uploads/media/gallery/1793280583_r4zkxDki7OjX.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0008', '2024', 0, 206, '2026-10-29 13:29:43', '2026-10-29 15:54:43'),
-(386, 5, 'uploads/media/gallery/1793280584_iFLgf0naNoVk.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0009', '2024', 0, 216, '2026-10-29 13:29:44', '2026-10-29 15:54:43'),
+(386, 5, 'uploads/media/gallery/1793280584_iFLgf0naNoVk.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0009', '2024', 0, 216, '2026-10-29 13:29:44', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (387, 5, 'uploads/media/gallery/1793280585_wVV1EZ6AXtAL.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0010', '2024', 0, 226, '2026-10-29 13:29:45', '2026-10-29 15:54:43'),
 (388, 5, 'uploads/media/gallery/1793280585_kVR9xBhVOgbo.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0011', '2024', 0, 236, '2026-10-29 13:29:46', '2026-10-29 15:54:43'),
 (389, 5, 'uploads/media/gallery/1793280586_qpetessUOu0p.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0012', '2024', 0, 246, '2026-10-29 13:29:47', '2026-10-29 15:54:43'),
@@ -885,8 +876,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (423, 5, 'uploads/media/gallery/1793280623_tKXciVjRnuVy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0056', '2024', 0, 586, '2026-10-29 13:30:23', '2026-10-29 15:54:43'),
 (424, 5, 'uploads/media/gallery/1793280624_ZZDAEyzDpYOT.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0057', '2024', 0, 596, '2026-10-29 13:30:24', '2026-10-29 15:54:43'),
 (425, 5, 'uploads/media/gallery/1793280625_HfevBQ2VugBd.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0058', '2024', 0, 606, '2026-10-29 13:30:26', '2026-10-29 15:54:43'),
-(426, 5, 'uploads/media/gallery/1793280626_7tQSLPlbhInB.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0059', '2024', 0, 616, '2026-10-29 13:30:26', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(426, 5, 'uploads/media/gallery/1793280626_7tQSLPlbhInB.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0059', '2024', 0, 616, '2026-10-29 13:30:26', '2026-10-29 15:54:43'),
 (427, 5, 'uploads/media/gallery/1793280627_fiYZjfxjWlyz.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0060', '2024', 0, 626, '2026-10-29 13:30:27', '2026-10-29 15:54:43'),
 (428, 5, 'uploads/media/gallery/1793280628_kNtwcd2iNcur.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0061(1)', '2024', 0, 636, '2026-10-29 13:30:28', '2026-10-29 15:54:43'),
 (429, 5, 'uploads/media/gallery/1793280629_MeOxm3Jj7yys.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0063(1)', '2024', 0, 646, '2026-10-29 13:30:29', '2026-10-29 15:54:43'),
@@ -896,7 +886,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (433, 5, 'uploads/media/gallery/1793280633_AHpXh9FC6jAe.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0067(1)', '2024', 0, 686, '2026-10-29 13:30:33', '2026-10-29 15:54:43'),
 (434, 5, 'uploads/media/gallery/1793280633_3J7Ks87v0TyY.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0068', '2024', 0, 696, '2026-10-29 13:30:34', '2026-10-29 15:54:43'),
 (435, 5, 'uploads/media/gallery/1793280634_2wnfHxHlGhlY.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0069', '2024', 0, 706, '2026-10-29 13:30:34', '2026-10-29 15:54:43'),
-(436, 5, 'uploads/media/gallery/1793280635_8OntxdSKpwsm.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0070', '2024', 0, 716, '2026-10-29 13:30:35', '2026-10-29 15:54:43'),
+(436, 5, 'uploads/media/gallery/1793280635_8OntxdSKpwsm.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0070', '2024', 0, 716, '2026-10-29 13:30:35', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (437, 5, 'uploads/media/gallery/1793280636_Xi863YaIHywq.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0071', '2024', 0, 726, '2026-10-29 13:30:36', '2026-10-29 15:54:43'),
 (438, 5, 'uploads/media/gallery/1793280637_xzXTpWgTQGj3.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0072', '2024', 0, 736, '2026-10-29 13:30:37', '2026-10-29 15:54:43'),
 (439, 5, 'uploads/media/gallery/1793280638_LQRzyLJUogAO.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0079', '2024', 0, 746, '2026-10-29 13:30:38', '2026-10-29 15:54:43'),
@@ -936,8 +927,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (473, 5, 'uploads/media/gallery/1793280670_Rw88DdDcOjI9.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0750', '2024', 0, 1086, '2026-10-29 13:31:10', '2026-10-29 15:54:43'),
 (474, 5, 'uploads/media/gallery/1793280670_GDrlMEaq3xjw.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0751', '2024', 0, 1096, '2026-10-29 13:31:11', '2026-10-29 15:54:43'),
 (475, 5, 'uploads/media/gallery/1793280671_5Iz1EBiZvfQg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0753', '2024', 0, 1106, '2026-10-29 13:31:12', '2026-10-29 15:54:43'),
-(476, 5, 'uploads/media/gallery/1793280672_F2cfdimHwyUg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0754', '2024', 0, 1116, '2026-10-29 13:31:12', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(476, 5, 'uploads/media/gallery/1793280672_F2cfdimHwyUg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0754', '2024', 0, 1116, '2026-10-29 13:31:12', '2026-10-29 15:54:43'),
 (477, 5, 'uploads/media/gallery/1793280673_6Y4lAWxMgjxA.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0755', '2024', 0, 1126, '2026-10-29 13:31:13', '2026-10-29 15:54:43'),
 (478, 5, 'uploads/media/gallery/1793280674_QW5KFH3Jfg9m.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0757', '2024', 0, 1136, '2026-10-29 13:31:14', '2026-10-29 15:54:43'),
 (479, 5, 'uploads/media/gallery/1793280675_tEOHmvGZqWHz.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0758', '2024', 0, 1146, '2026-10-29 13:31:15', '2026-10-29 15:54:43'),
@@ -947,7 +937,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (483, 5, 'uploads/media/gallery/1793280678_w0O1NxQwLelI.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0762', '2024', 0, 1186, '2026-10-29 13:31:18', '2026-10-29 15:54:43'),
 (484, 5, 'uploads/media/gallery/1793280679_CgD9OUFsMhB4.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0763', '2024', 0, 1196, '2026-10-29 13:31:19', '2026-10-29 15:54:43'),
 (485, 5, 'uploads/media/gallery/1793280680_LH8v228FdRqq.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0764', '2024', 0, 1206, '2026-10-29 13:31:20', '2026-10-29 15:54:43'),
-(486, 5, 'uploads/media/gallery/1793280681_owePlvv1BOQx.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0765', '2024', 0, 1216, '2026-10-29 13:31:21', '2026-10-29 15:54:43'),
+(486, 5, 'uploads/media/gallery/1793280681_owePlvv1BOQx.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0765', '2024', 0, 1216, '2026-10-29 13:31:21', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (487, 5, 'uploads/media/gallery/1793280681_2UDya7PHVO8u.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0766', '2024', 0, 1226, '2026-10-29 13:31:22', '2026-10-29 15:54:43'),
 (488, 5, 'uploads/media/gallery/1793280682_eb6L0oAuiDNK.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0767', '2024', 0, 1236, '2026-10-29 13:31:22', '2026-10-29 15:54:43'),
 (489, 5, 'uploads/media/gallery/1793280683_DZh0c7bz8HMh.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0768', '2024', 0, 1246, '2026-10-29 13:31:23', '2026-10-29 15:54:43'),
@@ -987,8 +978,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (523, 5, 'uploads/media/gallery/1793280717_Jx6r3X3aHOAS.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0805', '2024', 0, 1586, '2026-10-29 13:32:01', '2026-10-29 15:54:43'),
 (524, 5, 'uploads/media/gallery/1793280722_Vyfwy0qjXi6b.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0806', '2024', 0, 1596, '2026-10-29 13:32:02', '2026-10-29 15:54:43'),
 (525, 5, 'uploads/media/gallery/1793280723_poNoAwaKoZ03.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0807', '2024', 0, 1606, '2026-10-29 13:32:03', '2026-10-29 15:54:43'),
-(526, 5, 'uploads/media/gallery/1793280724_WXMIWihMMzyX.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0808', '2024', 0, 1616, '2026-10-29 13:32:05', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(526, 5, 'uploads/media/gallery/1793280724_WXMIWihMMzyX.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0808', '2024', 0, 1616, '2026-10-29 13:32:05', '2026-10-29 15:54:43'),
 (527, 5, 'uploads/media/gallery/1793280725_Vwmp7zKxCFuT.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0809', '2024', 0, 1626, '2026-10-29 13:32:06', '2026-10-29 15:54:43'),
 (528, 5, 'uploads/media/gallery/1793280727_Ayxuz5194H9M.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0810', '2024', 0, 1636, '2026-10-29 13:32:07', '2026-10-29 15:54:43'),
 (529, 5, 'uploads/media/gallery/1793280728_RogxbRU3EVKU.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0811', '2024', 0, 1646, '2026-10-29 13:32:08', '2026-10-29 15:54:43'),
@@ -998,7 +988,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (533, 5, 'uploads/media/gallery/1793280732_xqgLhZgyD8iF.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0816', '2024', 0, 1686, '2026-10-29 13:32:12', '2026-10-29 15:54:43'),
 (534, 5, 'uploads/media/gallery/1793280733_BGjZ5kxNHCxI.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0817', '2024', 0, 1696, '2026-10-29 13:32:13', '2026-10-29 15:54:43'),
 (535, 5, 'uploads/media/gallery/1793280734_LFLXEjg2X4mD.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0818', '2024', 0, 1706, '2026-10-29 13:32:14', '2026-10-29 15:54:43'),
-(536, 5, 'uploads/media/gallery/1793280735_lKwSSVUxoPHc.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0819', '2024', 0, 1716, '2026-10-29 13:32:15', '2026-10-29 15:54:43'),
+(536, 5, 'uploads/media/gallery/1793280735_lKwSSVUxoPHc.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0819', '2024', 0, 1716, '2026-10-29 13:32:15', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (537, 5, 'uploads/media/gallery/1793280736_ksFvKvV5necv.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0820', '2024', 0, 1726, '2026-10-29 13:32:16', '2026-10-29 15:54:43'),
 (538, 5, 'uploads/media/gallery/1793280737_muOC56eFKnxm.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0824', '2024', 0, 1736, '2026-10-29 13:32:17', '2026-10-29 15:54:43'),
 (539, 5, 'uploads/media/gallery/1793280738_wN2lndoV402B.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0825', '2024', 0, 1746, '2026-10-29 13:32:18', '2026-10-29 15:54:43'),
@@ -1038,8 +1029,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (573, 5, 'uploads/media/gallery/1793280772_7rGdorlkflTU.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0863', '2024', 0, 2086, '2026-10-29 13:32:52', '2026-10-29 15:54:43'),
 (574, 5, 'uploads/media/gallery/1793280773_1CIocElvzA03.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0864', '2024', 0, 2096, '2026-10-29 13:32:53', '2026-10-29 15:54:43'),
 (575, 5, 'uploads/media/gallery/1793280774_GMO0qixMXPMt.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0865', '2024', 0, 2106, '2026-10-29 13:32:54', '2026-10-29 15:54:43'),
-(576, 5, 'uploads/media/gallery/1793280774_rxp1vk6OBBwW.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0866', '2024', 0, 2116, '2026-10-29 13:32:55', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(576, 5, 'uploads/media/gallery/1793280774_rxp1vk6OBBwW.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0866', '2024', 0, 2116, '2026-10-29 13:32:55', '2026-10-29 15:54:43'),
 (577, 5, 'uploads/media/gallery/1793280775_M3Mw9ZL955mo.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0867', '2024', 0, 2126, '2026-10-29 13:32:56', '2026-10-29 15:54:43'),
 (578, 5, 'uploads/media/gallery/1793280776_BkMRvimqHGxS.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0868', '2024', 0, 2136, '2026-10-29 13:32:56', '2026-10-29 15:54:43'),
 (579, 5, 'uploads/media/gallery/1793280777_QOuMUWWyqU1a.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0869', '2024', 0, 2146, '2026-10-29 13:32:57', '2026-10-29 15:54:43'),
@@ -1049,7 +1039,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (583, 5, 'uploads/media/gallery/1793280782_SbEx3yaRUQA8.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0873', '2024', 0, 2186, '2026-10-29 13:33:03', '2026-10-29 15:54:43'),
 (584, 5, 'uploads/media/gallery/1793280783_Fv8Ob23xCC3C.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0874', '2024', 0, 2196, '2026-10-29 13:33:03', '2026-10-29 15:54:43'),
 (585, 5, 'uploads/media/gallery/1793280784_Zk5nElBTO04n.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0875', '2024', 0, 2206, '2026-10-29 13:33:04', '2026-10-29 15:54:43'),
-(586, 5, 'uploads/media/gallery/1793280785_U5aYeg75TILU.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0876', '2024', 0, 2216, '2026-10-29 13:33:05', '2026-10-29 15:54:43'),
+(586, 5, 'uploads/media/gallery/1793280785_U5aYeg75TILU.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0876', '2024', 0, 2216, '2026-10-29 13:33:05', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (587, 5, 'uploads/media/gallery/1793280786_35CctDhloz2g.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0877', '2024', 0, 2226, '2026-10-29 13:33:06', '2026-10-29 15:54:43'),
 (588, 5, 'uploads/media/gallery/1793280787_GhmyJpTZAW6G.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0878', '2024', 0, 2236, '2026-10-29 13:33:07', '2026-10-29 15:54:43'),
 (589, 5, 'uploads/media/gallery/1793280788_2HVvwfFg9ty5.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0879', '2024', 0, 2246, '2026-10-29 13:33:08', '2026-10-29 15:54:43'),
@@ -1089,8 +1080,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (623, 5, 'uploads/media/gallery/1793280822_uaAmhZaiHmMq.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0917', '2024', 0, 2586, '2026-10-29 13:33:42', '2026-10-29 15:54:43'),
 (624, 5, 'uploads/media/gallery/1793280823_ym5LdErYfAb5.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0918', '2024', 0, 2596, '2026-10-29 13:33:43', '2026-10-29 15:54:43'),
 (625, 5, 'uploads/media/gallery/1793280824_BMpPZVFfvWhD.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0919', '2024', 0, 2606, '2026-10-29 13:33:44', '2026-10-29 15:54:43'),
-(626, 5, 'uploads/media/gallery/1793280825_95qt85azg29S.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0920', '2024', 0, 2616, '2026-10-29 13:33:45', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(626, 5, 'uploads/media/gallery/1793280825_95qt85azg29S.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0920', '2024', 0, 2616, '2026-10-29 13:33:45', '2026-10-29 15:54:43'),
 (627, 5, 'uploads/media/gallery/1793280826_i2uqyFKAx8GO.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0921', '2024', 0, 2626, '2026-10-29 13:33:46', '2026-10-29 15:54:43'),
 (628, 5, 'uploads/media/gallery/1793280827_Df2FPCT4Sata.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0922', '2024', 0, 2636, '2026-10-29 13:33:47', '2026-10-29 15:54:43'),
 (629, 5, 'uploads/media/gallery/1793280828_MXjhBi9pZwF0.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0923', '2024', 0, 2646, '2026-10-29 13:33:48', '2026-10-29 15:54:43'),
@@ -1100,7 +1090,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (633, 5, 'uploads/media/gallery/1793280832_5v5xBpNCbjw9.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0927', '2024', 0, 2686, '2026-10-29 13:33:52', '2026-10-29 15:54:43'),
 (634, 5, 'uploads/media/gallery/1793280833_1b6divDel4gF.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0928', '2024', 0, 2696, '2026-10-29 13:33:53', '2026-10-29 15:54:43'),
 (635, 5, 'uploads/media/gallery/1793280834_LS40ZtOG0Shm.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0930', '2024', 0, 2706, '2026-10-29 13:33:55', '2026-10-29 15:54:43'),
-(636, 5, 'uploads/media/gallery/1793280835_ZZT8w7fI1bYL.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0931', '2024', 0, 2716, '2026-10-29 13:33:56', '2026-10-29 15:54:43'),
+(636, 5, 'uploads/media/gallery/1793280835_ZZT8w7fI1bYL.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0931', '2024', 0, 2716, '2026-10-29 13:33:56', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (637, 5, 'uploads/media/gallery/1793280836_jjQdRK3jC6WA.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0932', '2024', 0, 2726, '2026-10-29 13:33:57', '2026-10-29 15:54:43'),
 (638, 5, 'uploads/media/gallery/1793280837_eHbfO2rRdFJ4.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0933', '2024', 0, 2736, '2026-10-29 13:33:58', '2026-10-29 15:54:43'),
 (639, 5, 'uploads/media/gallery/1793280838_MqCrBMPFuOn3.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0937', '2024', 0, 2746, '2026-10-29 13:33:59', '2026-10-29 15:54:43'),
@@ -1140,8 +1131,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (673, 5, 'uploads/media/gallery/1793280872_1E7XVj2FZs2s.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0981', '2024', 0, 3086, '2026-10-29 13:34:32', '2026-10-29 15:54:43'),
 (674, 5, 'uploads/media/gallery/1793280873_weliI2Y6WSGX.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0982', '2024', 0, 3096, '2026-10-29 13:34:33', '2026-10-29 15:54:43'),
 (675, 5, 'uploads/media/gallery/1793280874_7ixqQz9TwDlS.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0983', '2024', 0, 3106, '2026-10-29 13:34:34', '2026-10-29 15:54:43'),
-(676, 5, 'uploads/media/gallery/1793280875_GE1NkfwvZV5t.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0984', '2024', 0, 3116, '2026-10-29 13:34:35', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(676, 5, 'uploads/media/gallery/1793280875_GE1NkfwvZV5t.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0984', '2024', 0, 3116, '2026-10-29 13:34:35', '2026-10-29 15:54:43'),
 (677, 5, 'uploads/media/gallery/1793280876_VFu5akJXXr7r.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0985', '2024', 0, 3126, '2026-10-29 13:34:37', '2026-10-29 15:54:43'),
 (678, 5, 'uploads/media/gallery/1793280878_MhTXrzes6vJl.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0986', '2024', 0, 3136, '2026-10-29 13:34:40', '2026-10-29 15:54:43'),
 (679, 5, 'uploads/media/gallery/1793280881_lGgoxMDQRjpq.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0987', '2024', 0, 3146, '2026-10-29 13:34:41', '2026-10-29 15:54:43'),
@@ -1151,7 +1141,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (683, 5, 'uploads/media/gallery/1793280886_zYAVOURsqAdr.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0991', '2024', 0, 3186, '2026-10-29 13:34:50', '2026-10-29 15:54:43'),
 (684, 5, 'uploads/media/gallery/1793280890_510V5wMOcLYo.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 0993', '2024', 0, 3196, '2026-10-29 13:34:52', '2026-10-29 15:54:43'),
 (685, 5, 'uploads/media/gallery/1793280893_a7IPfyY6mdqC.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1302', '2024', 0, 3206, '2026-10-29 13:34:53', '2026-10-29 15:54:43'),
-(686, 5, 'uploads/media/gallery/1793280894_DhoB0vMTaMgg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1303', '2024', 0, 3216, '2026-10-29 13:34:54', '2026-10-29 15:54:43'),
+(686, 5, 'uploads/media/gallery/1793280894_DhoB0vMTaMgg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1303', '2024', 0, 3216, '2026-10-29 13:34:54', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (687, 5, 'uploads/media/gallery/1793280895_dXSW09W2rPjs.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1304', '2024', 0, 3226, '2026-10-29 13:34:55', '2026-10-29 15:54:43'),
 (688, 5, 'uploads/media/gallery/1793280896_kaE3lLGnfLaL.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1305', '2024', 0, 3236, '2026-10-29 13:34:56', '2026-10-29 15:54:43'),
 (689, 5, 'uploads/media/gallery/1793280896_VRIcgUEsCd9U.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1306', '2024', 0, 3246, '2026-10-29 13:34:57', '2026-10-29 15:54:43'),
@@ -1191,8 +1182,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (723, 5, 'uploads/media/gallery/1793280930_1FnKg9ulQG1m.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1360', '2024', 0, 3586, '2026-10-29 13:35:31', '2026-10-29 15:54:43'),
 (724, 5, 'uploads/media/gallery/1793280931_zyAZajwEsXKj.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1361', '2024', 0, 3596, '2026-10-29 13:35:32', '2026-10-29 15:54:43'),
 (725, 5, 'uploads/media/gallery/1793280932_OB1kwlhurP13.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1362', '2024', 0, 3606, '2026-10-29 13:35:33', '2026-10-29 15:54:43'),
-(726, 5, 'uploads/media/gallery/1793280933_Wq8qYeSnMO7P.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1363', '2024', 0, 3616, '2026-10-29 13:35:34', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(726, 5, 'uploads/media/gallery/1793280933_Wq8qYeSnMO7P.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1363', '2024', 0, 3616, '2026-10-29 13:35:34', '2026-10-29 15:54:43'),
 (727, 5, 'uploads/media/gallery/1793280935_Y7jmYbMXKLh0.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1368', '2024', 0, 3626, '2026-10-29 13:35:35', '2026-10-29 15:54:43'),
 (728, 5, 'uploads/media/gallery/1793280936_SKbah7DYefo2.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1369', '2024', 0, 3636, '2026-10-29 13:35:36', '2026-10-29 15:54:43'),
 (729, 5, 'uploads/media/gallery/1793280937_y5GXvaxIaRtS.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1370', '2024', 0, 3646, '2026-10-29 13:35:37', '2026-10-29 15:54:43'),
@@ -1202,7 +1192,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (733, 5, 'uploads/media/gallery/1793280941_YpqtwNLzeqrK.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1375', '2024', 0, 3686, '2026-10-29 13:35:41', '2026-10-29 15:54:43'),
 (734, 5, 'uploads/media/gallery/1793280942_8X1z2GYS9p4D.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1376', '2024', 0, 3696, '2026-10-29 13:35:42', '2026-10-29 15:54:43'),
 (735, 5, 'uploads/media/gallery/1793280943_C1X3URw0Yzb2.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1377', '2024', 0, 3706, '2026-10-29 13:35:43', '2026-10-29 15:54:43'),
-(736, 5, 'uploads/media/gallery/1793280944_9zJ46EBrO522.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1378', '2024', 0, 3716, '2026-10-29 13:35:44', '2026-10-29 15:54:43'),
+(736, 5, 'uploads/media/gallery/1793280944_9zJ46EBrO522.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1378', '2024', 0, 3716, '2026-10-29 13:35:44', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (737, 5, 'uploads/media/gallery/1793280945_Ciz7K3v6YAp3.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1379', '2024', 0, 3726, '2026-10-29 13:35:45', '2026-10-29 15:54:43'),
 (738, 5, 'uploads/media/gallery/1793280946_79XLnW3LOX1P.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1380', '2024', 0, 3736, '2026-10-29 13:35:46', '2026-10-29 15:54:43'),
 (739, 5, 'uploads/media/gallery/1793280947_FhLT4UV8M0xV.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1381', '2024', 0, 3746, '2026-10-29 13:35:47', '2026-10-29 15:54:43'),
@@ -1242,8 +1233,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (773, 5, 'uploads/media/gallery/1793280981_NmzNJAhy5Isd.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1507', '2024', 0, 4086, '2026-10-29 13:36:22', '2026-10-29 15:54:43'),
 (774, 5, 'uploads/media/gallery/1793280982_I0hpecOmQXVU.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1508', '2024', 0, 4096, '2026-10-29 13:36:22', '2026-10-29 15:54:43'),
 (775, 5, 'uploads/media/gallery/1793280983_Hvy25SwxzWxg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1509', '2024', 0, 4106, '2026-10-29 13:36:23', '2026-10-29 15:54:43'),
-(776, 5, 'uploads/media/gallery/1793280984_i3jaaVZir8Kf.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1510', '2024', 0, 4116, '2026-10-29 13:36:24', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(776, 5, 'uploads/media/gallery/1793280984_i3jaaVZir8Kf.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1510', '2024', 0, 4116, '2026-10-29 13:36:24', '2026-10-29 15:54:43'),
 (777, 5, 'uploads/media/gallery/1793280985_xAbxGs9szyvm.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1578', '2024', 0, 4126, '2026-10-29 13:36:26', '2026-10-29 15:54:43'),
 (778, 5, 'uploads/media/gallery/1793280986_9wLbtLsROYLD.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1579', '2024', 0, 4136, '2026-10-29 13:36:27', '2026-10-29 15:54:43'),
 (779, 5, 'uploads/media/gallery/1793280988_eun4jbnDAjvh.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1580', '2024', 0, 4146, '2026-10-29 13:36:28', '2026-10-29 15:54:43'),
@@ -1253,7 +1243,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (783, 5, 'uploads/media/gallery/1793280994_1gdhSfBXBT6N.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1585', '2024', 0, 4186, '2026-10-29 13:36:34', '2026-10-29 15:54:43'),
 (784, 5, 'uploads/media/gallery/1793280995_epKmVmv5dD8F.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1592', '2024', 0, 4196, '2026-10-29 13:36:37', '2026-10-29 15:54:43'),
 (785, 5, 'uploads/media/gallery/1793280998_CDYyM1koiRxs.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1593', '2024', 0, 4206, '2026-10-29 13:36:38', '2026-10-29 15:54:43'),
-(786, 5, 'uploads/media/gallery/1793280999_b51S1p0XP4RP.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1594', '2024', 0, 4216, '2026-10-29 13:36:41', '2026-10-29 15:54:43'),
+(786, 5, 'uploads/media/gallery/1793280999_b51S1p0XP4RP.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1594', '2024', 0, 4216, '2026-10-29 13:36:41', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (787, 5, 'uploads/media/gallery/1793281002_wlSWqlSZf8f2.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1595', '2024', 0, 4226, '2026-10-29 13:36:42', '2026-10-29 15:54:43'),
 (788, 5, 'uploads/media/gallery/1793281003_9S9sLxWdYafO.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1596', '2024', 0, 4236, '2026-10-29 13:36:44', '2026-10-29 15:54:43'),
 (789, 5, 'uploads/media/gallery/1793281005_YGhmN1BHvu0y.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1614', '2024', 0, 4246, '2026-10-29 13:36:45', '2026-10-29 15:54:43'),
@@ -1293,8 +1284,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (823, 5, 'uploads/media/gallery/1793281062_pW85MTt1I7JX.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1922', '2024', 0, 4586, '2026-10-29 13:37:43', '2026-10-29 15:54:43'),
 (824, 5, 'uploads/media/gallery/1793281064_jCQUgxLdjfNz.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1923', '2024', 0, 4596, '2026-10-29 13:37:45', '2026-10-29 15:54:43'),
 (825, 5, 'uploads/media/gallery/1793281066_xeo4GwGSIM36.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1924', '2024', 0, 4606, '2026-10-29 13:37:47', '2026-10-29 15:54:43'),
-(826, 5, 'uploads/media/gallery/1793281068_WCDJUecK0onh.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1925', '2024', 0, 4616, '2026-10-29 13:37:48', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(826, 5, 'uploads/media/gallery/1793281068_WCDJUecK0onh.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1925', '2024', 0, 4616, '2026-10-29 13:37:48', '2026-10-29 15:54:43'),
 (827, 5, 'uploads/media/gallery/1793281068_yBeyPUtA8j07.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1927', '2024', 0, 4626, '2026-10-29 13:37:49', '2026-10-29 15:54:43'),
 (829, 5, 'uploads/media/gallery/1793281070_YtqXv8LENEfz.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1929', '2024', 0, 4646, '2026-10-29 13:37:50', '2026-10-29 15:54:43'),
 (830, 5, 'uploads/media/gallery/1793281071_XKqwAJTwTLRD.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1931', '2024', 0, 4656, '2026-10-29 13:37:54', '2026-10-29 15:54:43'),
@@ -1304,7 +1294,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (834, 5, 'uploads/media/gallery/1793281080_IFJWf2LslpDv.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1936', '2024', 0, 4696, '2026-10-29 13:38:02', '2026-10-29 15:54:43'),
 (835, 5, 'uploads/media/gallery/1793281083_fVY3Y6HgZhhV.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1937', '2024', 0, 4706, '2026-10-29 13:38:05', '2026-10-29 15:54:43'),
 (836, 5, 'uploads/media/gallery/1793281086_xDK3eDyIE6tP.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1938', '2024', 0, 4716, '2026-10-29 13:38:07', '2026-10-29 15:54:43'),
-(837, 5, 'uploads/media/gallery/1793281088_8GeCpig54JyT.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1939', '2024', 0, 4726, '2026-10-29 13:38:08', '2026-10-29 15:54:43'),
+(837, 5, 'uploads/media/gallery/1793281088_8GeCpig54JyT.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1939', '2024', 0, 4726, '2026-10-29 13:38:08', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (838, 5, 'uploads/media/gallery/1793281089_h7HNy0ek4fBe.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1940', '2024', 0, 4736, '2026-10-29 13:38:09', '2026-10-29 15:54:43'),
 (839, 5, 'uploads/media/gallery/1793281090_hKpWDUn53dDw.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1941', '2024', 0, 4746, '2026-10-29 13:38:10', '2026-10-29 15:54:43'),
 (840, 5, 'uploads/media/gallery/1793281091_kezvJ5uQL3yn.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1942', '2024', 0, 4756, '2026-10-29 13:38:11', '2026-10-29 15:54:43'),
@@ -1344,8 +1335,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (874, 5, 'uploads/media/gallery/1793281149_Fv5TROFuGTUy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1977', '2024', 0, 5096, '2026-10-29 13:39:10', '2026-10-29 15:54:43'),
 (875, 5, 'uploads/media/gallery/1793281150_2hwydIzzSzsI.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1978', '2024', 0, 5106, '2026-10-29 13:39:11', '2026-10-29 15:54:43'),
 (876, 5, 'uploads/media/gallery/1793281152_Nc2CUTFHpi7O.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1979', '2024', 0, 5116, '2026-10-29 13:39:12', '2026-10-29 15:54:43'),
-(877, 5, 'uploads/media/gallery/1793281153_3Z3ovJTHmGp4.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1980', '2024', 0, 5126, '2026-10-29 13:39:13', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(877, 5, 'uploads/media/gallery/1793281153_3Z3ovJTHmGp4.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1980', '2024', 0, 5126, '2026-10-29 13:39:13', '2026-10-29 15:54:43'),
 (878, 5, 'uploads/media/gallery/1793281154_jBIHFLoCkniW.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1981', '2024', 0, 5136, '2026-10-29 13:39:15', '2026-10-29 15:54:43'),
 (879, 5, 'uploads/media/gallery/1793281156_5Zn6A3zfmfGt.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1983', '2024', 0, 5146, '2026-10-29 13:39:17', '2026-10-29 15:54:43'),
 (880, 5, 'uploads/media/gallery/1793281157_zeshhZYeCLW7.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1984', '2024', 0, 5156, '2026-10-29 13:39:18', '2026-10-29 15:54:43'),
@@ -1355,7 +1345,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (884, 5, 'uploads/media/gallery/1793281162_6py6ALV4gZ7s.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1990', '2024', 0, 5196, '2026-10-29 13:39:22', '2026-10-29 15:54:43'),
 (885, 5, 'uploads/media/gallery/1793281162_4Iw7s2T0aDbE.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1991', '2024', 0, 5206, '2026-10-29 13:39:23', '2026-10-29 15:54:43'),
 (886, 5, 'uploads/media/gallery/1793281163_oRyUxCD69N6S.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1992', '2024', 0, 5216, '2026-10-29 13:39:24', '2026-10-29 15:54:43'),
-(887, 5, 'uploads/media/gallery/1793281164_junyF833CGyl.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1993', '2024', 0, 5226, '2026-10-29 13:39:24', '2026-10-29 15:54:43'),
+(887, 5, 'uploads/media/gallery/1793281164_junyF833CGyl.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1993', '2024', 0, 5226, '2026-10-29 13:39:24', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (888, 5, 'uploads/media/gallery/1793281165_h3uYBhPN46d4.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1994', '2024', 0, 5236, '2026-10-29 13:39:25', '2026-10-29 15:54:43'),
 (889, 5, 'uploads/media/gallery/1793281166_WmfBs0AsP6yg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1995', '2024', 0, 5246, '2026-10-29 13:39:26', '2026-10-29 15:54:43'),
 (890, 5, 'uploads/media/gallery/1793281167_NaWQTCOJ9IEO.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 1996', '2024', 0, 5256, '2026-10-29 13:39:27', '2026-10-29 15:54:43'),
@@ -1395,8 +1386,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (924, 5, 'uploads/media/gallery/1793281240_exSqM8w1yvkD.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155150 098', '2025', 0, 5596, '2026-10-29 13:40:43', '2026-10-29 15:54:43'),
 (925, 5, 'uploads/media/gallery/1793281244_xRGWSXpIEe0y.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155150 927', '2025', 0, 5606, '2026-10-29 13:40:48', '2026-10-29 15:54:43'),
 (926, 5, 'uploads/media/gallery/1793281249_ijQ9DSKGtBRX.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155241 241', '2025', 0, 5616, '2026-10-29 13:40:53', '2026-10-29 15:54:43'),
-(927, 5, 'uploads/media/gallery/1793281254_bF0VCked3VyS.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155359 144', '2025', 0, 5626, '2026-10-29 13:40:57', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(927, 5, 'uploads/media/gallery/1793281254_bF0VCked3VyS.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155359 144', '2025', 0, 5626, '2026-10-29 13:40:57', '2026-10-29 15:54:43'),
 (928, 5, 'uploads/media/gallery/1793281258_Su3qieMyppw4.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155621 985', '2025', 0, 5636, '2026-10-29 13:41:01', '2026-10-29 15:54:43'),
 (929, 5, 'uploads/media/gallery/1793281262_HRWR6YCdV6dm.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155624 787', '2025', 0, 5646, '2026-10-29 13:41:07', '2026-10-29 15:54:43'),
 (930, 5, 'uploads/media/gallery/1793281268_oOUkvRyZaz4U.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155703 226', '2025', 0, 5656, '2026-10-29 13:41:11', '2026-10-29 15:54:43'),
@@ -1406,7 +1396,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (934, 5, 'uploads/media/gallery/1793281288_fsnejgTvR5Cg.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155838 563', '2025', 0, 5696, '2026-10-29 13:41:32', '2026-10-29 15:54:43'),
 (935, 5, 'uploads/media/gallery/1793281293_hbcyheNwKRZP.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155841 494', '2025', 0, 5706, '2026-10-29 13:41:35', '2026-10-29 15:54:43'),
 (936, 5, 'uploads/media/gallery/1793281296_9IRRJFveZIWW.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155843 187', '2025', 0, 5716, '2026-10-29 13:41:39', '2026-10-29 15:54:43'),
-(937, 5, 'uploads/media/gallery/1793281300_8pQDCMHo9JGz.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155845 148', '2025', 0, 5726, '2026-10-29 13:41:43', '2026-10-29 15:54:43'),
+(937, 5, 'uploads/media/gallery/1793281300_8pQDCMHo9JGz.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155845 148', '2025', 0, 5726, '2026-10-29 13:41:43', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (938, 5, 'uploads/media/gallery/1793281304_mC3TwOSQuBYH.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155847 281', '2025', 0, 5736, '2026-10-29 13:41:47', '2026-10-29 15:54:43'),
 (939, 5, 'uploads/media/gallery/1793281308_41kuq2UaQfJr.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155848 910', '2025', 0, 5746, '2026-10-29 13:41:52', '2026-10-29 15:54:43'),
 (940, 5, 'uploads/media/gallery/1793281312_mPNnHfuZQjgo.webp', 'Dzuels Foundation Archive (2025)', 'Foundation Archive - Img 20250509 155859 879', '2025', 0, 5756, '2026-10-29 13:41:56', '2026-10-29 15:54:43'),
@@ -1446,8 +1437,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (975, 5, 'uploads/media/gallery/1793281441_6oidweip9fra.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2033', '2024', 0, 6106, '2026-10-29 13:44:02', '2026-10-29 15:54:43'),
 (976, 5, 'uploads/media/gallery/1793281442_PWUqmPiNSBno.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2036', '2024', 0, 6116, '2026-10-29 13:44:03', '2026-10-29 15:54:43'),
 (977, 5, 'uploads/media/gallery/1793281444_B3EQUFFxcLwz.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2037', '2024', 0, 6126, '2026-10-29 13:44:04', '2026-10-29 15:54:43'),
-(978, 5, 'uploads/media/gallery/1793281445_4TYTjlpf2CZy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2038', '2024', 0, 6136, '2026-10-29 13:44:08', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(978, 5, 'uploads/media/gallery/1793281445_4TYTjlpf2CZy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2038', '2024', 0, 6136, '2026-10-29 13:44:08', '2026-10-29 15:54:43'),
 (979, 5, 'uploads/media/gallery/1793281448_wYNB8NPvxjUg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2039', '2024', 0, 6146, '2026-10-29 13:44:09', '2026-10-29 15:54:43'),
 (980, 5, 'uploads/media/gallery/1793281449_AGaUtzvzwv7n.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2040', '2024', 0, 6156, '2026-10-29 13:44:10', '2026-10-29 15:54:43'),
 (981, 5, 'uploads/media/gallery/1793281450_p2Bcol13iTWn.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2044', '2024', 0, 6166, '2026-10-29 13:44:11', '2026-10-29 15:54:43'),
@@ -1457,7 +1447,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (985, 5, 'uploads/media/gallery/1793281460_oErXl7R16sjn.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2048', '2024', 0, 6206, '2026-10-29 13:44:20', '2026-10-29 15:54:43'),
 (986, 5, 'uploads/media/gallery/1793281461_qgRRxObx4FfP.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2049', '2024', 0, 6216, '2026-10-29 13:44:21', '2026-10-29 15:54:43'),
 (987, 5, 'uploads/media/gallery/1793281462_0Rofm9i5ecyV.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2051', '2024', 0, 6226, '2026-10-29 13:44:24', '2026-10-29 15:54:43'),
-(988, 5, 'uploads/media/gallery/1793281465_4hjzTqC7NcXK.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2052', '2024', 0, 6236, '2026-10-29 13:44:25', '2026-10-29 15:54:43'),
+(988, 5, 'uploads/media/gallery/1793281465_4hjzTqC7NcXK.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2052', '2024', 0, 6236, '2026-10-29 13:44:25', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (989, 5, 'uploads/media/gallery/1793281466_3RXsWDHF04Jz.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2053', '2024', 0, 6246, '2026-10-29 13:44:26', '2026-10-29 15:54:43'),
 (990, 5, 'uploads/media/gallery/1793281467_QDRfiA0Py1KI.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2054', '2024', 0, 6256, '2026-10-29 13:44:27', '2026-10-29 15:54:43'),
 (991, 5, 'uploads/media/gallery/1793281468_ANQUYzo0u5zY.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2055', '2024', 0, 6266, '2026-10-29 13:44:28', '2026-10-29 15:54:43'),
@@ -1497,8 +1488,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1025, 5, 'uploads/media/gallery/1793281502_I17H9V8NPgND.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2090', '2024', 0, 6606, '2026-10-29 13:45:02', '2026-10-29 15:54:43'),
 (1026, 5, 'uploads/media/gallery/1793281503_i9oyMIwh9yOn.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2091', '2024', 0, 6616, '2026-10-29 13:45:03', '2026-10-29 15:54:43'),
 (1027, 5, 'uploads/media/gallery/1793281504_ZUcL5j9EQ0RI.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2092', '2024', 0, 6626, '2026-10-29 13:45:04', '2026-10-29 15:54:43'),
-(1028, 5, 'uploads/media/gallery/1793281505_YIXxUkbOAfsN.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2093', '2024', 0, 6636, '2026-10-29 13:45:05', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1028, 5, 'uploads/media/gallery/1793281505_YIXxUkbOAfsN.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2093', '2024', 0, 6636, '2026-10-29 13:45:05', '2026-10-29 15:54:43'),
 (1029, 5, 'uploads/media/gallery/1793281506_BqJVkWVIIAI0.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2094', '2024', 0, 6646, '2026-10-29 13:45:06', '2026-10-29 15:54:43'),
 (1030, 5, 'uploads/media/gallery/1793281507_9zIoj5aNSAAt.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2095', '2024', 0, 6656, '2026-10-29 13:45:07', '2026-10-29 15:54:43'),
 (1031, 5, 'uploads/media/gallery/1793281508_e8SNt0Qwf4V0.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2096', '2024', 0, 6666, '2026-10-29 13:45:08', '2026-10-29 15:54:43'),
@@ -1508,7 +1498,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1035, 5, 'uploads/media/gallery/1793281511_aKl41LDG3tUk.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2102', '2024', 0, 6706, '2026-10-29 13:45:12', '2026-10-29 15:54:43'),
 (1036, 5, 'uploads/media/gallery/1793281513_bb64KPXs2UnY.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2103', '2024', 0, 6716, '2026-10-29 13:45:13', '2026-10-29 15:54:43'),
 (1037, 5, 'uploads/media/gallery/1793281514_DAfbZ5DfNclo.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2104', '2024', 0, 6726, '2026-10-29 13:45:14', '2026-10-29 15:54:43'),
-(1038, 5, 'uploads/media/gallery/1793281515_VQMt6ZZtlal4.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2105', '2024', 0, 6736, '2026-10-29 13:45:15', '2026-10-29 15:54:43'),
+(1038, 5, 'uploads/media/gallery/1793281515_VQMt6ZZtlal4.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2105', '2024', 0, 6736, '2026-10-29 13:45:15', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1039, 5, 'uploads/media/gallery/1793281515_307n4V8gvYQG.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2106', '2024', 0, 6746, '2026-10-29 13:45:16', '2026-10-29 15:54:43'),
 (1040, 5, 'uploads/media/gallery/1793281516_RWpVNd2xevOp.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2110', '2024', 0, 6756, '2026-10-29 13:45:17', '2026-10-29 15:54:43'),
 (1041, 5, 'uploads/media/gallery/1793281517_AGVp91mDovh3.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2113', '2024', 0, 6766, '2026-10-29 13:45:18', '2026-10-29 15:54:43'),
@@ -1548,8 +1539,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1075, 5, 'uploads/media/gallery/1793281554_vFyVpOZTuERY.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2169', '2024', 0, 7106, '2026-10-29 13:45:54', '2026-10-29 15:54:43'),
 (1076, 5, 'uploads/media/gallery/1793281555_2EHdnp0B4HDJ.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2170', '2024', 0, 7116, '2026-10-29 13:45:55', '2026-10-29 15:54:43'),
 (1077, 5, 'uploads/media/gallery/1793281556_JrTi7HSv6sB8.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2171', '2024', 0, 7126, '2026-10-29 13:45:56', '2026-10-29 15:54:43'),
-(1078, 5, 'uploads/media/gallery/1793281557_6pqFob25zKLP.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2172', '2024', 0, 7136, '2026-10-29 13:45:57', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1078, 5, 'uploads/media/gallery/1793281557_6pqFob25zKLP.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2172', '2024', 0, 7136, '2026-10-29 13:45:57', '2026-10-29 15:54:43'),
 (1079, 5, 'uploads/media/gallery/1793281558_aUFC9QzmCvGo.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2173', '2024', 0, 7146, '2026-10-29 13:45:58', '2026-10-29 15:54:43'),
 (1080, 5, 'uploads/media/gallery/1793281559_Fq2eSRNcEjm8.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2174', '2024', 0, 7156, '2026-10-29 13:45:59', '2026-10-29 15:54:43'),
 (1081, 5, 'uploads/media/gallery/1793281560_Y2nnwwmlni22.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2175', '2024', 0, 7166, '2026-10-29 13:46:00', '2026-10-29 15:54:43'),
@@ -1559,7 +1549,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1085, 5, 'uploads/media/gallery/1793281564_gm2Z1b9y50qK.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2179', '2024', 0, 7206, '2026-10-29 13:46:04', '2026-10-29 15:54:43'),
 (1086, 5, 'uploads/media/gallery/1793281564_w2JCJdXJILYz.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2180', '2024', 0, 7216, '2026-10-29 13:46:05', '2026-10-29 15:54:43'),
 (1087, 5, 'uploads/media/gallery/1793281565_sXBkWQiVZP3o.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2181', '2024', 0, 7226, '2026-10-29 13:46:06', '2026-10-29 15:54:43'),
-(1088, 5, 'uploads/media/gallery/1793281566_de08x478rECe.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2182', '2024', 0, 7236, '2026-10-29 13:46:06', '2026-10-29 15:54:43'),
+(1088, 5, 'uploads/media/gallery/1793281566_de08x478rECe.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2182', '2024', 0, 7236, '2026-10-29 13:46:06', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1089, 5, 'uploads/media/gallery/1793281567_1li49bcfrCO0.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2183', '2024', 0, 7246, '2026-10-29 13:46:07', '2026-10-29 15:54:43'),
 (1090, 5, 'uploads/media/gallery/1793281568_dPTGQjNVcC4o.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2184', '2024', 0, 7256, '2026-10-29 13:46:08', '2026-10-29 15:54:43'),
 (1091, 5, 'uploads/media/gallery/1793281569_FgQV5VYteHic.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2185', '2024', 0, 7266, '2026-10-29 13:46:09', '2026-10-29 15:54:43'),
@@ -1599,8 +1590,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1130, 5, 'uploads/media/gallery/1793281622_d5nER0xAq9tu.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2232', '2024', 0, 7656, '2026-10-29 13:47:02', '2026-10-29 15:54:43'),
 (1131, 5, 'uploads/media/gallery/1793281622_Eko9dc1uou49.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2240', '2024', 0, 7666, '2026-10-29 13:47:02', '2026-10-29 15:54:43'),
 (1132, 5, 'uploads/media/gallery/1793281622_vPhv2KaWqri8.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2239', '2024', 0, 7676, '2026-10-29 13:47:03', '2026-10-29 15:54:43'),
-(1133, 5, 'uploads/media/gallery/1793281623_AzMIg8csqQX9.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2238', '2024', 0, 7686, '2026-10-29 13:47:03', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1133, 5, 'uploads/media/gallery/1793281623_AzMIg8csqQX9.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2238', '2024', 0, 7686, '2026-10-29 13:47:03', '2026-10-29 15:54:43'),
 (1134, 5, 'uploads/media/gallery/1793281623_FdzEVTXgK0tf.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2237', '2024', 0, 7696, '2026-10-29 13:47:03', '2026-10-29 15:54:43'),
 (1135, 5, 'uploads/media/gallery/1793281623_dP7q2WItEBCh.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2244', '2024', 0, 7706, '2026-10-29 13:47:03', '2026-10-29 15:54:43'),
 (1136, 5, 'uploads/media/gallery/1793281623_DxQto0HgMbI4.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2243', '2024', 0, 7716, '2026-10-29 13:47:04', '2026-10-29 15:54:43'),
@@ -1610,7 +1600,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1140, 5, 'uploads/media/gallery/1793281624_MdGAhl8YLv2a.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2247', '2024', 0, 7756, '2026-10-29 13:47:05', '2026-10-29 15:54:43'),
 (1141, 5, 'uploads/media/gallery/1793281624_sxvMO1k4M7ov.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2245', '2024', 0, 7766, '2026-10-29 13:47:05', '2026-10-29 15:54:43'),
 (1142, 5, 'uploads/media/gallery/1793281624_JInDNqvNFwxv.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2246', '2024', 0, 7776, '2026-10-29 13:47:05', '2026-10-29 15:54:43'),
-(1143, 5, 'uploads/media/gallery/1793281625_qEVVzla3wbwa.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2496', '2024', 0, 7786, '2026-10-29 13:47:05', '2026-10-29 15:54:43'),
+(1143, 5, 'uploads/media/gallery/1793281625_qEVVzla3wbwa.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2496', '2024', 0, 7786, '2026-10-29 13:47:05', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1144, 5, 'uploads/media/gallery/1793281625_lcSqQD1onyxI.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2251', '2024', 0, 7796, '2026-10-29 13:47:06', '2026-10-29 15:54:43'),
 (1145, 5, 'uploads/media/gallery/1793281625_37wbXU9vICm1.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2249', '2024', 0, 7806, '2026-10-29 13:47:06', '2026-10-29 15:54:43'),
 (1146, 5, 'uploads/media/gallery/1793281626_dmpLuvNYcJMe.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2250', '2024', 0, 7816, '2026-10-29 13:47:06', '2026-10-29 15:54:43'),
@@ -1650,8 +1641,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1181, 5, 'uploads/media/gallery/1793281634_ipcaxCdHPQTG.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2539', '2024', 0, 8146, '2026-10-29 13:47:15', '2026-10-29 15:54:43'),
 (1182, 5, 'uploads/media/gallery/1793281635_NXJJV5GGB5zW.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2540', '2024', 0, 8156, '2026-10-29 13:47:15', '2026-10-29 15:54:43'),
 (1183, 5, 'uploads/media/gallery/1793281635_KJKD13yJaUPW.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2546', '2024', 0, 8166, '2026-10-29 13:47:15', '2026-10-29 15:54:43'),
-(1184, 5, 'uploads/media/gallery/1793281635_kp0dR52aKynt.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2545', '2024', 0, 8176, '2026-10-29 13:47:16', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1184, 5, 'uploads/media/gallery/1793281635_kp0dR52aKynt.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2545', '2024', 0, 8176, '2026-10-29 13:47:16', '2026-10-29 15:54:43'),
 (1185, 5, 'uploads/media/gallery/1793281636_YjQy9itpXDY3.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2543', '2024', 0, 8186, '2026-10-29 13:47:16', '2026-10-29 15:54:43'),
 (1186, 5, 'uploads/media/gallery/1793281636_rRF9qTfTg8ou.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2544', '2024', 0, 8196, '2026-10-29 13:47:16', '2026-10-29 15:54:43'),
 (1187, 5, 'uploads/media/gallery/1793281636_C44TlwRBj7UR.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2551', '2024', 0, 8206, '2026-10-29 13:47:16', '2026-10-29 15:54:43'),
@@ -1661,7 +1651,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1191, 5, 'uploads/media/gallery/1793281637_4YtkpshDcPwb.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2557', '2024', 0, 8246, '2026-10-29 13:47:18', '2026-10-29 15:54:43'),
 (1192, 5, 'uploads/media/gallery/1793281638_owqkGPLZgN4L.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2556', '2024', 0, 8256, '2026-10-29 13:47:18', '2026-10-29 15:54:43'),
 (1193, 5, 'uploads/media/gallery/1793281638_iTa5Mg2t44Zg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2552', '2024', 0, 8266, '2026-10-29 13:47:19', '2026-10-29 15:54:43'),
-(1194, 5, 'uploads/media/gallery/1793281638_ZecefH8OFxQN.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2555', '2024', 0, 8276, '2026-10-29 13:47:19', '2026-10-29 15:54:43'),
+(1194, 5, 'uploads/media/gallery/1793281638_ZecefH8OFxQN.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2555', '2024', 0, 8276, '2026-10-29 13:47:19', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1196, 5, 'uploads/media/gallery/1793281639_iRkqPgFu4OHh.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2560', '2024', 0, 8296, '2026-10-29 13:47:19', '2026-10-29 15:54:43'),
 (1197, 5, 'uploads/media/gallery/1793281640_YbqkSYuLhyqw.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2558', '2024', 0, 8306, '2026-10-29 13:47:20', '2026-10-29 15:54:43'),
 (1198, 5, 'uploads/media/gallery/1793281640_2WKMScsUbMsx.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2559', '2024', 0, 8316, '2026-10-29 13:47:20', '2026-10-29 15:54:43'),
@@ -1701,8 +1692,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1232, 5, 'uploads/media/gallery/1793281652_ac3Zqn4k4YCQ.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2973', '2024', 0, 8656, '2026-10-29 13:47:32', '2026-10-29 15:54:43'),
 (1233, 5, 'uploads/media/gallery/1793281652_yW6f9rUL3tTh.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2979', '2024', 0, 8666, '2026-10-29 13:47:32', '2026-10-29 15:54:43'),
 (1234, 5, 'uploads/media/gallery/1793281652_ovlQDZZ545P2.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2972', '2024', 0, 8676, '2026-10-29 13:47:32', '2026-10-29 15:54:43'),
-(1235, 5, 'uploads/media/gallery/1793281653_qPKjbl11HcmN.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2974', '2024', 0, 8686, '2026-10-29 13:47:33', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1235, 5, 'uploads/media/gallery/1793281653_qPKjbl11HcmN.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2974', '2024', 0, 8686, '2026-10-29 13:47:33', '2026-10-29 15:54:43'),
 (1236, 5, 'uploads/media/gallery/1793281653_YZoEizmncAEE.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2977', '2024', 0, 8696, '2026-10-29 13:47:33', '2026-10-29 15:54:43'),
 (1237, 5, 'uploads/media/gallery/1793281653_AmpX9Fq63tSN.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2983', '2024', 0, 8706, '2026-10-29 13:47:34', '2026-10-29 15:54:43'),
 (1238, 5, 'uploads/media/gallery/1793281653_mmk2JOXeqUH8.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2976', '2024', 0, 8716, '2026-10-29 13:47:34', '2026-10-29 15:54:43'),
@@ -1712,7 +1702,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1242, 5, 'uploads/media/gallery/1793281655_9QOvh802neqf.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2980', '2024', 0, 8756, '2026-10-29 13:47:35', '2026-10-29 15:54:43'),
 (1244, 5, 'uploads/media/gallery/1793281655_rWb4FRMKd23w.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2986', '2024', 0, 8776, '2026-10-29 13:47:36', '2026-10-29 15:54:43'),
 (1245, 5, 'uploads/media/gallery/1793281656_65ftQCduQy3v.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2992', '2024', 0, 8786, '2026-10-29 13:47:36', '2026-10-29 15:54:43'),
-(1246, 5, 'uploads/media/gallery/1793281656_JPuDa5EJUqDg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2985', '2024', 0, 8796, '2026-10-29 13:47:36', '2026-10-29 15:54:43'),
+(1246, 5, 'uploads/media/gallery/1793281656_JPuDa5EJUqDg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2985', '2024', 0, 8796, '2026-10-29 13:47:36', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1247, 5, 'uploads/media/gallery/1793281657_vu8wARBVPs3M.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2987', '2024', 0, 8806, '2026-10-29 13:47:37', '2026-10-29 15:54:43'),
 (1248, 5, 'uploads/media/gallery/1793281657_UPeLLUHcc3jr.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2990', '2024', 0, 8816, '2026-10-29 13:47:37', '2026-10-29 15:54:43'),
 (1249, 5, 'uploads/media/gallery/1793281657_2LWGoBkln03w.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 2996', '2024', 0, 8826, '2026-10-29 13:47:38', '2026-10-29 15:54:43'),
@@ -1752,8 +1743,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1283, 5, 'uploads/media/gallery/1793281669_7C0fDrGVTe2A.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3069', '2024', 0, 9156, '2026-10-29 13:47:49', '2026-10-29 15:54:43'),
 (1284, 5, 'uploads/media/gallery/1793281669_8TLRwulq7SGV.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3067', '2024', 0, 9166, '2026-10-29 13:47:49', '2026-10-29 15:54:43'),
 (1285, 5, 'uploads/media/gallery/1793281669_MH7hW5nfaBIR.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3070', '2024', 0, 9166, '2026-10-29 13:47:49', '2026-10-29 15:54:43'),
-(1286, 5, 'uploads/media/gallery/1793281669_UzRPFPOW3SPr.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3089', '2024', 0, 9176, '2026-10-29 13:47:49', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1286, 5, 'uploads/media/gallery/1793281669_UzRPFPOW3SPr.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3089', '2024', 0, 9176, '2026-10-29 13:47:49', '2026-10-29 15:54:43'),
 (1287, 5, 'uploads/media/gallery/1793281670_okTsWxIHaGIz.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3085', '2024', 0, 9186, '2026-10-29 13:47:50', '2026-10-29 15:54:43'),
 (1288, 5, 'uploads/media/gallery/1793281670_ZkcUI5bTjN1h.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3083', '2024', 0, 9186, '2026-10-29 13:47:50', '2026-10-29 15:54:43'),
 (1289, 5, 'uploads/media/gallery/1793281670_BBVXAYzF8RHE.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3086', '2024', 0, 9196, '2026-10-29 13:47:50', '2026-10-29 15:54:43'),
@@ -1763,7 +1753,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1293, 5, 'uploads/media/gallery/1793281670_sovDpi79MO11.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3095', '2024', 0, 9236, '2026-10-29 13:47:52', '2026-10-29 15:54:43'),
 (1295, 5, 'uploads/media/gallery/1793281672_C427XOI8chlo.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3092', '2024', 0, 9256, '2026-10-29 13:47:53', '2026-10-29 15:54:43'),
 (1298, 5, 'uploads/media/gallery/1793281674_u9eV6gH97Gz0.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3101', '2024', 0, 9286, '2026-10-29 13:47:54', '2026-10-29 15:54:43'),
-(1299, 5, 'uploads/media/gallery/1793281674_MRYANLMXEDtx.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3100', '2024', 0, 9286, '2026-10-29 13:47:54', '2026-10-29 15:54:43'),
+(1299, 5, 'uploads/media/gallery/1793281674_MRYANLMXEDtx.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3100', '2024', 0, 9286, '2026-10-29 13:47:54', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1300, 5, 'uploads/media/gallery/1793281674_DKwnIdnK8P4u.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3098', '2024', 0, 9296, '2026-10-29 13:47:54', '2026-10-29 15:54:43'),
 (1301, 5, 'uploads/media/gallery/1793281674_UCkvvN5sODh5.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3103', '2024', 0, 9306, '2026-10-29 13:47:54', '2026-10-29 15:54:43'),
 (1302, 5, 'uploads/media/gallery/1793281675_e3MVDtYUhuBc.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3104', '2024', 0, 9316, '2026-10-29 13:47:55', '2026-10-29 15:54:43'),
@@ -1803,8 +1794,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1340, 5, 'uploads/media/gallery/1793281686_mHwcWC3s93oo.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3761', '2024', 0, 9646, '2026-10-29 13:48:06', '2026-10-29 15:54:43'),
 (1341, 5, 'uploads/media/gallery/1793281686_UZxk7fEgirCL.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3763', '2024', 0, 9656, '2026-10-29 13:48:06', '2026-10-29 15:54:43'),
 (1342, 5, 'uploads/media/gallery/1793281687_zcBkV9q1Q5sK.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3762', '2024', 0, 9666, '2026-10-29 13:48:07', '2026-10-29 15:54:43'),
-(1343, 5, 'uploads/media/gallery/1793281687_YF1y5En7DlJN.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3764', '2024', 0, 9676, '2026-10-29 13:48:07', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1343, 5, 'uploads/media/gallery/1793281687_YF1y5En7DlJN.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3764', '2024', 0, 9676, '2026-10-29 13:48:07', '2026-10-29 15:54:43'),
 (1344, 5, 'uploads/media/gallery/1793281687_Kk2rz9sFGLnl.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3765', '2024', 0, 9686, '2026-10-29 13:48:07', '2026-10-29 15:54:43'),
 (1345, 5, 'uploads/media/gallery/1793281687_N8NtLVBNHD6S.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3767', '2024', 0, 9696, '2026-10-29 13:48:08', '2026-10-29 15:54:43'),
 (1346, 5, 'uploads/media/gallery/1793281688_XUehQKvyRUgZ.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3766', '2024', 0, 9706, '2026-10-29 13:48:09', '2026-10-29 15:54:43'),
@@ -1814,7 +1804,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1350, 5, 'uploads/media/gallery/1793281690_rV6jYiaMa1BF.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3770', '2024', 0, 9746, '2026-10-29 13:48:10', '2026-10-29 15:54:43'),
 (1351, 5, 'uploads/media/gallery/1793281690_BSvQIh0OEbhK.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3772', '2024', 0, 9756, '2026-10-29 13:48:10', '2026-10-29 15:54:43'),
 (1352, 5, 'uploads/media/gallery/1793281690_ZuozQmSdLaLI.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3777', '2024', 0, 9766, '2026-10-29 13:48:10', '2026-10-29 15:54:43'),
-(1353, 5, 'uploads/media/gallery/1793281690_Cd0CKqPaZKTA.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3779', '2024', 0, 9776, '2026-10-29 13:48:11', '2026-10-29 15:54:43'),
+(1353, 5, 'uploads/media/gallery/1793281690_Cd0CKqPaZKTA.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3779', '2024', 0, 9776, '2026-10-29 13:48:11', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1354, 5, 'uploads/media/gallery/1793281691_2aDyCO16SrAT.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3780', '2024', 0, 9786, '2026-10-29 13:48:11', '2026-10-29 15:54:43'),
 (1355, 5, 'uploads/media/gallery/1793281691_hBbAVBWq8wrc.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3778', '2024', 0, 9796, '2026-10-29 13:48:11', '2026-10-29 15:54:43'),
 (1356, 5, 'uploads/media/gallery/1793281691_EIKF7p5aNsuT.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3781', '2024', 0, 9806, '2026-10-29 13:48:11', '2026-10-29 15:54:43'),
@@ -1854,8 +1845,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1393, 5, 'uploads/media/gallery/1793281702_uKZFHaj3ggPq.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3878', '2024', 0, 10126, '2026-10-29 13:48:23', '2026-10-29 15:54:43'),
 (1395, 5, 'uploads/media/gallery/1793281703_85s9xbLtfWwe.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3882', '2024', 0, 10146, '2026-10-29 13:48:24', '2026-10-29 15:54:43'),
 (1396, 5, 'uploads/media/gallery/1793281703_A4MRPXCxseCK.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3877', '2024', 0, 10156, '2026-10-29 13:48:24', '2026-10-29 15:54:43'),
-(1397, 5, 'uploads/media/gallery/1793281703_tt9Z0HfldAGy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3879', '2024', 0, 10166, '2026-10-29 13:48:24', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1397, 5, 'uploads/media/gallery/1793281703_tt9Z0HfldAGy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3879', '2024', 0, 10166, '2026-10-29 13:48:24', '2026-10-29 15:54:43'),
 (1399, 5, 'uploads/media/gallery/1793281705_rFmpAQ5zW21L.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3881', '2024', 0, 10186, '2026-10-29 13:48:25', '2026-10-29 15:54:43'),
 (1400, 5, 'uploads/media/gallery/1793281705_yfhNzNurmNIQ.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3887', '2024', 0, 10196, '2026-10-29 13:48:25', '2026-10-29 15:54:43'),
 (1401, 5, 'uploads/media/gallery/1793281705_WkbsBf1jklKZ.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3883', '2024', 0, 10206, '2026-10-29 13:48:25', '2026-10-29 15:54:43'),
@@ -1865,7 +1855,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1405, 5, 'uploads/media/gallery/1793281706_hGUcaBluNLUy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3888', '2024', 0, 10246, '2026-10-29 13:48:26', '2026-10-29 15:54:43'),
 (1406, 5, 'uploads/media/gallery/1793281707_O8sLCcQrbnmV.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3893', '2024', 0, 10256, '2026-10-29 13:48:27', '2026-10-29 15:54:43'),
 (1407, 5, 'uploads/media/gallery/1793281707_ACDZXQ0a5Puh.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3890', '2024', 0, 10266, '2026-10-29 13:48:27', '2026-10-29 15:54:43'),
-(1408, 5, 'uploads/media/gallery/1793281707_MCwPapGWBHs6.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3895', '2024', 0, 10266, '2026-10-29 13:48:27', '2026-10-29 15:54:43'),
+(1408, 5, 'uploads/media/gallery/1793281707_MCwPapGWBHs6.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3895', '2024', 0, 10266, '2026-10-29 13:48:27', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1409, 5, 'uploads/media/gallery/1793281707_ixZSaJL0jhvy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3892', '2024', 0, 10276, '2026-10-29 13:48:28', '2026-10-29 15:54:43'),
 (1410, 5, 'uploads/media/gallery/1793281708_tUALBMaHJqUN.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3899', '2024', 0, 10286, '2026-10-29 13:48:28', '2026-10-29 15:54:43'),
 (1411, 5, 'uploads/media/gallery/1793281708_foqz6O1c1IT2.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 3897', '2024', 0, 10296, '2026-10-29 13:48:29', '2026-10-29 15:54:43'),
@@ -1905,8 +1896,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1445, 5, 'uploads/media/gallery/1793281718_BsGhgji9fL88.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4037', '2024', 0, 10626, '2026-10-29 13:48:39', '2026-10-29 15:54:43'),
 (1446, 5, 'uploads/media/gallery/1793281719_iIjRboNvUgbo.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4039', '2024', 0, 10636, '2026-10-29 13:48:40', '2026-10-29 15:54:43'),
 (1447, 5, 'uploads/media/gallery/1793281720_j5JHujM2ZgVv.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4044', '2024', 0, 10646, '2026-10-29 13:48:40', '2026-10-29 15:54:43'),
-(1448, 5, 'uploads/media/gallery/1793281720_LbJCO7iYO8R6.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4042', '2024', 0, 10656, '2026-10-29 13:48:40', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1448, 5, 'uploads/media/gallery/1793281720_LbJCO7iYO8R6.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4042', '2024', 0, 10656, '2026-10-29 13:48:40', '2026-10-29 15:54:43'),
 (1449, 5, 'uploads/media/gallery/1793281720_u5wEphO9zx3e.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4041', '2024', 0, 10666, '2026-10-29 13:48:40', '2026-10-29 15:54:43'),
 (1450, 5, 'uploads/media/gallery/1793281721_d3bTIM85myut.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4043', '2024', 0, 10676, '2026-10-29 13:48:41', '2026-10-29 15:54:43'),
 (1451, 5, 'uploads/media/gallery/1793281721_GMpTi8w7ooy8.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4045', '2024', 0, 10686, '2026-10-29 13:48:42', '2026-10-29 15:54:43'),
@@ -1916,7 +1906,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1455, 5, 'uploads/media/gallery/1793281723_qda3Q4ijzwHt.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4722', '2024', 0, 10726, '2026-10-29 13:48:44', '2026-10-29 15:54:43'),
 (1456, 5, 'uploads/media/gallery/1793281724_GWkOPStnepPm.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4724', '2024', 0, 10736, '2026-10-29 13:48:45', '2026-10-29 15:54:43'),
 (1457, 5, 'uploads/media/gallery/1793281723_XcFBnMzWrOcy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4721', '2024', 0, 10746, '2026-10-29 13:48:45', '2026-10-29 15:54:43'),
-(1458, 5, 'uploads/media/gallery/1793281726_Ab85vSN5bY1v.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4728', '2024', 0, 10756, '2026-10-29 13:48:46', '2026-10-29 15:54:43'),
+(1458, 5, 'uploads/media/gallery/1793281726_Ab85vSN5bY1v.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4728', '2024', 0, 10756, '2026-10-29 13:48:46', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1459, 5, 'uploads/media/gallery/1793281724_wdJVboy77MUA.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4723', '2024', 0, 10766, '2026-10-29 13:48:47', '2026-10-29 15:54:43'),
 (1460, 5, 'uploads/media/gallery/1793281726_AmNzjPaxCN8v.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4725', '2024', 0, 10776, '2026-10-29 13:48:48', '2026-10-29 15:54:43'),
 (1461, 5, 'uploads/media/gallery/1793281725_e9woKN1UOivm.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4726', '2024', 0, 10786, '2026-10-29 13:48:48', '2026-10-29 15:54:43'),
@@ -1956,8 +1947,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1497, 5, 'uploads/media/gallery/1793281750_fXRY9bWUHGaR.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4771', '2024', 0, 11146, '2026-10-29 13:49:14', '2026-10-29 15:54:43'),
 (1498, 5, 'uploads/media/gallery/1793281754_c9HbXecWAiQu.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4769', '2024', 0, 11156, '2026-10-29 13:49:14', '2026-10-29 15:54:43'),
 (1499, 5, 'uploads/media/gallery/1793281755_Ws1RAphoKhnG.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4773', '2024', 0, 11166, '2026-10-29 13:49:16', '2026-10-29 15:54:43'),
-(1500, 5, 'uploads/media/gallery/1793281753_4cOcrZLYT9FY.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4762', '2024', 0, 11176, '2026-10-29 13:49:17', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1500, 5, 'uploads/media/gallery/1793281753_4cOcrZLYT9FY.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4762', '2024', 0, 11176, '2026-10-29 13:49:17', '2026-10-29 15:54:43'),
 (1501, 5, 'uploads/media/gallery/1793281755_5ezZU9Jb82Xl.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4775', '2024', 0, 11186, '2026-10-29 13:49:17', '2026-10-29 15:54:43'),
 (1502, 5, 'uploads/media/gallery/1793281753_SxjXJxO48KRG.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4776', '2024', 0, 11196, '2026-10-29 13:49:18', '2026-10-29 15:54:43'),
 (1503, 5, 'uploads/media/gallery/1793281758_rZYVYZwKbNS2.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4779', '2024', 0, 11206, '2026-10-29 13:49:21', '2026-10-29 15:54:43'),
@@ -1967,7 +1957,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1507, 5, 'uploads/media/gallery/1793281762_uIBfaOF9A7Ee.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4783', '2024', 0, 11246, '2026-10-29 13:49:24', '2026-10-29 15:54:43'),
 (1508, 5, 'uploads/media/gallery/1793281762_90PfHP3oWvxI.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4784', '2024', 0, 11256, '2026-10-29 13:49:25', '2026-10-29 15:54:43'),
 (1509, 5, 'uploads/media/gallery/1793281762_YWyIg0KvHUSn.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4770', '2024', 0, 11266, '2026-10-29 13:49:26', '2026-10-29 15:54:43'),
-(1510, 5, 'uploads/media/gallery/1793281765_qmWR0Yqk8Ok7.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4787', '2024', 0, 11276, '2026-10-29 13:49:27', '2026-10-29 15:54:43'),
+(1510, 5, 'uploads/media/gallery/1793281765_qmWR0Yqk8Ok7.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4787', '2024', 0, 11276, '2026-10-29 13:49:27', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1511, 5, 'uploads/media/gallery/1793281762_1Ggpgze5SpWD.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4781', '2024', 0, 11286, '2026-10-29 13:49:27', '2026-10-29 15:54:43'),
 (1512, 5, 'uploads/media/gallery/1793281766_H96ucw3zPg4I.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4788', '2024', 0, 11296, '2026-10-29 13:49:27', '2026-10-29 15:54:43'),
 (1513, 5, 'uploads/media/gallery/1793281767_ZIbqSqsqX1Wi.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4774', '2024', 0, 11306, '2026-10-29 13:49:30', '2026-10-29 15:54:43'),
@@ -2007,8 +1998,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1547, 5, 'uploads/media/gallery/1793281802_qPnPybHcrFnD.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4831', '2024', 0, 11646, '2026-10-29 13:50:04', '2026-10-29 15:54:43'),
 (1548, 5, 'uploads/media/gallery/1793281802_78wbudw0qHjC.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4806', '2024', 0, 11656, '2026-10-29 13:50:04', '2026-10-29 15:54:43'),
 (1549, 5, 'uploads/media/gallery/1793281800_ugfJNHlMefMa.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4810', '2024', 0, 11666, '2026-10-29 13:50:04', '2026-10-29 15:54:43'),
-(1550, 5, 'uploads/media/gallery/1793281803_3bdRTNMHtPkV.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4839', '2024', 0, 11676, '2026-10-29 13:50:05', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1550, 5, 'uploads/media/gallery/1793281803_3bdRTNMHtPkV.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4839', '2024', 0, 11676, '2026-10-29 13:50:05', '2026-10-29 15:54:43'),
 (1551, 5, 'uploads/media/gallery/1793281805_lYa77NbwBbYD.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4811', '2024', 0, 11686, '2026-10-29 13:50:06', '2026-10-29 15:54:43'),
 (1552, 5, 'uploads/media/gallery/1793281805_yVaC5bvXeyj3.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4814', '2024', 0, 11696, '2026-10-29 13:50:06', '2026-10-29 15:54:43'),
 (1553, 5, 'uploads/media/gallery/1793281805_1r9rVPGAV9EZ.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4835', '2024', 0, 11706, '2026-10-29 13:50:07', '2026-10-29 15:54:43'),
@@ -2018,7 +2008,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1557, 5, 'uploads/media/gallery/1793281808_ELqpjp9PVWNJ.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4848', '2024', 0, 11746, '2026-10-29 13:50:10', '2026-10-29 15:54:43'),
 (1558, 5, 'uploads/media/gallery/1793281808_Ylt6Wn1ssLWh.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4840', '2024', 0, 11756, '2026-10-29 13:50:11', '2026-10-29 15:54:43'),
 (1559, 5, 'uploads/media/gallery/1793281807_Ekh7MpwWDD2e.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4816', '2024', 0, 11766, '2026-10-29 13:50:12', '2026-10-29 15:54:43'),
-(1560, 5, 'uploads/media/gallery/1793281811_nyupfwgJ8qdF.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4828', '2024', 0, 11776, '2026-10-29 13:50:12', '2026-10-29 15:54:43'),
+(1560, 5, 'uploads/media/gallery/1793281811_nyupfwgJ8qdF.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4828', '2024', 0, 11776, '2026-10-29 13:50:12', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1561, 5, 'uploads/media/gallery/1793281812_Y8KXArbWimPz.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4845', '2024', 0, 11786, '2026-10-29 13:50:14', '2026-10-29 15:54:43'),
 (1562, 5, 'uploads/media/gallery/1793281813_CoZuHhxQKTNd.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4821', '2024', 0, 11796, '2026-10-29 13:50:15', '2026-10-29 15:54:43'),
 (1563, 5, 'uploads/media/gallery/1793281813_t2hqE6snAMbb.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4832', '2024', 0, 11806, '2026-10-29 13:50:16', '2026-10-29 15:54:43'),
@@ -2058,8 +2049,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1597, 5, 'uploads/media/gallery/1793281845_izhB8hxvpiGk.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4882', '2024', 0, 12146, '2026-10-29 13:50:47', '2026-10-29 15:54:43'),
 (1598, 5, 'uploads/media/gallery/1793281847_MifgFntYXluZ.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4871', '2024', 0, 12156, '2026-10-29 13:50:47', '2026-10-29 15:54:43'),
 (1599, 5, 'uploads/media/gallery/1793281844_ND3lYjSEFDbC.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4860', '2024', 0, 12166, '2026-10-29 13:50:49', '2026-10-29 15:54:43'),
-(1600, 5, 'uploads/media/gallery/1793281848_VsryqWeyvtIS.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4886', '2024', 0, 12176, '2026-10-29 13:50:50', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1600, 5, 'uploads/media/gallery/1793281848_VsryqWeyvtIS.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4886', '2024', 0, 12176, '2026-10-29 13:50:50', '2026-10-29 15:54:43'),
 (1601, 5, 'uploads/media/gallery/1793281847_vrQRc3sHJW2s.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4889', '2024', 0, 12186, '2026-10-29 13:50:50', '2026-10-29 15:54:43'),
 (1602, 5, 'uploads/media/gallery/1793281849_roq39iGBZYL7.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4864', '2024', 0, 12196, '2026-10-29 13:50:51', '2026-10-29 15:54:43'),
 (1603, 5, 'uploads/media/gallery/1793281848_L22AONEpM15Q.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4875', '2024', 0, 12206, '2026-10-29 13:50:53', '2026-10-29 15:54:43'),
@@ -2069,7 +2059,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1607, 5, 'uploads/media/gallery/1793281852_b2bBed5b0l73.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4868', '2024', 0, 12246, '2026-10-29 13:50:56', '2026-10-29 15:54:43'),
 (1608, 5, 'uploads/media/gallery/1793281856_Z2anyhYYVrjc.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4898', '2024', 0, 12256, '2026-10-29 13:50:58', '2026-10-29 15:54:43'),
 (1609, 5, 'uploads/media/gallery/1793281854_ZKszFB2q9VfW.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4879', '2024', 0, 12266, '2026-10-29 13:50:59', '2026-10-29 15:54:43'),
-(1610, 5, 'uploads/media/gallery/1793281855_vLXblww6DSGs.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4897', '2024', 0, 12276, '2026-10-29 13:50:59', '2026-10-29 15:54:43'),
+(1610, 5, 'uploads/media/gallery/1793281855_vLXblww6DSGs.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4897', '2024', 0, 12276, '2026-10-29 13:50:59', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1611, 5, 'uploads/media/gallery/1793281857_yRaKhrAO7uq7.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4872', '2024', 0, 12286, '2026-10-29 13:51:00', '2026-10-29 15:54:43'),
 (1612, 5, 'uploads/media/gallery/1793281861_QnCqVAhrnbiE.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4876', '2024', 0, 12296, '2026-10-29 13:51:02', '2026-10-29 15:54:43'),
 (1613, 5, 'uploads/media/gallery/1793281859_RfNPo8HdsTTl.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4883', '2024', 0, 12306, '2026-10-29 13:51:03', '2026-10-29 15:54:43'),
@@ -2109,8 +2100,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1647, 5, 'uploads/media/gallery/1793281894_2pM2ebxZi9Dl.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4912', '2024', 0, 12636, '2026-10-29 13:51:39', '2026-10-29 15:54:43'),
 (1648, 5, 'uploads/media/gallery/1793281898_HTLCLPDwkzKg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4933', '2024', 0, 12646, '2026-10-29 13:51:43', '2026-10-29 15:54:43'),
 (1649, 5, 'uploads/media/gallery/1793281899_JvshP1Bp9X90.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4919', '2024', 0, 12656, '2026-10-29 13:51:44', '2026-10-29 15:54:43'),
-(1650, 5, 'uploads/media/gallery/1793281899_Fo1zEPWioOGg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4938', '2024', 0, 12666, '2026-10-29 13:51:44', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1650, 5, 'uploads/media/gallery/1793281899_Fo1zEPWioOGg.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4938', '2024', 0, 12666, '2026-10-29 13:51:44', '2026-10-29 15:54:43'),
 (1651, 5, 'uploads/media/gallery/1793281900_ajKwPrumCeSc.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4916', '2024', 0, 12676, '2026-10-29 13:51:45', '2026-10-29 15:54:43'),
 (1652, 5, 'uploads/media/gallery/1793281904_fbBpKBjEfqML.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4937', '2024', 0, 12686, '2026-10-29 13:51:48', '2026-10-29 15:54:43'),
 (1653, 5, 'uploads/media/gallery/1793281905_Tnh65xYOgBBl.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4942', '2024', 0, 12696, '2026-10-29 13:51:49', '2026-10-29 15:54:43'),
@@ -2120,7 +2110,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1657, 5, 'uploads/media/gallery/1793281910_eT3uYSreFS5E.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4946', '2024', 0, 12736, '2026-10-29 13:51:53', '2026-10-29 15:54:43'),
 (1658, 5, 'uploads/media/gallery/1793281910_9mgYSfUatCo0.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4927', '2024', 0, 12746, '2026-10-29 13:51:54', '2026-10-29 15:54:43'),
 (1659, 5, 'uploads/media/gallery/1793281912_buZlIokN7iga.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4924', '2024', 0, 12756, '2026-10-29 13:51:56', '2026-10-29 15:54:43'),
-(1660, 5, 'uploads/media/gallery/1793281913_USlvMpXYEqYH.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4945', '2024', 0, 12766, '2026-10-29 13:51:56', '2026-10-29 15:54:43'),
+(1660, 5, 'uploads/media/gallery/1793281913_USlvMpXYEqYH.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4945', '2024', 0, 12766, '2026-10-29 13:51:56', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1661, 5, 'uploads/media/gallery/1793281914_95lGKwZwaBy6.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4950', '2024', 0, 12776, '2026-10-29 13:51:57', '2026-10-29 15:54:43'),
 (1662, 5, 'uploads/media/gallery/1793281915_rzF5ohqT5Jmr.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4931', '2024', 0, 12786, '2026-10-29 13:51:59', '2026-10-29 15:54:43'),
 (1663, 5, 'uploads/media/gallery/1793281917_Cmd03vwCtk3S.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4928', '2024', 0, 12796, '2026-10-29 13:52:01', '2026-10-29 15:54:43'),
@@ -2160,8 +2151,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1697, 5, 'uploads/media/gallery/1793281940_5RRpf02lQcvM.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8106', '2024', 0, 13136, '2026-10-29 13:52:21', '2026-10-29 15:54:43'),
 (1698, 5, 'uploads/media/gallery/1793281937_gOApbxfYOw88.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4944', '2024', 0, 13146, '2026-10-29 13:52:21', '2026-10-29 15:54:43'),
 (1699, 5, 'uploads/media/gallery/1793281941_3QkB6pA7xWhc.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8145', '2024', 0, 13156, '2026-10-29 13:52:21', '2026-10-29 15:54:43'),
-(1700, 5, 'uploads/media/gallery/1793281942_JDwaPYXgP1bK.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8126', '2024', 0, 13166, '2026-10-29 13:52:22', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1700, 5, 'uploads/media/gallery/1793281942_JDwaPYXgP1bK.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8126', '2024', 0, 13166, '2026-10-29 13:52:22', '2026-10-29 15:54:43'),
 (1701, 5, 'uploads/media/gallery/1793281942_hDo6mC9mRQmB.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8150', '2024', 0, 13176, '2026-10-29 13:52:23', '2026-10-29 15:54:43'),
 (1702, 5, 'uploads/media/gallery/1793281943_R3FnEY9Jg7VS.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8132', '2024', 0, 13186, '2026-10-29 13:52:24', '2026-10-29 15:54:43'),
 (1703, 5, 'uploads/media/gallery/1793281940_sGNcQs5fWTfc.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4951', '2024', 0, 13196, '2026-10-29 13:52:24', '2026-10-29 15:54:43'),
@@ -2171,7 +2161,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1707, 5, 'uploads/media/gallery/1793281945_YCTe29q0Sjqf.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8159', '2024', 0, 13236, '2026-10-29 13:52:25', '2026-10-29 15:54:43'),
 (1708, 5, 'uploads/media/gallery/1793281942_dEyhMyVyBn3k.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4948', '2024', 0, 13246, '2026-10-29 13:52:26', '2026-10-29 15:54:43'),
 (1709, 5, 'uploads/media/gallery/1793281946_7BmPG712zfLN.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8149', '2024', 0, 13256, '2026-10-29 13:52:27', '2026-10-29 15:54:43'),
-(1710, 5, 'uploads/media/gallery/1793281946_GjFgY9Au3dlE.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8170', '2024', 0, 13266, '2026-10-29 13:52:27', '2026-10-29 15:54:43'),
+(1710, 5, 'uploads/media/gallery/1793281946_GjFgY9Au3dlE.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8170', '2024', 0, 13266, '2026-10-29 13:52:27', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1711, 5, 'uploads/media/gallery/1793281946_Ux1wmNVjd4Iq.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 4959', '2024', 0, 13276, '2026-10-29 13:52:27', '2026-10-29 15:54:43'),
 (1712, 5, 'uploads/media/gallery/1793281947_qvrJha9Vz74u.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8153', '2024', 0, 13286, '2026-10-29 13:52:28', '2026-10-29 15:54:43'),
 (1713, 5, 'uploads/media/gallery/1793281948_8EDqdfkdlSD8.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8174', '2024', 0, 13296, '2026-10-29 13:52:28', '2026-10-29 15:54:43'),
@@ -2211,8 +2202,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1747, 5, 'uploads/media/gallery/1793281958_VUuU1BzpzB9l.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8083', '2024', 0, 13636, '2026-10-29 13:52:39', '2026-10-29 15:54:43'),
 (1748, 5, 'uploads/media/gallery/1793281958_YgQm8o68h6Al.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8239', '2024', 0, 13646, '2026-10-29 13:52:39', '2026-10-29 15:54:43'),
 (1749, 5, 'uploads/media/gallery/1793281959_y23N3le1ME3q.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8108', '2024', 0, 13656, '2026-10-29 13:52:40', '2026-10-29 15:54:43'),
-(1750, 5, 'uploads/media/gallery/1793281959_VNZpwmPSgPZy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9967', '2024', 0, 13666, '2026-10-29 13:52:40', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1750, 5, 'uploads/media/gallery/1793281959_VNZpwmPSgPZy.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9967', '2024', 0, 13666, '2026-10-29 13:52:40', '2026-10-29 15:54:43'),
 (1751, 5, 'uploads/media/gallery/1793281960_VrhaltQYkAp0.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9943', '2024', 0, 13676, '2026-10-29 13:52:40', '2026-10-29 15:54:43'),
 (1752, 5, 'uploads/media/gallery/1793281960_MuF12zHUnliD.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8093', '2024', 0, 13686, '2026-10-29 13:52:40', '2026-10-29 15:54:43'),
 (1753, 5, 'uploads/media/gallery/1793281961_rJhdk6oFyMfr.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9972', '2024', 0, 13696, '2026-10-29 13:52:41', '2026-10-29 15:54:43'),
@@ -2222,7 +2212,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1757, 5, 'uploads/media/gallery/1793281962_Dniuy6RAbdoO.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9953', '2024', 0, 13736, '2026-10-29 13:52:42', '2026-10-29 15:54:43'),
 (1758, 5, 'uploads/media/gallery/1793281962_zL28Pg1l52Ra.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8101', '2024', 0, 13746, '2026-10-29 13:52:42', '2026-10-29 15:54:43'),
 (1759, 5, 'uploads/media/gallery/1793281962_qziKRJMGb7b7.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8141', '2024', 0, 13756, '2026-10-29 13:52:42', '2026-10-29 15:54:43'),
-(1760, 3, 'uploads/media/gallery/1793281962_6mgaPMdeEoqw.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2621', '2025', 1, 18, '2026-10-29 13:52:43', '2026-10-29 15:54:43'),
+(1760, 3, 'uploads/media/gallery/1793281962_6mgaPMdeEoqw.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2621', '2025', 1, 18, '2026-10-29 13:52:43', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1761, 5, 'uploads/media/gallery/1793281963_bzCRAjci5KY7.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9962', '2024', 0, 13766, '2026-10-29 13:52:44', '2026-10-29 15:54:43'),
 (1762, 5, 'uploads/media/gallery/1793281963_RTADCg1Z14i4.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8105', '2024', 0, 13776, '2026-10-29 13:52:44', '2026-10-29 15:54:43'),
 (1763, 5, 'uploads/media/gallery/1793281963_apexK7RcNR2s.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8146', '2024', 0, 13786, '2026-10-29 13:52:44', '2026-10-29 15:54:43'),
@@ -2262,8 +2253,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1797, 5, 'uploads/media/gallery/1793281978_xmrx7Fa9uBhc.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8226', '2024', 0, 14016, '2026-10-29 13:52:58', '2026-10-29 15:54:43'),
 (1798, 3, 'uploads/media/gallery/1793281978_Hpsee4HnbfjY.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2663', '2025', 1, 138, '2026-10-29 13:52:59', '2026-10-29 15:54:43'),
 (1799, 5, 'uploads/media/gallery/1793281979_xBVA5Aw4DYm9.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9946', '2024', 0, 14026, '2026-10-29 13:52:59', '2026-10-29 15:54:43'),
-(1800, 5, 'uploads/media/gallery/1793281979_lO9cuyoN0D3F.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8230', '2024', 0, 14036, '2026-10-29 13:53:00', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1800, 5, 'uploads/media/gallery/1793281979_lO9cuyoN0D3F.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8230', '2024', 0, 14036, '2026-10-29 13:53:00', '2026-10-29 15:54:43'),
 (1801, 3, 'uploads/media/gallery/1793281978_1jtc5W3NJYSc.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2648', '2025', 1, 148, '2026-10-29 13:53:00', '2026-10-29 15:54:43'),
 (1802, 5, 'uploads/media/gallery/1793281980_z0cLSnOa4mRo.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9951', '2024', 0, 14046, '2026-10-29 13:53:00', '2026-10-29 15:54:43'),
 (1803, 3, 'uploads/media/gallery/1793281980_syHFgHJsOyvC.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2668', '2025', 1, 158, '2026-10-29 13:53:00', '2026-10-29 15:54:43'),
@@ -2273,7 +2263,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1807, 5, 'uploads/media/gallery/1793281982_HILQcfQnougb.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 8238', '2024', 0, 14076, '2026-10-29 13:53:02', '2026-10-29 15:54:43'),
 (1808, 3, 'uploads/media/gallery/1793281982_1YzrsC5Dj1RI.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2674', '2025', 0, 178, '2026-10-29 13:53:02', '2026-10-29 15:54:43'),
 (1809, 5, 'uploads/media/gallery/1793281982_ExHKqpSpdyYx.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9968', '2024', 0, 14086, '2026-10-29 13:53:03', '2026-10-29 15:54:43'),
-(1810, 5, 'uploads/media/gallery/1793281983_pPfUWnP9u71h.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9940', '2024', 0, 14096, '2026-10-29 13:53:04', '2026-10-29 15:54:43'),
+(1810, 5, 'uploads/media/gallery/1793281983_pPfUWnP9u71h.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9940', '2024', 0, 14096, '2026-10-29 13:53:04', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1811, 3, 'uploads/media/gallery/1793281983_gcwPGmFKmsmT.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2662', '2025', 0, 188, '2026-10-29 13:53:04', '2026-10-29 15:54:43'),
 (1812, 5, 'uploads/media/gallery/1793281984_n77QpAquNKMh.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9975', '2024', 0, 14106, '2026-10-29 13:53:04', '2026-10-29 15:54:43'),
 (1813, 5, 'uploads/media/gallery/1793281985_zL0zVuI66D9n.webp', 'Dzuels Foundation Archive (2024)', 'Foundation Archive - Img 9947', '2024', 0, 14116, '2026-10-29 13:53:05', '2026-10-29 15:54:43'),
@@ -2313,8 +2304,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1847, 3, 'uploads/media/gallery/1793282001_OoqsN8TZwiri.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2646', '2025', 0, 488, '2026-10-29 13:53:22', '2026-10-29 15:54:43'),
 (1848, 3, 'uploads/media/gallery/1793282002_NyFHgzwkPvHy.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2664', '2025', 0, 498, '2026-10-29 13:53:22', '2026-10-29 15:54:43'),
 (1849, 3, 'uploads/media/gallery/1793282002_MOHn8IKQS5i0.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2732', '2025', 0, 508, '2026-10-29 13:53:22', '2026-10-29 15:54:43'),
-(1850, 3, 'uploads/media/gallery/1793282002_aLD3hOWpIezY.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2723', '2025', 0, 518, '2026-10-29 13:53:22', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1850, 3, 'uploads/media/gallery/1793282002_aLD3hOWpIezY.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2723', '2025', 0, 518, '2026-10-29 13:53:22', '2026-10-29 15:54:43'),
 (1851, 3, 'uploads/media/gallery/1793282003_vkpzziF2uQk4.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2653', '2025', 0, 528, '2026-10-29 13:53:23', '2026-10-29 15:54:43'),
 (1852, 3, 'uploads/media/gallery/1793282003_aABk1yIi2Usq.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2670', '2025', 0, 538, '2026-10-29 13:53:24', '2026-10-29 15:54:43'),
 (1853, 3, 'uploads/media/gallery/1793282003_ix5u58tZfT2C.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2736', '2025', 0, 548, '2026-10-29 13:53:24', '2026-10-29 15:54:43'),
@@ -2324,7 +2314,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1857, 3, 'uploads/media/gallery/1793282005_TVVd6MWHOrud.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2741', '2025', 0, 588, '2026-10-29 13:53:25', '2026-10-29 15:54:43'),
 (1858, 3, 'uploads/media/gallery/1793282005_YeSH6BHvNRZa.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2731', '2025', 0, 598, '2026-10-29 13:53:26', '2026-10-29 15:54:43'),
 (1859, 3, 'uploads/media/gallery/1793282007_HLVGWMVmn2FG.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2747', '2025', 0, 608, '2026-10-29 13:53:27', '2026-10-29 15:54:43'),
-(1860, 3, 'uploads/media/gallery/1793282007_grl54KYbHqZB.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2684', '2025', 0, 618, '2026-10-29 13:53:28', '2026-10-29 15:54:43'),
+(1860, 3, 'uploads/media/gallery/1793282007_grl54KYbHqZB.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2684', '2025', 0, 618, '2026-10-29 13:53:28', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1861, 3, 'uploads/media/gallery/1793282008_hlx9ss9YiX8I.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2735', '2025', 0, 628, '2026-10-29 13:53:28', '2026-10-29 15:54:43'),
 (1862, 3, 'uploads/media/gallery/1793282007_J5RjzXQEDbxe.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2665', '2025', 0, 638, '2026-10-29 13:53:28', '2026-10-29 15:54:43'),
 (1863, 3, 'uploads/media/gallery/1793282009_VNSKlD135j0E.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2752', '2025', 0, 648, '2026-10-29 13:53:29', '2026-10-29 15:54:43'),
@@ -2364,8 +2355,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1897, 3, 'uploads/media/gallery/1793282022_FtHp95dsKuOB.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2729', '2025', 0, 988, '2026-10-29 13:53:42', '2026-10-29 15:54:43'),
 (1898, 3, 'uploads/media/gallery/1793282023_vNyZCb38dFLo.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2718', '2025', 0, 998, '2026-10-29 13:53:43', '2026-10-29 15:54:43'),
 (1899, 3, 'uploads/media/gallery/1793282023_ZBmipAxLOj5H.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3924', '2025', 0, 1008, '2026-10-29 13:53:43', '2026-10-29 15:54:43'),
-(1900, 3, 'uploads/media/gallery/1793282023_82xtIRyb5LHO.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3954', '2025', 0, 1018, '2026-10-29 13:53:43', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1900, 3, 'uploads/media/gallery/1793282023_82xtIRyb5LHO.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3954', '2025', 0, 1018, '2026-10-29 13:53:43', '2026-10-29 15:54:43'),
 (1901, 3, 'uploads/media/gallery/1793282024_LAhVzeqNHsFJ.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2733', '2025', 0, 1028, '2026-10-29 13:53:44', '2026-10-29 15:54:43'),
 (1902, 3, 'uploads/media/gallery/1793282024_7SsygFn3oxc9.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3928', '2025', 0, 1038, '2026-10-29 13:53:44', '2026-10-29 15:54:43'),
 (1903, 3, 'uploads/media/gallery/1793282024_WmY15UB3cpPY.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3958', '2025', 0, 1048, '2026-10-29 13:53:45', '2026-10-29 15:54:43'),
@@ -2375,7 +2365,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1907, 3, 'uploads/media/gallery/1793282025_DFPXFFPFvPiy.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2738', '2025', 0, 1088, '2026-10-29 13:53:46', '2026-10-29 15:54:43'),
 (1908, 3, 'uploads/media/gallery/1793282026_Mm6pTya0RyJu.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2726', '2025', 0, 1098, '2026-10-29 13:53:47', '2026-10-29 15:54:43'),
 (1909, 3, 'uploads/media/gallery/1793282026_GCB61UHk1yKd.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3947', '2025', 0, 1108, '2026-10-29 13:53:47', '2026-10-29 15:54:43'),
-(1910, 3, 'uploads/media/gallery/1793282027_SeLbV11NmDuo.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3966', '2025', 0, 1118, '2026-10-29 13:53:47', '2026-10-29 15:54:43'),
+(1910, 3, 'uploads/media/gallery/1793282027_SeLbV11NmDuo.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3966', '2025', 0, 1118, '2026-10-29 13:53:47', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1911, 3, 'uploads/media/gallery/1793282028_cFnq9IM7ks7F.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 2742', '2025', 0, 1128, '2026-10-29 13:53:48', '2026-10-29 15:54:43'),
 (1912, 3, 'uploads/media/gallery/1793282028_tfNvgD4tEvVc.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3953', '2025', 0, 1138, '2026-10-29 13:53:48', '2026-10-29 15:54:43'),
 (1913, 3, 'uploads/media/gallery/1793282028_e4jMMT4aBwID.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3970', '2025', 0, 1148, '2026-10-29 13:53:49', '2026-10-29 15:54:43'),
@@ -2415,8 +2406,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1953, 3, 'uploads/media/gallery/1793282042_3zVLdcUOadkA.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3926', '2025', 0, 1548, '2026-10-29 13:54:02', '2026-10-29 15:54:43'),
 (1954, 3, 'uploads/media/gallery/1793282042_0Gdoc6DDpVQb.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3915', '2025', 0, 1558, '2026-10-29 13:54:02', '2026-10-29 15:54:43'),
 (1955, 3, 'uploads/media/gallery/1793282042_235vwnx78oN9.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4066', '2025', 0, 1568, '2026-10-29 13:54:03', '2026-10-29 15:54:43'),
-(1956, 3, 'uploads/media/gallery/1793282043_5JNgsWmCldN8.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4084', '2025', 0, 1578, '2026-10-29 13:54:03', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1956, 3, 'uploads/media/gallery/1793282043_5JNgsWmCldN8.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4084', '2025', 0, 1578, '2026-10-29 13:54:03', '2026-10-29 15:54:43'),
 (1957, 3, 'uploads/media/gallery/1793282043_HBMT10VrsdHU.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3930', '2025', 0, 1578, '2026-10-29 13:54:03', '2026-10-29 15:54:43'),
 (1958, 3, 'uploads/media/gallery/1793282043_Th8vhFIb9IjK.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3919', '2025', 0, 1588, '2026-10-29 13:54:03', '2026-10-29 15:54:43'),
 (1959, 3, 'uploads/media/gallery/1793282044_B5KEDB8k0PL1.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3934', '2025', 0, 1598, '2026-10-29 13:54:04', '2026-10-29 15:54:43'),
@@ -2426,7 +2416,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (1964, 3, 'uploads/media/gallery/1793282045_qbiJ6xjzR0cN.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4097', '2025', 0, 1648, '2026-10-29 13:54:05', '2026-10-29 15:54:43'),
 (1965, 3, 'uploads/media/gallery/1793282045_9uSMngDEPQrZ.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4074', '2025', 0, 1658, '2026-10-29 13:54:05', '2026-10-29 15:54:43'),
 (1967, 3, 'uploads/media/gallery/1793282046_XvfRqMlQ7P5U.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4103', '2025', 0, 1678, '2026-10-29 13:54:06', '2026-10-29 15:54:43'),
-(1968, 3, 'uploads/media/gallery/1793282046_ryd6khzkTHlq.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3955', '2025', 0, 1688, '2026-10-29 13:54:06', '2026-10-29 15:54:43'),
+(1968, 3, 'uploads/media/gallery/1793282046_ryd6khzkTHlq.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3955', '2025', 0, 1688, '2026-10-29 13:54:06', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1969, 3, 'uploads/media/gallery/1793282046_BVLJWry1Yp7a.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4079', '2025', 0, 1698, '2026-10-29 13:54:06', '2026-10-29 15:54:43'),
 (1970, 3, 'uploads/media/gallery/1793282046_RqvlX9yBhXoY.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3931', '2025', 0, 1708, '2026-10-29 13:54:07', '2026-10-29 15:54:43'),
 (1971, 3, 'uploads/media/gallery/1793282047_JP3QUmV2PhYg.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 3959', '2025', 0, 1718, '2026-10-29 13:54:07', '2026-10-29 15:54:43'),
@@ -2466,8 +2457,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (2009, 3, 'uploads/media/gallery/1793282061_VJLFXcmm7EHe.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4057', '2025', 0, 2098, '2026-10-29 13:54:22', '2026-10-29 15:54:43'),
 (2010, 3, 'uploads/media/gallery/1793282062_EMz1aTlBENM9.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4150', '2025', 0, 2108, '2026-10-29 13:54:22', '2026-10-29 15:54:43'),
 (2011, 3, 'uploads/media/gallery/1793282062_hLhTNAeFU5an.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4127', '2025', 0, 2118, '2026-10-29 13:54:23', '2026-10-29 15:54:43'),
-(2012, 3, 'uploads/media/gallery/1793282063_HLbI8pK8kJmU.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4061', '2025', 0, 2128, '2026-10-29 13:54:23', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(2012, 3, 'uploads/media/gallery/1793282063_HLbI8pK8kJmU.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4061', '2025', 0, 2128, '2026-10-29 13:54:23', '2026-10-29 15:54:43'),
 (2013, 3, 'uploads/media/gallery/1793282063_vk6zmHm9xM1t.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4072', '2025', 0, 2128, '2026-10-29 13:54:23', '2026-10-29 15:54:43'),
 (2014, 3, 'uploads/media/gallery/1793282063_fUFzKSt8zeAF.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4155', '2025', 0, 2138, '2026-10-29 13:54:24', '2026-10-29 15:54:43'),
 (2015, 3, 'uploads/media/gallery/1793282064_wal96B5ngkVn.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4077', '2025', 0, 2148, '2026-10-29 13:54:24', '2026-10-29 15:54:43'),
@@ -2477,7 +2467,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (2019, 3, 'uploads/media/gallery/1793282065_xfu5lKXklVm4.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4081', '2025', 0, 2188, '2026-10-29 13:54:25', '2026-10-29 15:54:43'),
 (2020, 3, 'uploads/media/gallery/1793282066_5QdnfBjdJftI.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4167', '2025', 0, 2198, '2026-10-29 13:54:26', '2026-10-29 15:54:43'),
 (2021, 3, 'uploads/media/gallery/1793282066_3ibrbRWMwr4C.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4085', '2025', 0, 2208, '2026-10-29 13:54:27', '2026-10-29 15:54:43'),
-(2022, 3, 'uploads/media/gallery/1793282066_bjTvIlmImKdm.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4142', '2025', 0, 2218, '2026-10-29 13:54:27', '2026-10-29 15:54:43'),
+(2022, 3, 'uploads/media/gallery/1793282066_bjTvIlmImKdm.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4142', '2025', 0, 2218, '2026-10-29 13:54:27', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (2023, 3, 'uploads/media/gallery/1793282067_JxuhaAi68xeO.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4178', '2025', 0, 2228, '2026-10-29 13:54:28', '2026-10-29 15:54:43'),
 (2024, 3, 'uploads/media/gallery/1793282068_PxuUc6qioKDX.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4093', '2025', 0, 2238, '2026-10-29 13:54:28', '2026-10-29 15:54:43'),
 (2025, 3, 'uploads/media/gallery/1793282068_5cA8zRrGOXWV.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4149', '2025', 0, 2248, '2026-10-29 13:54:29', '2026-10-29 15:54:43'),
@@ -2517,8 +2508,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (2059, 3, 'uploads/media/gallery/1793282079_UAcwULN8QXlZ.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4111', '2025', 0, 2558, '2026-10-29 13:54:40', '2026-10-29 15:54:43'),
 (2060, 4, 'uploads/media/gallery/1793282081_xb2VOhroqTSb.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250828 135649 716', '2025', 0, 56, '2026-10-29 13:54:41', '2026-10-29 15:54:43'),
 (2061, 3, 'uploads/media/gallery/1793282081_BofqoP5mfgcX.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4139', '2025', 0, 2568, '2026-10-29 13:54:41', '2026-10-29 15:54:43'),
-(2062, 3, 'uploads/media/gallery/1793282081_M3bRVqfw3qjt.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4115', '2025', 0, 2578, '2026-10-29 13:54:42', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(2062, 3, 'uploads/media/gallery/1793282081_M3bRVqfw3qjt.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4115', '2025', 0, 2578, '2026-10-29 13:54:42', '2026-10-29 15:54:43'),
 (2063, 4, 'uploads/media/gallery/1793282081_m170UGYyHHR0.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250828 134931 430', '2025', 0, 66, '2026-10-29 13:54:42', '2026-10-29 15:54:43'),
 (2064, 3, 'uploads/media/gallery/1793282082_3edctiBR7gCH.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4147', '2025', 0, 2588, '2026-10-29 13:54:42', '2026-10-29 15:54:43'),
 (2065, 4, 'uploads/media/gallery/1793282082_YIvn8zbi3n3U.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250829 131355 753', '2025', 0, 76, '2026-10-29 13:54:43', '2026-10-29 15:54:43'),
@@ -2528,7 +2518,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (2069, 4, 'uploads/media/gallery/1793282084_3ZCZy9oJHBM5.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250829 135820 298', '2025', 0, 96, '2026-10-29 13:54:44', '2026-10-29 15:54:43'),
 (2070, 3, 'uploads/media/gallery/1793282084_O6Wfy1L1XVTj.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4156', '2025', 0, 2618, '2026-10-29 13:54:44', '2026-10-29 15:54:43'),
 (2071, 3, 'uploads/media/gallery/1793282084_bN1MleT17GD5.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4126', '2025', 0, 2628, '2026-10-29 13:54:44', '2026-10-29 15:54:43'),
-(2072, 4, 'uploads/media/gallery/1793282085_jSecjmEge49u.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250828 135643 566', '2025', 0, 106, '2026-10-29 13:54:45', '2026-10-29 15:54:43'),
+(2072, 4, 'uploads/media/gallery/1793282085_jSecjmEge49u.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250828 135643 566', '2025', 0, 106, '2026-10-29 13:54:45', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (2073, 3, 'uploads/media/gallery/1793282085_wL262NqV6N3N.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4160', '2025', 0, 2638, '2026-10-29 13:54:45', '2026-10-29 15:54:43'),
 (2074, 4, 'uploads/media/gallery/1793282085_FzPB2jEgrGTx.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250829 142729 977', '2025', 0, 116, '2026-10-29 13:54:46', '2026-10-29 15:54:43'),
 (2075, 3, 'uploads/media/gallery/1793282086_US6Iw9t6U9Mr.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4168', '2025', 0, 2648, '2026-10-29 13:54:47', '2026-10-29 15:54:43'),
@@ -2568,8 +2559,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (2110, 3, 'uploads/media/gallery/1793282099_UK3SLjCSPFV6.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4205', '2025', 0, 2828, '2026-10-29 13:55:00', '2026-10-29 15:54:43'),
 (2111, 4, 'uploads/media/gallery/1793282100_cyt5fjNZzZWT.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9294', '2025', 0, 296, '2026-10-29 13:55:01', '2026-10-29 15:54:43'),
 (2112, 4, 'uploads/media/gallery/1793282100_IFkvYwmsMwN1.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250828 141728 982', '2025', 0, 306, '2026-10-29 13:55:01', '2026-10-29 15:54:43'),
-(2113, 3, 'uploads/media/gallery/1793282101_wjET8jEgv8Bm.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4209', '2025', 0, 2838, '2026-10-29 13:55:01', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(2113, 3, 'uploads/media/gallery/1793282101_wjET8jEgv8Bm.webp', 'Dzuels Foundation Archive (2025)', 'Reading Competition - Img 4209', '2025', 0, 2838, '2026-10-29 13:55:01', '2026-10-29 15:54:43'),
 (2114, 4, 'uploads/media/gallery/1793282102_IA9OhfGroTR0.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9289', '2025', 0, 316, '2026-10-29 13:55:02', '2026-10-29 15:54:43'),
 (2115, 4, 'uploads/media/gallery/1793282103_gtl1wNm13PBL.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250829 131355 788', '2025', 0, 326, '2026-10-29 13:55:03', '2026-10-29 15:54:43'),
 (2116, 4, 'uploads/media/gallery/1793282103_00rhzYkB1YFc.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250828 134930 411', '2025', 0, 336, '2026-10-29 13:55:03', '2026-10-29 15:54:43'),
@@ -2579,9 +2569,9 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (2120, 4, 'uploads/media/gallery/1793282105_DytwmqFMLzJF.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9293', '2025', 0, 376, '2026-10-29 13:55:05', '2026-10-29 15:54:43'),
 (2121, 4, 'uploads/media/gallery/1793282106_j9qg8RlUUALe.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9304', '2025', 0, 386, '2026-10-29 13:55:07', '2026-10-29 15:54:43'),
 (2122, 4, 'uploads/media/gallery/1793282107_Xnyq4O6haPa6.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250829 142730 212', '2025', 0, 396, '2026-10-29 13:55:07', '2026-10-29 15:54:43'),
-(2123, 4, 'uploads/media/gallery/1793282107_LuNZ8t0krTk6.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250828 135643 299', '2025', 0, 406, '2026-10-29 13:55:07', '2026-10-29 15:54:43'),
+(2123, 4, 'uploads/media/gallery/1793282107_LuNZ8t0krTk6.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250828 135643 299', '2025', 0, 406, '2026-10-29 13:55:07', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (2124, 4, 'uploads/media/gallery/1793282108_ghR3y1yUB5BB.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9297', '2025', 0, 416, '2026-10-29 13:55:09', '2026-10-29 15:54:43'),
-(2126, 4, 'uploads/media/gallery/1793282109_GoJGI1mWoUWW.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250828 141803 933', '2025', 0, 436, '2026-10-29 13:55:09', '2026-10-29 15:54:43'),
 (2127, 4, 'uploads/media/gallery/1793282110_x2ynEDMj2Qrm.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9308', '2025', 0, 446, '2026-10-29 13:55:10', '2026-10-29 15:54:43'),
 (2128, 4, 'uploads/media/gallery/1793282111_2ILOTNMkFXMM.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20260210 164702 498', '2025', 0, 456, '2026-10-29 13:55:12', '2026-10-29 15:54:43'),
 (2129, 4, 'uploads/media/gallery/1793282111_2c2JvW2fYANI.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 20250829 135806 787', '2025', 0, 466, '2026-10-29 13:55:12', '2026-10-29 15:54:43'),
@@ -2619,21 +2609,19 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (2162, 4, 'uploads/media/gallery/1793282131_jzYKxFJ7DBm7.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9302', '2025', 0, 796, '2026-10-29 13:55:31', '2026-10-29 15:54:43'),
 (2163, 4, 'uploads/media/gallery/1793282132_gZA9eWTMgaYJ.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9338', '2025', 0, 806, '2026-10-29 13:55:32', '2026-10-29 15:54:43'),
 (2164, 4, 'uploads/media/gallery/1793282132_inRKvDhR9ypR.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9345', '2025', 0, 816, '2026-10-29 13:55:32', '2026-10-29 15:54:43'),
-(2165, 4, 'uploads/media/gallery/1793282132_nxMDQ5i1o8Yz.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9313', '2025', 0, 826, '2026-10-29 13:55:32', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(2165, 4, 'uploads/media/gallery/1793282132_nxMDQ5i1o8Yz.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9313', '2025', 0, 826, '2026-10-29 13:55:32', '2026-10-29 15:54:43'),
 (2166, 4, 'uploads/media/gallery/1793282133_94Xi37WPGWfz.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9306', '2025', 0, 836, '2026-10-29 13:55:34', '2026-10-29 15:54:43'),
 (2167, 4, 'uploads/media/gallery/1793282134_hfI8PHZwruqb.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9342', '2025', 0, 846, '2026-10-29 13:55:34', '2026-10-29 15:54:43'),
 (2168, 4, 'uploads/media/gallery/1793282134_UgsLnNxBdbJn.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9349', '2025', 0, 856, '2026-10-29 13:55:34', '2026-10-29 15:54:43'),
-(2169, 4, 'uploads/media/gallery/1793282134_mdMwFvtFuCGr.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9318', '2025', 0, 866, '2026-10-29 13:55:34', '2026-10-29 15:54:43'),
 (2170, 4, 'uploads/media/gallery/1793282136_070L162Djaok.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9310', '2025', 0, 876, '2026-10-29 13:55:36', '2026-10-29 15:54:43'),
-(2171, 4, 'uploads/media/gallery/1793282136_MGZ4Tve8tVcj.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9348', '2025', 0, 886, '2026-10-29 13:55:36', '2026-10-29 15:54:43'),
 (2172, 4, 'uploads/media/gallery/1793282136_YTnoJyndcbS3.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9353', '2025', 0, 896, '2026-10-29 13:55:37', '2026-10-29 15:54:43'),
 (2173, 4, 'uploads/media/gallery/1793282136_fVl8ySerpCdF.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9322', '2025', 0, 906, '2026-10-29 13:55:37', '2026-10-29 15:54:43'),
 (2174, 4, 'uploads/media/gallery/1793282138_4UJk8UnCKntH.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9314', '2025', 0, 916, '2026-10-29 13:55:39', '2026-10-29 15:54:43'),
 (2175, 4, 'uploads/media/gallery/1793282139_qyt54Z21PMa3.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9352', '2025', 0, 926, '2026-10-29 13:55:39', '2026-10-29 15:54:43'),
 (2176, 4, 'uploads/media/gallery/1793282139_9duEImyVUdMm.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9357', '2025', 0, 926, '2026-10-29 13:55:39', '2026-10-29 15:54:43'),
 (2177, 4, 'uploads/media/gallery/1793282139_3OerjvClC74d.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9326', '2025', 0, 936, '2026-10-29 13:55:39', '2026-10-29 15:54:43'),
-(2178, 4, 'uploads/media/gallery/1793282141_CtQuLGnsldnH.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9319', '2025', 0, 946, '2026-10-29 13:55:41', '2026-10-29 15:54:43'),
+(2178, 4, 'uploads/media/gallery/1793282141_CtQuLGnsldnH.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9319', '2025', 0, 946, '2026-10-29 13:55:41', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (2179, 4, 'uploads/media/gallery/1793282141_uW6AnbSqK9ML.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9356', '2025', 0, 956, '2026-10-29 13:55:42', '2026-10-29 15:54:43'),
 (2180, 4, 'uploads/media/gallery/1793282141_ddv0CSGYBgoK.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9332', '2025', 0, 966, '2026-10-29 13:55:42', '2026-10-29 15:54:43'),
 (2181, 4, 'uploads/media/gallery/1793282141_OAqfSr4dRsP7.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9361', '2025', 0, 976, '2026-10-29 13:55:42', '2026-10-29 15:54:43'),
@@ -2649,7 +2637,6 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (2191, 4, 'uploads/media/gallery/1793282149_LNZzrTIPqNdi.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9368', '2025', 0, 1076, '2026-10-29 13:55:49', '2026-10-29 15:54:43'),
 (2192, 4, 'uploads/media/gallery/1793282149_28Xedxua1kkP.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9346', '2025', 0, 1086, '2026-10-29 13:55:50', '2026-10-29 15:54:43'),
 (2193, 4, 'uploads/media/gallery/1793282149_ZOOKa2c3ERem.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9373', '2025', 0, 1096, '2026-10-29 13:55:50', '2026-10-29 15:54:43'),
-(2194, 4, 'uploads/media/gallery/1793282151_HXW4mMuNzMbZ.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9337', '2025', 0, 1106, '2026-10-29 13:55:52', '2026-10-29 15:54:43'),
 (2195, 4, 'uploads/media/gallery/1793282152_1IkxwoJWnEVS.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9372', '2025', 0, 1116, '2026-10-29 13:55:52', '2026-10-29 15:54:43'),
 (2196, 4, 'uploads/media/gallery/1793282152_e7m8UrdNVW5s.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9350', '2025', 0, 1126, '2026-10-29 13:55:52', '2026-10-29 15:54:43'),
 (2197, 4, 'uploads/media/gallery/1793282152_HlXM8d1LFSzi.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9377', '2025', 0, 1136, '2026-10-29 13:55:53', '2026-10-29 15:54:43'),
@@ -2662,7 +2649,6 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (2204, 4, 'uploads/media/gallery/1793282157_c1XikFJbInFz.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9358', '2025', 1, 1206, '2026-10-29 13:55:58', '2026-10-29 16:12:19'),
 (2205, 4, 'uploads/media/gallery/1793282158_z2MZcBPxiIoj.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9385', '2025', 0, 1216, '2026-10-29 13:55:58', '2026-10-29 15:54:43'),
 (2206, 4, 'uploads/media/gallery/1793282160_Jj6SsrJIyQb3.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9351', '2025', 0, 1226, '2026-10-29 13:56:00', '2026-10-29 15:54:43'),
-(2207, 4, 'uploads/media/gallery/1793282160_VXb7JbSpvotd.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9384', '2025', 0, 1236, '2026-10-29 13:56:01', '2026-10-29 15:54:43'),
 (2208, 4, 'uploads/media/gallery/1793282160_mBIIX2WXeCiI.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9362', '2025', 0, 1246, '2026-10-29 13:56:01', '2026-10-29 15:54:43'),
 (2209, 4, 'uploads/media/gallery/1793282160_p6H9QcldsyQq.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9389', '2025', 0, 1256, '2026-10-29 13:56:01', '2026-10-29 15:54:43'),
 (2210, 4, 'uploads/media/gallery/1793282163_ilKRxuSW8m0L.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9355', '2025', 0, 1266, '2026-10-29 13:56:03', '2026-10-29 15:54:43'),
@@ -2670,8 +2656,7 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (2212, 4, 'uploads/media/gallery/1793282163_BdN5OHHPVPvb.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9366', '2025', 0, 1286, '2026-10-29 13:56:03', '2026-10-29 15:54:43'),
 (2213, 4, 'uploads/media/gallery/1793282163_PaXmXYguN4Db.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9393', '2025', 0, 1296, '2026-10-29 13:56:04', '2026-10-29 15:54:43'),
 (2214, 4, 'uploads/media/gallery/1793282165_cb2e7tWRLhqn.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9359', '2025', 0, 1306, '2026-10-29 13:56:06', '2026-10-29 15:54:43'),
-(2215, 4, 'uploads/media/gallery/1793282165_ONfUOOcHtZ0i.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9392', '2025', 0, 1316, '2026-10-29 13:56:06', '2026-10-29 15:54:43');
-INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
+(2215, 4, 'uploads/media/gallery/1793282165_ONfUOOcHtZ0i.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9392', '2025', 0, 1316, '2026-10-29 13:56:06', '2026-10-29 15:54:43'),
 (2216, 4, 'uploads/media/gallery/1793282166_f49FTo3ukiiO.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9370', '2025', 0, 1326, '2026-10-29 13:56:06', '2026-10-29 15:54:43'),
 (2217, 4, 'uploads/media/gallery/1793282167_PueMt6n0tFyH.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9363', '2025', 0, 1336, '2026-10-29 13:56:07', '2026-10-29 15:54:43'),
 (2218, 4, 'uploads/media/gallery/1793282167_VgBkzvPAIy2L.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9374', '2025', 0, 1346, '2026-10-29 13:56:08', '2026-10-29 15:54:43'),
@@ -2686,7 +2671,8 @@ INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`,
 (2227, 4, 'uploads/media/gallery/1793282177_QVVMD8qhr4Yw.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9383', '2025', 0, 1436, '2026-10-29 13:56:17', '2026-10-29 15:54:43'),
 (2228, 4, 'uploads/media/gallery/1793282177_B4t2fNRCfZ69.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9394', '2025', 0, 1446, '2026-10-29 13:56:17', '2026-10-29 15:54:43'),
 (2229, 4, 'uploads/media/gallery/1793282179_IYWjbVk5siYL.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9387', '2025', 1, 1456, '2026-10-29 13:56:19', '2026-10-30 13:48:57'),
-(2230, 4, 'uploads/media/gallery/1793282181_3f74c53lKOyl.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9391', '2025', 0, 1466, '2026-10-29 13:56:21', '2026-10-29 15:54:43'),
+(2230, 4, 'uploads/media/gallery/1793282181_3f74c53lKOyl.webp', 'Dzuels Foundation Archive (2025)', 'Spelling Bee - Img 9391', '2025', 0, 1466, '2026-10-29 13:56:21', '2026-10-29 15:54:43');
+INSERT INTO `gallery_photos` (`id`, `gallery_album_id`, `image_path`, `caption`, `alt_text`, `year`, `is_public`, `sort_order`, `created_at`, `updated_at`) VALUES
 (2234, 6, 'front/images/gallery/optimized/general-09.webp', 'Community Impact Moment #9', 'General Community & Cohorts - Community Impact Moment #9 in Ijero-Ekiti', NULL, 1, 9, '2026-10-30 23:01:36', '2026-10-30 23:01:36'),
 (2235, 6, 'front/images/gallery/optimized/famoyinka-04.webp', 'Ikogosi Warm Springs Educational Nature Excursion', 'Pupils exploring nature boardwalk at Ikogosi Warm Springs', NULL, 1, 10, '2026-10-30 23:01:36', '2026-10-30 23:01:36'),
 (2236, 6, 'front/images/gallery/optimized/famoyinka-06.webp', 'Digital Literacy & Weekend Study Workstations', 'Students working on computers in the study lab', NULL, 1, 11, '2026-10-30 23:01:36', '2026-10-30 23:01:36'),
@@ -2738,7 +2724,7 @@ CREATE TABLE `media_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `media_items` (2160 rows)
+-- Dumping data for table `media_items` (2161 rows)
 --
 
 LOCK TABLES `media_items` WRITE;
@@ -4946,7 +4932,8 @@ INSERT INTO `media_items` (`id`, `filename`, `file_path`, `file_size`, `mime_typ
 (2290, '1793282177_QVVMD8qhr4Yw.webp', 'uploads/media/gallery/1793282177_QVVMD8qhr4Yw.webp', 129724, 'image/webp', 1600, 1067, NULL, 'sRGB', 'Spelling Bee - Img 9383', 'Spelling Bee - Img 9383 (2025) [IMG_9383.JPG]', 'Spelling Bee - Img 9383 (2025)', 'gallery', 2025, 0, 4, 2227, '2026-10-29 13:56:17', '2026-10-30 12:48:18'),
 (2291, '1793282177_B4t2fNRCfZ69.webp', 'uploads/media/gallery/1793282177_B4t2fNRCfZ69.webp', 111776, 'image/webp', 1600, 1067, NULL, 'sRGB', 'Spelling Bee - Img 9394', 'Spelling Bee - Img 9394 (2025) [IMG_9394.JPG]', 'Spelling Bee - Img 9394 (2025)', 'gallery', 2025, 0, 4, 2228, '2026-10-29 13:56:17', '2026-10-30 12:48:18'),
 (2292, '1793282179_IYWjbVk5siYL.webp', 'uploads/media/gallery/1793282179_IYWjbVk5siYL.webp', 110634, 'image/webp', 1600, 1067, NULL, 'sRGB', 'Spelling Bee - Img 9387', 'Spelling Bee - Img 9387 (2025) [IMG_9387.JPG]', 'Spelling Bee - Img 9387 (2025)', 'gallery', 2025, 1, 4, 2229, '2026-10-29 13:56:19', '2026-10-30 13:48:57'),
-(2293, '1793282181_3f74c53lKOyl.webp', 'uploads/media/gallery/1793282181_3f74c53lKOyl.webp', 128712, 'image/webp', 1600, 1067, NULL, 'sRGB', 'Spelling Bee - Img 9391', 'Spelling Bee - Img 9391 (2025) [IMG_9391.JPG]', 'Spelling Bee - Img 9391 (2025)', 'gallery', 2025, 0, 4, 2230, '2026-10-29 13:56:21', '2026-10-30 12:48:18');
+(2293, '1793282181_3f74c53lKOyl.webp', 'uploads/media/gallery/1793282181_3f74c53lKOyl.webp', 128712, 'image/webp', 1600, 1067, NULL, 'sRGB', 'Spelling Bee - Img 9391', 'Spelling Bee - Img 9391 (2025) [IMG_9391.JPG]', 'Spelling Bee - Img 9391 (2025)', 'gallery', 2025, 0, 4, 2230, '2026-10-29 13:56:21', '2026-10-30 12:48:18'),
+(2294, '1797247362_tuVHXpAyOE1b.webp', 'uploads/media/1797247362_tuVHXpAyOE1b.webp', 77580, 'image/webp', 1080, 1080, NULL, 'sRGB', 'Dzef Logo   3 (2)', NULL, 'Dzef Logo   3 (2)', 'general', NULL, 1, NULL, NULL, '2026-12-14 11:22:43', '2026-12-14 11:22:43');
 /*!40000 ALTER TABLE `media_items` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -5109,7 +5096,7 @@ INSERT INTO `page_sections` (`id`, `page_key`, `section_key`, `headline`, `subhe
 (9, 'about', 'story', 'A Decade of Dedicated Service (Since 2015)', 'Our Heritage & Purpose', 'Dzuels Educational Foundation is a registered non-profit charity founded on 22nd June 2015. Established with an unwavering commitment to child welfare, we exist to provide comprehensive educational support, life skills, and digital literacy for indigent Nigerian children and youth.\n\nOver the last ten years, our programs have operated through our well-equipped computer lab and library facility in Ijero-Ekiti, alongside direct educational interventions across communities in Ekiti State. We believe every child deserves the tools, dignity, and encouragement to pursue knowledge without the burden of unpaid tuition fees or missing textbooks.\n\nA cornerstone of this commitment is the Famoyinka Memorial Children\'s Library in Ijero-Ekiti—a permanent reading sanctuary providing free book loans, weekend study circles, creative arts, and transformational leadership activities for local youth.\n\nRecognizing that learning does not happen in isolation, our work also reaches vulnerable households: providing nutritional assistance to indigent families through widows, creating deep awareness of social vices, and fostering transformational leadership in every classroom we touch.', 'front/images/about_1.webp', NULL, NULL, '{"milestones":[{"value":"10+","label":"Years of Service"},{"value":"750+","label":"Students Trained"},{"value":"30+","label":"Teachers Trained"}],"badge":{"kicker":"Milestone","title":"10+ Years of Direct Community Impact"}}', 30, 1, '2026-10-11 16:36:13', '2026-10-30 11:24:31'),
 (10, 'about', 'approach', 'Our Integrated Intervention Approach', 'Total Well-Being of the Child', 'We believe sustainable education requires a whole-child model: combining academic sponsorship, classroom infrastructure, moral mentorship, and household nutritional stability.', NULL, NULL, NULL, '{"pillars":[{"title":"Tuition & School Fees Support","description":"Paying school fees and registration costs directly for indigent students in public and non-profit schools to prevent dropout and keep vulnerable children in class.","icon":"academic-cap"},{"title":"Educational Materials & Uniforms","description":"Providing textbooks, exercise books, writing materials, school bags, and uniforms so that students can attend school with confidence, dignity, and pride.","icon":"book-open"},{"title":"Equipping Digital Labs & Libraries","description":"Setting up digital ICT facilities, supplying desktop computers, and upgrading library resources in community facilities to bridge the digital divide.","icon":"computer-desktop"},{"title":"Mentorship & Leadership Training","description":"Instilling the DRNICER values (Discipline, Responsibility, No-Excuse, Integrity, Compassion, Excellence, Respect) through structured mentorship and leadership camps.","icon":"user-group"},{"title":"Family Nutrition & Widow Welfare","description":"Supporting struggling households and vulnerable widows with food relief packages, micro-support, and welfare assistance so children are nourished and ready to learn.","icon":"heart"},{"title":"Health Services & Social Awareness","description":"Conducting health screenings, promoting hygiene, and raising awareness regarding social vices, substance abuse, and cyber-safety to protect youth development.","icon":"shield-check"}]}', 40, 1, '2026-10-11 16:36:13', '2026-10-30 11:24:31'),
 (11, 'about', 'leadership', 'Board of Trustees, Management & Advisory Board', 'Foundation Governance', 'Guided by dedicated educators, technologists, and community leaders committed to absolute transparency, integrity, and social [Badge]stewardship.[Badge]', NULL, NULL, NULL, NULL, 20, 1, '2026-10-11 16:36:13', '2026-10-30 11:24:31'),
-(12, 'programmes', 'hero', 'Our Impact Programmes', 'Impact In Action', 'Empowering Nigerian children, teachers, and schools through grassroots literacy campaigns, digital labs, and STEM innovation showcases.', 'front/images/gallery/optimized/itd-2025-05.webp', 'Partner on a Programme', '/get-involved', NULL, 10, 1, '2026-10-11 16:36:13', '2026-10-29 20:07:48'),
+(12, 'programmes', 'hero', 'Our Impact Programmes', 'Impact In Action', 'Empowering Nigerian children, teachers, and schools through grassroots literacy campaigns, digital labs, and STEM innovation showcases.', 'front/images/dzuelsCollage.webp', 'Partner on a Programme', '/get-involved', NULL, 10, 1, '2026-10-11 16:36:13', '2026-12-14 11:31:28'),
 (13, 'programmes', 'overview', 'Targeted Initiatives for Lasting Community Impact', 'Empowering Next-Gen Leaders', 'Every programme is designed with measurable outcomes: improving student academic performance, fostering digital confidence, and preparing youth for future careers.', NULL, NULL, NULL, NULL, 2, 1, '2026-10-11 16:36:13', '2026-10-11 16:36:13'),
 (14, 'contact', 'hero', 'We Are Always Available to Connect With You', 'Get in Touch', 'Have a question regarding our youth literacy initiatives, school computer labs, or community partnerships? Send us a message or visit our headquarters in Ijero-Ekiti.', 'front/images/gallery/optimized/general-05.webp', NULL, NULL, NULL, 10, 1, '2026-10-11 16:36:13', '2026-10-29 20:07:48'),
 (15, 'contact', 'office', 'Visit Our Office', 'Headquarters', 'AAoJ Memorial Learning Center, 12b Doherty Road, Ijero-Ekiti, Ekiti State, Nigeria. Open Monday through Friday, 8:00 AM to 5:00 PM.', NULL, NULL, NULL, NULL, 20, 1, '2026-10-11 16:36:13', '2026-10-29 20:07:48'),
